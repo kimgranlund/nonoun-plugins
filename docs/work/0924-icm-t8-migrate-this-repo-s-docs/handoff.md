@@ -35,3 +35,6 @@ Build row T8 of the Full ICM migration: Migrate this repo's `docs/`.
 - The diff changes no closed `.NNNN-*` ticket folder and no report body under `docs/reports/` (only a home contract named with `--path`).
 - `docs_check.py` 0 errors, `onboard.py check` all current or present, `tickets.py check` clean. `git ls-files docs/AGENTS.md docs/CLAUDE.md 'docs/**/AGENTS.md' 'docs/**/CLAUDE.md'` prints only the two files in `docs/reports/supervisor-live-run/`
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
+
+## Deferred
+Parked 2026-12-02 by the conductor (overnight run): the design runs T8 only after the writer release (T-0920 to T-0931) is released and installed here. The installed plugin (`~/.claude/plugins/cache/nonoun/sdlc/`) has no `CONTEXT.md` support in `docs_check.py`, `onboard.py` or `tickets.py`, so migrating now breaks every session's docs checks. Needs the maintainer: cut the release, install it, then run this ticket.
