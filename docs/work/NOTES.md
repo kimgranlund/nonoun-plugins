@@ -1172,3 +1172,8 @@
 - note: `T-0903-t0903:CHANGELOG.md:17` says the MCP is Claude Code only. That is a historical entry and the ticket forbids CHANGELOG edits, so leave it.
 - note: Whether Claude Code still launches the MCP is [U], unchanged by construction, because `.mcp.json` and the Claude manifest have no diff. I did not run a fresh Claude session.
 - note: I read the live Codex logs but did not rerun Codex, to avoid touching the shared `~/.codex`. I reran only the server over stdio.
+
+## T-0902: Design one council engine from council-rules and rsi Council (2026-12-02)
+
+- note: `docs/specs/AGENTS.md:5-14` was edited. This is the managed index, kept current by onboarding tooling, but the handoff did not list it. Decide whether the constraint should name it.
+- fix-now: `docs/specs/council/engine.md:130` says "plus the two model-only rsi skills", but the lines it cites (`council-review/SKILL.md:14`, `check-brand-council/SKILL.md:13`) show `disable-model-invocation: false`. That means model-invocable, not model-only. `council-protocol` is also false at `SKILL.md:13` and is not counted. The sentence is confusing and its count is probably wrong.
