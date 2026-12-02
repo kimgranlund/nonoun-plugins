@@ -1254,3 +1254,7 @@
 
 - note: plugins/sdlc/scripts/check.sh --changed printed "nothing to check (base HEAD)" because the build is staged, not committed, so that gate selected no checks for this diff.
 - note: plugins/context/skills/context-fog-of-war/updates-log/20261016-open-items/changelog.md:10 still names updates-log/AGENTS.md; it is a write-once past record, left as is.
+
+## T-0917: ICM T1: docs_check and entry tuples dual-read CONTEXT.md (2026-12-02)
+
+- note: `plugins/sdlc/scripts/docs_check.py` `TOP_FILES` is removed (replaced by a per-run `top_files`). `git grep TOP_FILES` over plugins and scripts finds no remaining reader.

@@ -2,7 +2,7 @@
 id: T-0917
 title: "ICM T1: docs_check and entry tuples dual-read CONTEXT.md"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,12 @@ Build row T1 of the Full ICM migration: docs_check and entry tuples dual-read `C
 ## Acceptance criteria
 - On a fixture built in the lane's scratch space that mirrors the design's probe fixture (three folders: a 1.0.21 `AGENTS.md` + `CLAUDE.md` pair, a `CONTEXT.md`-only folder `icm/`, an `AGENTS.md`-only folder; see § What stops loading; the original is `/Users/kimgranlund/Projects/nonoun/sdlc-lite/.sdlc/runtime/tasks/0913-icm-layout-design/probes/fx` in the main checkout, read it only, never copy its `.git`), D-12 on `icm/CONTEXT.md` and D-7 on `icm/` disappear, while D-7 on the contract-free `docs/specs/` stays (the negative control). A legacy fixture's findings are unchanged
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 036616bb6395
+- Changed: see commits
+- Commits: c88aa45 T-0917: ICM T1: docs_check and entry tuples dual-read CONTEXT.md; b1444f1 T-0917: record lane T-0917-t0917
+- Check: 1 Probe fixture (icm/CONTEXT.md D-12 and D-7 gone, contract-free docs/specs/ D-7 stays, legacy unch...: pass
+- Check: 2 Gates: pass
+- Follow-up: note: plugins/sdlc/scripts/docs_check.py TOP_FILES is removed replaced by... -> notes.md
