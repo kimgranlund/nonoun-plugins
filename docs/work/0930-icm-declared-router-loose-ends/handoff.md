@@ -28,6 +28,7 @@ From `.sdlc/runtime/tasks/0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m/v
 - `tickets.py:3269`: declaring makes `tickets.py check` exit 1 until one `tickets.py roadmap` refreshes the router; the check's message should name that command.
 - `docs/references/sdlc-internals.md:196` and `wtroot.py:331` say roles read `.sdlc/AGENTS.md`.
 
+- From T-0926's report (mailbox, lane T-0926): `tickets.py:2933` (router Mailbox line) and `:376` (docstring), `skills/agent/SKILL.md:31` and `docs/planning/watcher-design.md` D4 still name `.sdlc/messages/AGENTS.md`; after a switch the legacy mailbox stage pairs and the supervisor pair stay on disk unmanaged.
 ## Context
 - Design and decisions: `docs/specs/repo-onboarding/icm-layout.md` § Decisions 2. Old handoffs and messages are never rewritten.
 
@@ -39,5 +40,6 @@ From `.sdlc/runtime/tasks/0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m/v
 - A `tickets.py selftest` case: a declared switch carries hand-written text from `.sdlc/AGENTS.md` into `.sdlc/CONTEXT.md` byte for byte, and the forwarder keeps none of it; a negative control fails when the text is dropped.
 - The `layout: topics` case either migrates the legacy pairs the same way or reports them in `tickets.py check`; the selftest covers it.
 - `tickets.py check` on a freshly declared repo names `tickets.py roadmap` as the fix in its message.
+- The mailbox mentions above name the file each form uses, and the legacy mailbox and supervisor pairs are handled like the `layout: topics` pairs.
 - `grep -n 'router: .sdlc/AGENTS.md' plugins/sdlc/skills/handoff-format/SKILL.md` shows the declared form beside it; `onboard.py` v2 root block names `.sdlc/CONTEXT.md` (v1 bytes unchanged, `legacy-bytes` gate green); `sdlc-internals.md` and `wtroot.py` say which file each form reads.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
