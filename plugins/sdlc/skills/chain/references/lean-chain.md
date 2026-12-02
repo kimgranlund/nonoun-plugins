@@ -2,7 +2,7 @@
 
 Detail for the chain skill's `## Lean chain` section.
 
-Lean conditions (all hold): a ticket of level L1 or L2; planner L1 or L2; at most two steps, each at builder L1 to L3; no merge step; no replan; and the change stays within one nearest `AGENTS.md` owner, or one script and its tests, with no change to a contract other roles parse (role output sections, level tables, `steps.py`, `tickets.py` invariants, hooks).
+Lean conditions (all hold): a ticket of level L1 or L2; planner L1 or L2; at most two steps, each at builder L1 to L3; no merge step; no replan; and the change stays within one nearest folder contract owner (a folder holding `AGENTS.md` or `CONTEXT.md`), or one script and its tests, with no change to a contract other roles parse (role output sections, level tables, `steps.py`, `tickets.py` invariants, hooks).
 
 The full chain is mandatory when any of these holds: any step at L4 or L5; an `unresolved:` assumption; the ticket changes role behavior, a runner invariant, a hook, or a check (its focused live run is still required); or a step touches shared generated state (roadmap, router, generated Codex agents) alongside other tickets in flight. A lean task that meets any of these is on the full chain from that point. Work already done stays valid.
 
