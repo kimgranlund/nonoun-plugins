@@ -6,6 +6,9 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
+| T-0900 | [0900-brand-checker-fallback](0900-brand-checker-fallback/handoff.md) | brand-design: make-council and make-critic checker steps work without the harness plugin | bug | L2 | P2 | none | ⏳ proposed |
+| T-0901 | [0901-codex-live-new-plugins](0901-codex-live-new-plugins/handoff.md) | Codex live check of brand-design and rsi | chore | L2 | P2 | none | ⏳ proposed |
+| T-0902 | [0902-council-engine-design](0902-council-engine-design/handoff.md) | Design one council engine from council-rules and rsi Council | spike | L3 | P2 | none | ⏳ proposed |
 
 Closed: 861 done, 30 dropped (git log or .NNNN-* folders)
 
