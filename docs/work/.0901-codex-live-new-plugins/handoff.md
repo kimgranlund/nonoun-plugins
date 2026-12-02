@@ -2,7 +2,7 @@
 id: T-0901
 title: "Codex live check of brand-design and rsi"
 type: chore           # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -37,3 +37,16 @@ Live evidence of how Codex loads `brand-design` and `rsi` from this marketplace,
 - The result lists each defect found as a one-line follow-up with its evidence path.
 - Any change to `~/.codex` is undone, and the result says what was changed and undone.
 - `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: da9787dd41e6
+- Changed: see commits
+- Commits: ddf1123 T-0901: Codex live check of brand-design and rsi; bc966ec T-0901: record lane T-0901-t0901
+- Check: 1 New "Validation evidence (2026-12-02, Codex live, T-0901)" section with [V]/[U] lines for the six...: pass
+- Check: 2 The two T-0897/T-0898 [U] lines now point at the new evidence: pass
+- Check: 3 Each defect listed as a one-line follow-up with its evidence path: pass
+- Check: 4 Any change to `~/.codex` undone and the result says what was changed and undone: pass
+- Check: 5 `git diff --check` clean: pass
+- Follow-up: note: python3 scripts/check-packaging.py also passes on the built tree. -> notes.md
+- Follow-up: note: plugins/rsi/AGENTS.md still states its hooks are Claude only; the... -> notes.md

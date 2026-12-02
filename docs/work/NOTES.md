@@ -1160,3 +1160,8 @@
 ## T-0900: brand-design: make-council and make-critic checker steps work without the harness plugin (2026-12-02)
 
 - note: `plugins/brand-design/skills/make-critic/SKILL.md:116` is now a long unwrapped line (the Run modes sentence runs past the surrounding ~100-column wrap); cosmetic only.
+
+## T-0901: Codex live check of brand-design and rsi (2026-12-02)
+
+- note: `python3 scripts/check-packaging.py` also passes on the built tree.
+- note: `plugins/rsi/AGENTS.md` still states its hooks are Claude only; the solo report files this as a follow-up (hook discovery by convention), not fixed here per the Non-goals.

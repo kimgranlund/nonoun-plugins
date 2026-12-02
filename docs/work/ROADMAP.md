@@ -6,10 +6,9 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0901 | [0901-codex-live-new-plugins](0901-codex-live-new-plugins/handoff.md) | Codex live check of brand-design and rsi | chore | L2 | P2 | none | 🟡 claimed (branch lane/T-0901-t0901) |
 | T-0902 | [0902-council-engine-design](0902-council-engine-design/handoff.md) | Design one council engine from council-rules and rsi Council | spike | L3 | P2 | none | 🟡 claimed (branch lane/T-0902-t0902) |
 
-Closed: 862 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 863 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
