@@ -96,7 +96,12 @@ diffs"`, `product-copy "marketing landing pages"`.
 9. **Fresh-context checker pass — mandatory** on the new convening skill's SKILL.md and every new
    agent file (critic-shell agent AND every role agent minted in step 6) before any is reported
    done. Dispatch `harness:skill-checker` for the skill and `harness:agent-checker` once per new
-   agent file, unnamed, fresh context, never self-graded.
+   agent file, unnamed, fresh context, never self-graded. `harness` not installed (Full mode,
+   `Agent` tool available) → dispatch one unnamed, fresh-context general sub-agent per file
+   instead, sealed with the file's full text and this brief: "Check this new skill (or agent)
+   file for contradictions, unreachable or missing steps, undefined names and unclear contracts
+   (input, method, output). Return PASS or FAIL, each finding tied to a line." Self-review
+   replaces the dispatch only in Project single-context mode (Run modes).
 10. **Report.** The new skill's path, its `roster.md` (handles + sub-councils + any `VACANT` leads
     + `## Role agents`) plus `roster_check.py`'s exit status, the critic-shell agent minted, every
     role agent minted, confirmation `council-chair-agent` was reused unchanged, the calibration
@@ -112,7 +117,8 @@ later campaign step; this procedure's calibration seed is a disclosed worked exa
 ## Run modes
 
 **Full** (Claude Code/Cowork) — the whole procedure above, writing every file to disk and running
-real checker dispatches. **Project single-context** — the new skill's body, roster table, and
+real checker dispatches (the `harness` checkers, or step 9's fresh-context fallback without
+`harness`). **Project single-context** — the new skill's body, roster table, and
 critic-shell agent are drafted in-chat and disclosed as needing to be pasted into actual files once
 back in Full mode; the checker passes become self-review, disclosed as non-independent.
 
