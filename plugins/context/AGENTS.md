@@ -5,7 +5,7 @@ Read [repository guidance](../../AGENTS.md) first. This plugin ships context ski
 | Skill | Use | Source (2026-10-25) |
 |---|---|---|
 | `context-system` | Vocabulary, domain models, manifests and registries, entry files and routes, fresh-agent route tests and controlled statements; replaces the retired progressive-context, context-routing-review, knowledge-modeling, knowledge-organization-system (vocabulary layer) and controlled-natural-language (statements layer) skills (added 2026-11-12) | `/Volumes/kimba/.claude/skills/context-system` (2026-11-15) |
-| `context-fog-of-war` | Explain context-routing decisions from traces; audit guidance contracts | `~/.claude/skills/context-fog-of-war` |
+| `context-fog-of-war` | Explain context-routing decisions from traces; audit guidance contracts | `~/.claude/skills/context-fog-of-war`; local change 2026-12-02 (T-0927): upstream `AGENTS.md` and `updates-log/AGENTS.md` are `CONTEXT.md` here (skill-internal notes, no host loads them) |
 | `generative-systems` | Generative systems grounded in authoritative kits, contracts and assets | `~/.claude/skills/generative-systems` |
 | `system-atlas` | Whole-system workflow diagrams, machinery inventory and enforcement matrix | `~/.claude/skills/system-atlas` |
 | `icm-architect` | ICM workspaces: folder structure as agent architecture | `~/.claude/skills/icm-architect` (upstream in its `SOURCE`); local change 2026-12-02 (T-0914): cites `context-system`'s folder-contracts rule in `SKILL.md`, `core.md`, `forms.md` and `system-map.md` instead of upstream nested entry files (Umbrella sub-pipelines and `map/` use `CONTEXT.md`, no `map/` entry twins) |
@@ -25,7 +25,7 @@ Read [repository guidance](../../AGENTS.md) first. This plugin ships context ski
 
 ## All skills
 
-- Each skill keeps its own maintenance notes where it has them (`context-fog-of-war/AGENTS.md` and its `updates-log/`).
+- Each skill keeps its own maintenance notes where it has them (`context-fog-of-war/CONTEXT.md` and its `updates-log/CONTEXT.md`); skill-internal notes are `CONTEXT.md`, never `AGENTS.md`.
 - A link to a skill in another plugin is written by name (`design:ui-geometry` and the file path), never as a relative link.
 - Do not ship `.DS_Store`, `__pycache__`, `node_modules`, symlinks or dated evidence trees. `generative-systems/resources/reports/` stays in the user-level folder; links into it are code spans.
 - Keep host manifests consistent. This plugin requires no model mapping, subagents, hooks, or SDLC dependency.
