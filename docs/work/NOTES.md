@@ -1271,3 +1271,9 @@
 
 - note: plugins/sdlc/scripts/tickets.py:3209 the `router_problems` docstring line is over 120 columns; cosmetic only.
 - note: a second mutation (removing the `if name == 'AGENTS.md'` stub guard) was started but stopped when it ran slowly, so that guard's bite is not observed; the first control and the `router_problems == []` assertion cover the declared-form behavior.
+
+## T-0920: ICM T4: onboard writes CONTEXT.md in a declared repo; v2 folder-contract template set (2026-12-02)
+
+- decide: `plugins/sdlc/scripts/onboard.py:810` in a declared repo `docs/CONTEXT.md` links a home that has a `README.md` to that README (observed `- [guides/](guides/README.md)`), so `docs/guides/CONTEXT.md` has no link from the top hub. `docs/references/layered-context-pattern.md:55` now states this, but `docs/specs/repo-onboarding/design.md:84` still lists "each hub's Contents linking its children" as a way in. Raised at attempt 1; T-0921 does not cover it.
+- note: `plugins/sdlc/scripts/onboard.py:1308` a 1.0.21 tree whose `docs/layout.md` gains `## Folder contracts` by hand: `setup --yes` without `--init` restamps the root block v2 before `docs/CONTEXT.md` exists (`check` then prints `missing docs/CONTEXT.md` and `broken-link AGENTS.md: docs/CONTEXT.md`); `setup --init` creates the four `CONTEXT.md` beside the kept v1 pairs, deletes nothing, and `check` exits 0. Re-observed on this build.
+- note: `docs/references/sdlc-internals.md:119` still says `onboard.py check` points to `steps.py routes` "when an AGENTS.md names a repo skill"; since this build the warning also fires for a `CONTEXT.md` and names the file.

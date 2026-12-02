@@ -6,7 +6,6 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0920 | [0920-icm-t4-onboard-writes-context-md-in-a-declared](0920-icm-t4-onboard-writes-context-md-in-a-declared/handoff.md) | ICM T4: onboard writes CONTEXT.md in a declared repo; v2 folder-contract template set | feature | L3 | P2 | T-0917, T-0918, T-0919 | 🟡 claimed (branch lane/T-0920-t0920) |
 | T-0923 | [0923-icm-t7-standing-authorization-and-onboard-skill](0923-icm-t7-standing-authorization-and-onboard-skill/handoff.md) | ICM T7: Standing authorization and onboard skill text | feature | L1 | P2 | T-0919, T-0920 | ⏳ proposed |
 | T-0925 | [0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m](0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m/handoff.md) | ICM T9: Rename the .sdlc router to .sdlc/CONTEXT.md with a forwarding AGENTS.md | feature | L3 | P2 | T-0922 | 🟡 claimed (branch lane/T-0925-t0925) |
 | T-0926 | [0926-icm-t10-move-the-mailbox-protocol-and-the-superv](0926-icm-t10-move-the-mailbox-protocol-and-the-superv/handoff.md) | ICM T10: Move the mailbox protocol and the supervisor pair to CONTEXT.md with a forwarder | feature | L3 | P2 | T-0919, T-0922, T-0925 | ⏳ proposed |
@@ -14,7 +13,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | T-0921 | [0921-icm-t5-onboard-py-migrate-context-copy-verify-r](0921-icm-t5-onboard-py-migrate-context-copy-verify-r/handoff.md) | ICM T5: onboard.py migrate-context (copy, verify, remove) | feature | L3 | P2 | T-0917, T-0918, T-0919, T-0920, T-0929 | ⏳ proposed |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929 | ⏳ proposed |
 
-Closed: 884 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 885 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
@@ -164,3 +163,4 @@ Closed: 884 done, 30 dropped (git log or .NNNN-* folders)
 - decide: plugins/context/AGENTS.md:14 says "names no other council plugin"; it names neither plugin, but the user decision was that the two councils are never referenced. (from T-0912: context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) (2026-12-02))
 - decide: plugins/context/skills/corpus-kit/SKILL.md:82 asks for the kit's authorship line ("authored with `context:corpus-kit`"), as do :39 and :54, yet both live plans on the final text (`behave-2.result.md` and my rerun) omit it; the handoff Context wants a guided kit to record which skill authored it. (from T-0916: context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus (2026-12-02))
 - decide: docs/specs/systems/taxonomy.md:84 the `context` row still says "authoring skills" and :81 says "domain skills", the level names section 4 replaced with System and Knowledge; `docs/README.md:12` also says "authoring skills". (from T-0916: context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus (2026-12-02))
+- decide: `plugins/sdlc/scripts/onboard.py:810` in a declared repo `docs/CONTEXT.md` links a home that has a `README.md` to that README (observed `- [guides/](guides/README.md)`), so `docs/guides/CONTEXT.md` has no link from the top hub. `docs/references/layered-context-pattern.md:55` now states this, but `docs/specs/repo-onboarding/design.md:84` still lists "each hub's Contents linking its children" as a way in. Raised at attempt 1; T-0921 does not cover it. (from T-0920: ICM T4: onboard writes CONTEXT.md in a declared repo; v2 folder-contract template set (2026-12-02))
