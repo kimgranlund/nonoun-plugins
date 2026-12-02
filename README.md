@@ -1,6 +1,6 @@
-# SDLC, Context, Design and Dev Tools plugins
+# SDLC, Context, Design, Dev Tools and Brand Design plugins
 
-Independently installable plugins, with Codex and Claude Code manifests and marketplace catalogs.
+Five independently installable plugins, with Codex and Claude Code manifests and marketplace catalogs.
 
 | Plugin | Purpose | Codex invocation |
 |---|---|---|
@@ -8,6 +8,7 @@ Independently installable plugins, with Codex and Claude Code manifests and mark
 | SDLC | Tickets, plans, execution, verification and work closure | `$sdlc` |
 | Design | UI construction, UI geometry, UI colors, UI materials, content, interactions, UI kits, variant exploration, bento showcases, inspector jigs, wireframes, design critique, twelve designer agents and five data-visualization director agents (Claude Code only) | `$ui-geometry`, `$wireframe-review`, and the other skills and agents in [its guidance](plugins/design/AGENTS.md) |
 | Dev Tools | Machine, repo and harness care: verification loops, flaky gates, port zombies, bare repos, cross-harness plugins, skill report cards | `$closed-loop-run` and the other skill names |
+| Brand Design | Brand strategy, identity and voice: a Muse, a maker and a named-critic council, brand guidelines, corpus tools, eight agents and the `brand-corpus` MCP (Claude Code only) | `$make-brand`, `$check-brand-council`, and the other skills in [its guidance](plugins/brand-design/AGENTS.md) |
 
 Context works directly in either host. SDLC supports native Codex execution and Claude execution, selected with `SDLC_BACKEND=codex|claude`. Its project setup installs predefined Codex subagents. See [compatibility and validation](docs/references/plugin-compatibility.md).
 
@@ -15,7 +16,7 @@ Context works directly in either host. SDLC supports native Codex execution and 
 
 Codex: add this repository as a marketplace with `codex plugin marketplace add /absolute/path/to/sdlc-lite`, then select the plugins in the app. The catalog is `.agents/plugins/marketplace.json`.
 
-Claude Code: `/plugin marketplace add /absolute/path/to/sdlc-lite`, then install any of `context@nonoun`, `sdlc@nonoun`, `design@nonoun` and `dev-tools@nonoun`. Its catalog is `.claude-plugin/marketplace.json`.
+Claude Code: `/plugin marketplace add /absolute/path/to/sdlc-lite`, then install any of `context@nonoun`, `sdlc@nonoun`, `design@nonoun`, `dev-tools@nonoun` and `brand-design@nonoun`. Its catalog is `.claude-plugin/marketplace.json`.
 
 Start a fresh chat after installation. No plugin installs itself or modifies your user configuration.
 

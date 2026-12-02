@@ -10,7 +10,7 @@ SKILL_LIMIT = 18000
 # claude.ai cuts a skill description at 1024 characters and strips angle-bracket tags from it (T-0891).
 DESCRIPTION_LIMIT = 1024
 # A plugin whose entry skill is not named after it (the context plugin kept its skill name, T-0793).
-ENTRY_SKILL = {'context': 'context-system', 'dev-tools': None, 'design': None}
+ENTRY_SKILL = {'context': 'context-system', 'dev-tools': None, 'design': None, 'brand-design': None}
 
 
 def check(root):
@@ -31,7 +31,7 @@ def check(root):
             source = entry['source']['path'] if host == 'codex' else entry['source']
             require(source == f'./plugins/{name}', f'{host}: wrong source for {name}')
             require((root / source).is_dir(), f'{host}: missing source for {name}')
-    require(catalogs[0] == catalogs[1] == {'sdlc', 'context', 'dev-tools', 'design'},
+    require(catalogs[0] == catalogs[1] == {'sdlc', 'context', 'dev-tools', 'design', 'brand-design'},
             'catalogs must contain every peer plugin')
     for name in sorted(catalogs[0]):
         plugin = root / 'plugins' / name
@@ -62,7 +62,7 @@ def check(root):
     for skill in (sdlc / 'skills').glob('*/SKILL.md'):
         if skill.parent.name != 'sdlc':
             require('${CLAUDE_PLUGIN_ROOT}/skills/sdlc/SKILL.md' in skill.read_text(), f'{skill}: missing Codex route')
-    for path in [p for n in ('context', 'dev-tools') for p in (root / 'plugins' / n / 'skills').rglob('*.md')]:
+    for path in [p for n in ('context', 'dev-tools', 'brand-design') for p in (root / 'plugins' / n / 'skills').rglob('*.md')]:
         # Contract templates use illustrative paths inside fenced examples and inline code.
         text = re.sub(r'`[^`\n]*`', '', re.sub(r'```.*?```', '', path.read_text(), flags=re.S))
         for target in re.findall(r'\]\(([^)]+)\)', text):
@@ -189,4 +189,4 @@ if __name__ == '__main__':
         print('FAIL:', error, file=sys.stderr)
     if errors:
         sys.exit(1)
-    print('PASS: catalog parity, identity, skill routes, sizes and descriptions, hook isolation, context and design links and CI triggers')
+    print('PASS: catalog parity, identity, skill routes, sizes and descriptions, hook isolation, context, brand-design and design links and CI triggers')
