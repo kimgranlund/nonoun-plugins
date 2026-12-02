@@ -6,7 +6,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0914 | [0914-icm-skills-align](0914-icm-skills-align/handoff.md) | context: context-system and icm-architect state one Full ICM folder-context rule | chore | L2 | P2 | none | 🟡 claimed |
+| T-0914 | [0914-icm-skills-align](0914-icm-skills-align/handoff.md) | context: context-system and icm-architect state one Full ICM folder-context rule | chore | L2 | P2 | none | 🟡 claimed (branch lane/T-0914-t0914) |
 | T-0917 | [0917-icm-t1-docs-check-and-entry-tuples-dual-read-co](0917-icm-t1-docs-check-and-entry-tuples-dual-read-co/handoff.md) | ICM T1: docs_check and entry tuples dual-read CONTEXT.md | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0917-t0917) |
 | T-0918 | [0918-icm-t2-onboard-check-reads-context-md](0918-icm-t2-onboard-check-reads-context-md/handoff.md) | ICM T2: onboard check reads CONTEXT.md | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0918-t0918) |
 | T-0919 | [0919-icm-t3-skill-routes-lane-owners-read-first-and](0919-icm-t3-skill-routes-lane-owners-read-first-and/handoff.md) | ICM T3: Skill routes, lane owners, Read first and lane guidance accept CONTEXT.md | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0919-t0919) |
