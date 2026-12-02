@@ -7,6 +7,8 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0904 | [0904-rsi-hooks-codex](0904-rsi-hooks-codex/handoff.md) | rsi: Codex loads hooks/hooks.json that the docs and check-packaging call Claude-only | bug | L2 | P2 | none | 🟡 claimed (branch lane/T-0904-t0904) |
+| T-0905 | [0905-council-decisions](0905-council-decisions/handoff.md) | Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium | chore | L2 | P2 | none | ⏳ proposed |
+| T-0906 | [0906-council-routing-probe](0906-council-routing-probe/handoff.md) | Live routing probe: which council skill Claude Code picks for council-shaped asks | chore | L2 | P2 | none | ⏳ proposed |
 
 Closed: 865 done, 30 dropped (git log or .NNNN-* folders)
 
