@@ -2,7 +2,7 @@
 id: T-0910
 title: "brand-design: check-brand-council runs one named critic for 'What would Luke S think?'"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -37,3 +37,16 @@ Asking "What would Luke S think?" (or `/check-brand-council luke-s <artifact>`) 
 - All 15 `plugins/brand-design/scripts/*.py` selftests exit 0; `python3 scripts/check-packaging.py` exits 0 (description under 1024 characters); `git diff --check` is clean.
 - A live sample: `claude -p` in a throwaway project with `--plugin-dir plugins/brand-design` and `--setting-sources project`, asking "What would Luke S think of this tagline: <one line>?", invokes `check-brand-council` and makes exactly one `brand-judge` dispatch (count the Agent tool calls in the transcript); record the transcript path, or mark it [U] with the reason. Cap the run with `--max-turns`.
 - `plugins/brand-design/AGENTS.md` lists the change with T-0910.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 18a00fcad526
+- Changed: see commits
+- Commits: 3a56466 T-0910: brand-design: check-brand-council runs one named critic for 'What would Luke S think?'; 21d8113 T-0910: record lane T-0910-t0910
+- Check: 1 SKILL.md documents the one-critic path (handle or display name), its output label, the `--deliber...: pass
+- Check: 2 All 15 brand-design selftests exit 0; `check-packaging.py` exits 0; `git diff --check` clean: pass
+- Check: 3 Live sample: `claude -p` invokes `check-brand-council` and makes exactly one `brand-judge` dispat...: pass
+- Check: 4 `plugins/brand-design/AGENTS.md` lists the change with T-0910: pass
+- Follow-up: note: plugins/brand-design/skills/check-brand-council/SKILL.md is 18,087... -> notes.md
+- Follow-up: note: plugins/brand-design/skills/check-brand-council/SKILL.md... -> notes.md
+- Follow-up: note: the --deliberate refusal and unknown-handle paths are documented... -> notes.md

@@ -1200,3 +1200,9 @@
 ## T-0909: brand-design: drop dead agent frontmatter from critic persona files and the persona template (2026-12-02)
 
 - note: plugins/brand-design/skills/make-council/references/roster-and-chair-wiring.md:42 keeps front matter guidance for real agent files, correctly out of scope per replan 1.
+
+## T-0910: brand-design: check-brand-council runs one named critic for 'What would Luke S think?' (2026-12-02)
+
+- note: plugins/brand-design/skills/check-brand-council/SKILL.md is 18,087 bytes (`wc -c`), builder reports 17,899 characters; the packaging check passes, but headroom under the 18,000 limit is about 100 characters, so the next edit there needs trimming.
+- note: plugins/brand-design/skills/check-brand-council/SKILL.md description has one over-long line (the "NOT rubric scoring" line), cosmetic only.
+- note: the `--deliberate` refusal and unknown-handle paths are documented but not live-sampled (builder disclosed this); no criterion requires it.
