@@ -1,9 +1,9 @@
 ---
 id: T-0911
-title: "sdlc: reply_lint.py reads the anchor set from the shipped talk block"
+title: "sdlc: talk block restores two dropped rules; reply_lint.py reads its anchor set"
 type: chore           # feature | bug | chore | spike | idea
 status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
-size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
+size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0908]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
@@ -15,7 +15,8 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 
 ## Intent
 - Do: replace the hard-coded `ANCHORS` tuple (line ~48) with a parse of the anchor list inside the `<!-- sdlc:talk:start -->` / `<!-- sdlc:talk:end -->` block of `sdlc-feed.md`, resolved relative to the script; fail with a clear error if the block or the list is missing; point the docstring (line ~17) at the shipped block instead of `docs/references/visual-anchors.md`. Keep `WORK_ANCHORS` as the script's own subset, and add a selftest case that every `WORK_ANCHORS` entry is in the parsed set.
-- Non-goals: changing the scoring rules, the anchor set itself, or the talk block.
+- Also do: restore two rules T-0908 dropped (its verifier note, `.sdlc/runtime/tasks/0908-session-talk-format/verifier-L3.md` in the main checkout): extend rule 2 of the `sdlc-feed.md` talk block with "One status line per item." and add a rule "Never narrate what you are about to do, what you wait on beyond one line, or what you are not doing." Copy the changed block byte-identically into `plugins/sdlc/agents/factory.md`, `hybrid.md`, `live.md` and `.claude/agents/nonoun-author.md`, then regenerate the Codex agents (`python3 plugins/sdlc/scripts/codex_roles.py generate`).
+- Non-goals: changing the scoring rules or the anchor set itself.
 - Done when: every criterion below holds.
 
 ## Context
@@ -28,4 +29,5 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ## Acceptance criteria
 - `grep -n "ANCHORS = ('" plugins/sdlc/scripts/reply_lint.py` prints nothing, and `python3 -I plugins/sdlc/scripts/reply_lint.py selftest` exits 0.
 - A negative control: with one anchor removed from the block in a scratch copy of `sdlc-feed.md` (passed through a path override or a temp copy of the plugin), the new selftest case or the parse fails.
+- `grep -c 'Never narrate what you are about to do' plugins/sdlc/output-styles/sdlc-feed.md plugins/sdlc/agents/factory.md plugins/sdlc/agents/hybrid.md plugins/sdlc/agents/live.md .claude/agents/nonoun-author.md` reports 1 for each; `python3 plugins/sdlc/scripts/check.py plugins/sdlc` passes (talk block copies identical) and `python3 plugins/sdlc/scripts/codex_roles.py generate --check` passes.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
