@@ -11,8 +11,11 @@ purpose: validate one typed record (`stance`, `brief`, `position`, `field`, `ver
   that JSON Schema cannot express on its own. `<kind> <file>` is the CI/manual path: prints a JSON
   summary to stdout always, and on failure also prints each finding to stderr naming path, rule,
   and message (FR-REL-1's own "structured errors naming path, rule, and limit"), exit 0 clean /
-  1 on any finding. `hook` reads a `SubagentStop` hook event on stdin, extracts the returning
-  participant's final text, validates it as a Position, and emits a `{"decision": "block",
+  1 on any finding. `hook` reads a `SubagentStop` hook event on stdin and first attributes the
+  returning sub-agent with `hooks/deny_lateral.py`'s own `determine_caller_kind` (hook-input agent
+  name, then a live phase1/phase2 spawns marker in the `RSI_RUN_ID` run); a return it cannot
+  attribute to a council participant is allowed untouched (fail-open, T-0899). For a participant
+  it extracts the final text, validates it as a Position, and emits a `{"decision": "block",
   "reason": ...}` JSON on stdout (Stop-family hook shape, matching `sdlc`'s own
   `close_out_gate.py` convention) so the agent resubmits, per design section 12. Every decision is
   additionally logged to the resolved run's own `validate.log` (via `run_dir.py`) when a run can
@@ -88,6 +91,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_dir  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "hooks"))
+import deny_lateral  # noqa: E402  (participant attribution, shared with the PreToolUse hooks)
 
 KINDS = ["stance", "brief", "position", "field", "verdict", "run", "ledger"]
 SCHEMA_DIR = Path(__file__).resolve().parent / "schema"
@@ -547,6 +553,15 @@ def _log_decision(run_directory, record):
 
 def cmd_hook():
     event = _read_stdin_event()
+    # Participant scoping (T-0899, the SubagentStop sibling of source #529): only a returning
+    # council participant is validated as a Position. Attribution reuses deny_lateral's own
+    # signals (hook-input agent name, then a live phase1/phase2 spawns marker in the run that
+    # RSI_RUN_ID names) and fails open: a return this hook cannot attribute is allowed, so plain
+    # sub-agents and other plugins' roles stop normally.
+    kind, how = deny_lateral.determine_caller_kind(event, run_dir.resolve_run_dir_strict())
+    if kind == "unknown":
+        return 0
+
     text = _extract_return_text(event)
     rd = run_dir.resolve_run_dir()
 
@@ -693,6 +708,8 @@ def selftest():
     elif "trailing content" not in err:
         failures.append(f"strict-JSON negative control: trailing prose failed for the wrong reason: {err}")
 
+    failures += _selftest_hook_scoping()
+
     if failures:
         print("validate.py selftest: FAIL")
         for f in failures:
@@ -700,6 +717,71 @@ def selftest():
         return 1
     print("validate.py selftest: PASS")
     return 0
+
+
+def _selftest_hook_scoping():
+    """cmd_hook end to end (T-0899): a non-participant return is allowed whatever its text; a
+    participant's malformed return during a run is still blocked."""
+    import contextlib
+    import io
+    import os
+    import tempfile
+
+    failures = []
+    old_env = dict(os.environ)
+    old_stdin = sys.stdin
+
+    def run(event):
+        sys.stdin = io.StringIO(json.dumps(event))
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                code = cmd_hook()
+        finally:
+            sys.stdin = old_stdin
+        return code, buf.getvalue()
+
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            os.environ["CLAUDE_PLUGIN_DATA"] = td
+            os.environ.pop("RSI_RUN_ID", None)
+
+            # (H1) A plain sub-agent, no active run: allowed, not blocked.
+            plain = {"hook_event_name": "SubagentStop", "agent_type": "general-purpose", "last_message": "ok"}
+            code, out = run(plain)
+            if code != 0 or '"decision": "block"' in out:
+                failures.append(f"hook-scope (H1): non-participant with no active run was blocked: {out!r}")
+
+            # (H2) An sdlc role return with a stale unarchived run on disk and RSI_RUN_ID unset:
+            # still allowed (strict resolution, never the mtime fallback).
+            stale = Path(td) / "runs" / "stale-run" / "phase2" / "spawns"
+            stale.mkdir(parents=True)
+            (stale / "S1.json").write_text("{}")
+            role = {"hook_event_name": "SubagentStop", "agent_type": "sdlc:solo-L2", "last_message": "solo done /tmp/r.md"}
+            code, out = run(role)
+            if code != 0 or '"decision": "block"' in out:
+                failures.append(f"hook-scope (H2): sdlc role with a stale run on disk was blocked: {out!r}")
+
+            # (H3) A participant's malformed return during a live run: still blocked.
+            spawns = Path(td) / "runs" / "run-h" / "phase1" / "spawns"
+            spawns.mkdir(parents=True)
+            (spawns / "S1.json").write_text(json.dumps({"stance_id": "S1", "agent": "framer-deep", "phase": "framing"}))
+            os.environ["RSI_RUN_ID"] = "run-h"
+            framer = {"hook_event_name": "SubagentStop", "agent_type": "framer-deep", "last_message": "not a Position"}
+            code, out = run(framer)
+            if code != 0 or '"decision": "block"' not in out:
+                failures.append(f"hook-scope (H3): participant malformed return during a run was not blocked: {out!r}")
+
+            # (H4) Same run, no hook-input agent name: the live spawns marker alone attributes it.
+            anon = {"hook_event_name": "SubagentStop", "last_message": "not a Position"}
+            code, out = run(anon)
+            if '"decision": "block"' not in out:
+                failures.append(f"hook-scope (H4): live spawns marker alone did not attribute a malformed return: {out!r}")
+    finally:
+        os.environ.clear()
+        os.environ.update(old_env)
+        sys.stdin = old_stdin
+    return failures
 
 
 def main(argv):

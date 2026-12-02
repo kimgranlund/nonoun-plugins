@@ -4,13 +4,14 @@ Read [repository guidance](../../AGENTS.md) first. This plugin ships Council, th
 
 ## Source
 
-Imported in T-0898 from `adiahealth/adia-harness` at `d837f682`, folder `plugins/rsi`, version 0.2.8. `skills/`, `agents/`, `prompts/`, `scripts/`, `hooks/` and `README.md` are identical to that source; `docs/` is identical except for the item below. Keep them identical on the next sync and record any local change in the list below.
+Imported in T-0898 from `adiahealth/adia-harness` at `d837f682`, folder `plugins/rsi`, version 0.2.8. `skills/`, `agents/`, `prompts/`, `hooks/` and `README.md` are identical to that source; `scripts/` and `docs/` are identical except for the items below. Keep them identical on the next sync and record any local change in the list below.
 
 Differs from source:
 
 - `docs/council/run-20260904043805-00e8d1.md` (a dated run report) is left out. `docs/council/` is where a consumer's council runs write their Reports.
 - The overlays for other harnesses are left out: the root `hooks.json` (relative paths, superseded by `hooks/hooks.json`), `plugin.yaml`, `__init__.py`, `package.json` and `HARNESS-NOTES.md`, and the source repository's `.release-gate-g8-allow.json`. Nothing in the copied folders reads them. The verbatim `README.md` and `council-frame` (skill and prompt) still cite a `HARNESS-NOTES.md`; this file's "Host scope" section carries what it said.
-- Both manifests: `author` is `{"name": "Kim Granlund"}`, `license: UNLICENSED` and the `adia` keyword are dropped, and the `description` (and the Codex `interface.shortDescription`) no longer starts with "Adia's". The `displayName` (`Adia RSI`) and the Claude manifest's `repository` URL are as in the source.
+- Both manifests: `author` is `{"name": "Kim Granlund"}`, `license: UNLICENSED` and the `adia` keyword are dropped, and the `description` (and the Codex `interface.shortDescription`) no longer starts with "Adia's". The `displayName` is `RSI` and the Claude manifest's `repository` is `https://github.com/kimgranlund/nonoun-plugins` (T-0899).
+- `scripts/validate.py` (T-0899): the `SubagentStop` hook validates only a council participant's return. It attributes the caller with `hooks/deny_lateral.py`'s `determine_caller_kind` (source `#529`'s signals) and allows any return it cannot attribute, so plain sub-agents and sdlc roles stop normally. The selftest gains four `hook-scope` cases.
 
 25 `adia` mentions remain inside the copied files and are kept as provenance: 4 in `README.md` (its install lines name the source marketplace, `rsi@adia`; install from this repository as the root [README](../../README.md) says), 14 in `docs/` (source repository and sibling plugin names), and 7 `$id` values (`adia-rsi`) in `scripts/schema/*.json`. The source repository's `#NNN` issue numbers are kept as written.
 
@@ -32,10 +33,6 @@ The `model:` lines in the agents are user decisions; keep them. Run state lives 
 
 - Claude Code: skills, agents and hooks. The Claude manifest names `hooks/hooks.json`.
 - Codex: skills through `skills: ./skills/`. Codex has no rsi agents and no hooks; the Codex manifest names none. The three commands are plain skills there, kept off implicit routing by each skill's `agents/openai.yaml` (`allow_implicit_invocation: false`). `council-protocol` and `stance-catalog` are model-only on Claude Code and have no exact Codex equivalent. The hooks file sits at `hooks/hooks.json`, a path Codex may discover on its own ([hook maintenance](../../docs/references/claude-hooks.md)); whether Codex loads it is unverified.
-
-## Known limitation
-
-The `SubagentStop` hook (`scripts/validate.py hook`) is not scoped to council participants: it blocks the stop of any sub-agent whose final text is not a Position JSON record. In the T-0898 live check (Claude Code, `rsi` and `sdlc` loaded, no council run) a general-purpose sub-agent asked to reply `ok` was blocked 12 times on its first return and 9 times on its return after a `SendMessage` resume, and finally answered with a Position record. Until the hook is scoped the way `deny_lateral.py` is (source `#529`), enabling `rsi` changes how every sub-agent in the session returns, including sdlc roles. `deny_lateral.py` itself fails open outside a council run: the same check saw `SendMessage` and the `Agent` spawn allowed.
 
 ## Rules
 
