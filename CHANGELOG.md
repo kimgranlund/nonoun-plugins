@@ -16,6 +16,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `sdlc`: readers accept a `CONTEXT.md` folder contract beside the 1.0.21 `AGENTS.md` + `CLAUDE.md` pair, and nothing new is written yet: `docs_check.py` and the entry-name tuples in `inventory.py`, `reorg.py`, `evals.py` and `check_links.py` (T-0917), `onboard.py check` (T-0918), and skill routes, lane owners, Read first and lane guidance in `steps.py`, `dispatch.py` and the planner and ui-designer agents (T-0919). Repos on the old layout report the same findings as before.
 - `sdlc`: in a repo whose `docs/layout.md` declares `## Folder contracts` with `CONTEXT.md`, `tickets.py` writes the work root's `CONTEXT.md` and leaves an existing `AGENTS.md` + `CLAUDE.md` pair in place; other repos are unchanged (T-0922).
 - `sdlc`: `onboard.py` ships a v2 folder-contract template set. A repo whose `docs/layout.md` declares `## Folder contracts` gets a root block linking `docs/CONTEXT.md` and a `CONTEXT.md` per home, and `setup --init` declares new repos. An undeclared repo renders the 1.0.21 files byte for byte, even when it holds a `docs/CONTEXT.md` (T-0920).
+- `sdlc`: in a declared repo the `.sdlc` router is `.sdlc/CONTEXT.md` and new tickets carry `router: .sdlc/CONTEXT.md`. A permanent forwarding `.sdlc/AGENTS.md` keeps old handoffs resolving, and they are never rewritten. `roots.py` holds the one reader of the declaration. Undeclared repos are unchanged (T-0925).
 
 ## [1.0.22] - 2026-12-02
 
