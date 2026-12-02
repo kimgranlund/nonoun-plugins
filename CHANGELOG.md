@@ -13,6 +13,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `context`: `context-system`'s `entry-files.md` states the Full ICM folder-contract rule once: one root entry, a `CONTEXT.md` per working and hub folder, no nested entry files except plugin roots, and a route row to every `CONTEXT.md`, since neither Claude Code nor Codex loads one on its own. `icm-architect` cites it (T-0914).
 - `context` and `dev-tools`: the skill-internal notes of `context-fog-of-war` and `closed-loop-run` are `CONTEXT.md` files, so no shipped skill folder holds an `AGENTS.md` (T-0927).
 - `context`: `context-fog-of-war` counts a `CONTEXT.md` folder contract as guidance in its static audit and its routing diagnostics (T-0928).
+- `sdlc`: readers accept a `CONTEXT.md` folder contract beside the 1.0.21 `AGENTS.md` + `CLAUDE.md` pair, and nothing new is written yet: `docs_check.py` and the entry-name tuples in `inventory.py`, `reorg.py`, `evals.py` and `check_links.py` (T-0917), `onboard.py check` (T-0918), and skill routes, lane owners, Read first and lane guidance in `steps.py`, `dispatch.py` and the planner and ui-designer agents (T-0919). Repos on the old layout report the same findings as before.
 
 ## [1.0.22] - 2026-12-02
 
