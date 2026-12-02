@@ -93,7 +93,7 @@ dir to its records dir; status reads the owner tree's twin of it when that holds
                to the ticket folder's skips.md; each such line raises the ceiling to <used> plus one budget. A dry run writes
                nothing. No ticket or no size proceeds.
   guidance     (T-0655) any role whose execution tree is a linked (lane) worktree: each backticked repo-relative path in the
-               handoff that ends in SKILL.md, AGENTS.md or CLAUDE.md or starts with .agents/ or .claude/skills/ must exist in
+               handoff that ends in SKILL.md, AGENTS.md, CLAUDE.md or CONTEXT.md (T-0919) or starts with .agents/ or .claude/skills/ must exist in
                that tree but held by the main checkout or the lane's .lane.json `into` branch, else exit 5 with one `guidance
                missing in lane: <path> (present on <branch> at <sha7>)` line each; a path held nowhere does not refuse
                (T-0674), nor one the lane's diff since its recorded base deleted or renamed (T-0794); no record is written. An
@@ -142,7 +142,7 @@ the result path the role writes with the Write tool before it ends; record fails
 also when stdin is only the pointer. The line also says the file carries no header (record adds it, T-0538) and names
 `results.py validate <file> --role <role> --headerless`. The pointer line asks for a final message of one line, `<role> <status> <path>`.
 The prefix line says rm of scratch output under that prefix is allowed and refused elsewhere (hooks/block-role-rm.sh).
-A builder whose step scope names a path an AGENTS.md routes to a repo skill (steps.routed_skills against Tree, T-0648) also
+A builder whose step scope names a path a folder contract (AGENTS.md or CONTEXT.md) routes to a repo skill (steps.routed_skills against Tree, T-0648) also
 gets `Repo skills for this step: <path>, ...` (repo_skills_line; solo_run.py adds the same line to a solo brief); a repo with
 no routing lines gets no such line.
 A role whose Tree is a lane worktree whose AGENTS.md or CLAUDE.md differs from the main checkout's gets one line per file,
@@ -785,12 +785,13 @@ def diff_scoped(directory, handoff, level):
 
 
 GUIDANCE_FILES = ('AGENTS.md', 'CLAUDE.md')
+GUIDANCE_NAMES = ('SKILL.md',) + GUIDANCE_FILES + ('CONTEXT.md',)  # backticked paths the lane refusal checks (T-0919)
 
 
 def lane_guidance(top, handoff):
     """T-0655: for a linked (lane) worktree top, (differing, missing): the GUIDANCE_FILES whose bytes differ from the main
-    checkout's copy, and one refusal line per backticked repo-relative guidance path in the handoff (a SKILL.md, AGENTS.md
-    or CLAUDE.md, or a path under .agents/ or .claude/skills/) absent from top but held by the main checkout or the lane's
+    checkout's copy, and one refusal line per backticked repo-relative guidance path in the handoff (a SKILL.md, AGENTS.md,
+    CLAUDE.md or CONTEXT.md (GUIDANCE_NAMES), or a path under .agents/ or .claude/skills/) absent from top but held by the main checkout or the lane's
     `into` branch (.lane.json), naming that branch; a path held nowhere, or one the lane's diff since its recorded base
     deleted or renamed (T-0794), is skipped. ([], []) in the main checkout."""
     gd = git('rev-parse', '--git-dir', cwd=top).stdout.strip()
@@ -814,7 +815,7 @@ def lane_guidance(top, handoff):
     for m in steps.SPAN_RE.finditer(Path(handoff).read_text(encoding='utf-8', errors='replace')):
         p = re.sub(r'^(?:\./)+|:\d+$', '', m.group(2).strip())  # not steps.trim_path_token: it strips the leading dot
         if (p and not os.path.isabs(p) and '..' not in Path(p).parts and not re.search(r'[\s*<>?$]', p) and p not in paths
-                and (p.rsplit('/', 1)[-1] in ('SKILL.md',) + GUIDANCE_FILES or p.startswith(('.agents/', '.claude/skills/')))):
+                and (p.rsplit('/', 1)[-1] in GUIDANCE_NAMES or p.startswith(('.agents/', '.claude/skills/')))):
             paths.append(p)
     try:
         into = json.loads((top / '.lane.json').read_text(encoding='utf-8')).get('into') or ''
@@ -3237,7 +3238,7 @@ def selftest(spec=None, listing=False):
             case('repo skills: a builder scoped to %s %s the Repo skills line' % (path, 'gets' if want else 'does not get'),
                  rc == 0 and ((line in got['prompt']) if want else 'Repo skills for this step' not in got['prompt']))
 
-    @cases(56)
+    @cases(58)
     def guidance_budgets_preflight():
         # lane guidance (T-0655): in a linked worktree, an AGENTS.md that differs from the main checkout's adds a Guidance
         # line, and a handoff naming a guidance path absent from the lane refuses, exit 5, before any record is written
@@ -3267,6 +3268,16 @@ def selftest(spec=None, listing=False):
         put(gl / '.agents' / 'skills' / 'x' / 'SKILL.md', 'x\n')
         rc, _, err = prep(gl, 'scout', 'L1', '.sdlc/g/handoff.md', '--dry-run')
         case('lane guidance: the same handoff with the skill present in the lane passes', rc == 0 and 'guidance missing' not in err)
+        put(gm / 'docs' / 'CONTEXT.md', '# docs\n')  # T-0919: a folder contract on main but not in the lane refuses
+        put(gm / 'docs' / 'NOTES.md', '# notes\n')
+        put(gl / '.sdlc' / 'g' / 'handoff.md', '## Goal\nx\n\n## Context\n- Read `docs/CONTEXT.md` first.\n')
+        rc, _, err = prep(gl, 'scout', 'L1', '.sdlc/g/handoff.md', '--dry-run')
+        case('lane guidance: a handoff naming a CONTEXT.md on main but not in the lane refuses, exit 5 (T-0919)',
+             rc == 5 and 'guidance missing in lane: docs/CONTEXT.md (present on' in err)
+        put(gl / '.sdlc' / 'g' / 'handoff.md', '## Goal\nx\n\n## Context\n- Read `docs/NOTES.md` first.\n')
+        rc, _, err = prep(gl, 'scout', 'L1', '.sdlc/g/handoff.md', '--dry-run')
+        case('lane guidance: control, the same handoff naming a plain document on main but not in the lane passes (T-0919)',
+             rc == 0 and 'guidance missing' not in err)
         put(gl / '.sdlc' / 'g' / 'handoff.md', '## Goal\nx\n\n## Context\n- Read `skills/nowhere/SKILL.md` first.\n')
         rc, _, err = prep(gl, 'scout', 'L1', '.sdlc/g/handoff.md', '--dry-run')
         case('lane guidance: a guidance path absent from the lane, main and into branch does not refuse (T-0674)',

@@ -181,11 +181,11 @@ Usage: steps.py {split <planner.md | task dir> [--only N ...] [--guard-timeout S
             created (declared_future_paths: a [creates: <path>] marker, an Outputs: line, a ### Do create
             verb, a (red) span; T-0533), and lint and split refuse
             with the plan defect last line. A step with no ### Read first stays valid.
-            Skill routing (T-0647): a list item or table row of any AGENTS.md under the tree (root included), or a
-            prose line of a nested AGENTS.md (T-0676), whose code spans or markdown link targets hold one skill path
+            Skill routing (T-0647): a list item or table row of any folder contract (AGENTS.md or CONTEXT.md, T-0919)
+            under the tree (root included), or a prose line of a nested one (T-0676), whose code spans or markdown link targets hold one skill path
             (a SKILL.md file or a folder under skills/) and at least one other path or glob routes those paths to
             that skill; a list item or prose line also needs a routing cue (ROUTE_CUE_RE: ->, read, use, follow)
-            just before the skill span, T-0672 (repo_skill_routes; paths in a nested AGENTS.md resolve against its
+            just before the skill span, T-0672 (repo_skill_routes; paths in a nested contract resolve against its
             folder, a skill path only when it exists there, else against the repo root). A step whose scope allow-list (scope_entries) names a routed path (a trailing / matches the
             folder prefix, else fnmatch) and whose ### Read first does not list the skill is a finding "steps: <plan>
             step <n>: plan defect: edits routed path <p> without its skill under ### Read first: <skill>". A repo
@@ -328,11 +328,11 @@ Usage: steps.py {split <planner.md | task dir> [--only N ...] [--guard-timeout S
               a path in LANE_CONTRACTS (files other roles parse: agents/, skills/, hooks/, the codex
                 adapter, run.sh, steps.py, tickets.py, results.py, and the other runner and check
                 scripts) -> "step <n> scope names a contract other roles parse: <path>"
-              scoped paths whose nearest AGENTS.md dirs (from the path's dir up to the git toplevel, else
-                the task dir; none means the root) differ -> "scoped files span <k> AGENTS.md owners:
-                <owners>"
+              scoped paths whose nearest folder contract dirs (AGENTS.md or CONTEXT.md, from the path's dir up
+                to the git toplevel, else the task dir; none means the root) differ -> "scoped files span <k>
+                folder contract owners: <owners>"
             No reason after planning -> lean, with the one reason "every lean condition holds: size <v>,
-            planner L<n>, <k> steps at L1 to L3, one AGENTS.md owner (<owner>)"; any reason -> full.
+            planner L<n>, <k> steps at L1 to L3, one folder contract owner (<owner>)"; any reason -> full.
             After planning the lane is never solo.
             skips.md: each call appends one line "- lane: <lane>; point: <point>; reasons: <reasons
             joined by "; ">" to the ## Lane section, after its last non-blank line; with no ## Lane
@@ -1773,28 +1773,31 @@ def route_path_like(text):
     return not re.search(r'\s', text) and ('/' in text or '*' in text or PATH_EXT_RE.search(text) is not None)
 
 
+CONTRACT_FILES = ('AGENTS.md', 'CONTEXT.md')  # folder contracts: the legacy entry and the ICM form (T-0919)
+
+
 def agents_files(top):
-    """Every AGENTS.md under top, the root one included: git ls-files (tracked and untracked, ignored left
-    out) inside a work tree, else a walk."""
+    """Every folder contract (CONTRACT_FILES: AGENTS.md or CONTEXT.md) under top, the root one included: git
+    ls-files (tracked and untracked, ignored left out) inside a work tree, else a walk."""
     top = pathlib.Path(top)
     try:
         r = subprocess.run(['git', '-C', str(top), 'ls-files', '-co', '--exclude-standard', '--',
-                            'AGENTS.md', '**/AGENTS.md'], capture_output=True, text=True,
+                            *[g for n in CONTRACT_FILES for g in (n, '**/' + n)]], capture_output=True, text=True,
                            stdin=subprocess.DEVNULL, timeout=60)
         if r.returncode == 0:
             return sorted({top / x for x in r.stdout.splitlines() if x.strip()})
     except (OSError, subprocess.TimeoutExpired):
         pass
-    return sorted(top.rglob('AGENTS.md'))
+    return sorted(f for n in CONTRACT_FILES for f in top.rglob(n))
 
 
 def repo_skill_routes(top):
-    """[(glob, skill)] from the routing lines of every AGENTS.md under top, root included. A routing line is a
-    list item (- or *) or table row (|), or in a nested AGENTS.md also a prose line, whose spans (code spans, and
+    """[(glob, skill)] from the routing lines of every folder contract (agents_files: AGENTS.md or CONTEXT.md) under
+    top, root included. A routing line is a list item (- or *) or table row (|), or in a nested contract also a prose line, whose spans (code spans, and
     markdown link targets that are skill paths, T-0676) hold exactly one skill path (a SKILL.md file or a folder
     under a skills/ directory) and at least one other path or glob (route_path_like); a list item or prose line
     also needs a routing cue (ROUTE_CUE_RE) in the text just before the skill span, so a prose bullet that merely
-    mentions a skill is no route. Paths in a nested AGENTS.md resolve against its folder, a skill path only when
+    mentions a skill is no route. Paths in a nested contract resolve against its folder, a skill path only when
     it exists there, else against the repo root; every pair comes back repo-relative in posix form."""
     top = pathlib.Path(top)
     routes = []
@@ -4195,11 +4198,11 @@ def scope_entries(block):
 
 
 def agents_owner(root, p):
-    """The label of the nearest dir from (root/p).parent up to root holding AGENTS.md, relative to
-    root in posix form ('.' for root); root when none holds one."""
+    """The label of the nearest dir from (root/p).parent up to root holding a folder contract (CONTRACT_FILES:
+    AGENTS.md or CONTEXT.md, T-0919), relative to root in posix form ('.' for root); root when none holds one."""
     cur = (root / p).parent
     while True:
-        if (cur / 'AGENTS.md').is_file():
+        if any((cur / n).is_file() for n in CONTRACT_FILES):
             return cur.relative_to(root).as_posix()
         if cur == root or root not in cur.parents:
             return '.'
@@ -4332,13 +4335,13 @@ def lane_action(task):
     root = pathlib.Path(guard_cwd(t))
     owners = sorted({agents_owner(root, p) for got in paths.values() for p in got})
     if len(owners) > 1:
-        reasons.append(f'scoped files span {len(owners)} AGENTS.md owners: {", ".join(owners)}')
+        reasons.append(f'scoped files span {len(owners)} folder contract owners: {", ".join(owners)}')
     if reasons:
         return 'full', point, reasons, read
     level = result_level(plan)
     owner = owners[0] if owners else '.'
     return ('lean', point, [f'every lean condition holds: size {size}, planner L{level}, {len(steps)} steps '
-                            f'at L1 to L3, one AGENTS.md owner ({owner})'], read)
+                            f'at L1 to L3, one folder contract owner ({owner})'], read)
 
 
 def lane_record(lane, point, reasons):
@@ -6244,6 +6247,16 @@ def selftest():
         check('(rt) T-0676: a nested AGENTS.md prose line with a cue routes to the root skill',
               repo_skill_routes(rt) == [('src/styles/', '.agents/skills/recipe/SKILL.md')])
         (rt / 'src' / 'AGENTS.md').unlink()
+        # (rt) T-0919: a nested CONTEXT.md (the ICM folder contract) routes the same line; the control is the same
+        # line in a file of another name, which routes nothing
+        (rt / 'src' / 'NOTES.md').write_text(
+            '# Src\n\nBefore editing `styles/`, read `.agents/skills/recipe/SKILL.md`.\n', encoding='utf-8')
+        rt_ctl = repo_skill_routes(rt)
+        (rt / 'src' / 'NOTES.md').rename(rt / 'src' / 'CONTEXT.md')
+        check('(rt) T-0919: a nested CONTEXT.md prose line with a cue routes; the same line in NOTES.md does not',
+              rt_ctl == [] and repo_skill_routes(rt) == [('src/styles/', '.agents/skills/recipe/SKILL.md')]
+              and rt / 'src' / 'CONTEXT.md' in agents_files(rt))
+        (rt / 'src' / 'CONTEXT.md').unlink()
         # (rt) T-0677: `routes` prints the resolved routes of the cwd repo, or says there are none
         cwd = os.getcwd()
         try:
@@ -7965,7 +7978,7 @@ def selftest():
                 if skips.is_file() else []
             return (lines[0] if rc == 0 and lines and err == '' else f'rc={rc} err={err.strip()}'), reasons, reads, recs
 
-        lean_ok = 'every lean condition holds: size L2, planner L2, 2 steps at L1 to L3, one AGENTS.md owner (.)'
+        lean_ok = 'every lean condition holds: size L2, planner L2, 2 steps at L1 to L3, one folder contract owner (.)'
         ok = True
         # the levels, then the deprecated aliases (read as L1 to L4): the same lanes, the reason names the level
         for size, want, level in (('L1', 'solo', 'L1'), ('L2', 'solo', 'L2'), ('L3', 'full', 'L3'), ('L4', 'full', 'L4'),
@@ -8016,7 +8029,7 @@ def selftest():
             ok = ok and lane == 'lean' and reasons == [lean_ok] \
                 and recs == [f'- lane: lean; point: after planning; reasons: {lean_ok}'] \
                 and reads == [str(d / 'handoff.md'), str(d / 'planner-L2.md')]
-        check('(lane) a two-step size L2 plan at L1 to L3 inside one AGENTS.md owner is lean, for scope forms F, E, '
+        check('(lane) a two-step size L2 plan at L1 to L3 inside one folder contract owner is lean, for scope forms F, E, '
               'and A', ok)
 
         lane, reasons, _, _ = l_run(l_task(l_handoff(), {'planner-L2.md': l_plan(title1='Merge lane/x')}))
@@ -8072,12 +8085,19 @@ def selftest():
              'step 2 scope names a contract other roles parse: plugins/sdlc/scripts/steps.py'),
             (l_task(l_handoff(), {'planner-L2.md': l_plan(scopes=(L_F1, 'grep -vE "^(docs/a\\.md|pkg/x\\.py)$"'))},
                     {'pkg/AGENTS.md': '# pkg\n'}),
-             'scoped files span 2 AGENTS.md owners: ., pkg'),
+             'scoped files span 2 folder contract owners: ., pkg'),
+            (l_task(l_handoff(), {'planner-L2.md': l_plan(scopes=(L_F1, 'grep -vE "^(docs/a\\.md|pkg/x\\.py)$"'))},
+                    {'pkg/CONTEXT.md': '# pkg\n'}),
+             'scoped files span 2 folder contract owners: ., pkg'),
         ]
         res = [(l_run(d), want) for d, want in full_cases]
         check('(lane) full after planning: size L3, three steps, a 13-criterion step, no recognized scope allow-list, '
-              'a non-path scope entry, a contract path, or two AGENTS.md owners',
+              'a non-path scope entry, a contract path, or two folder contract owners (AGENTS.md or CONTEXT.md, T-0919)',
               all(r[0] == 'full' and r[1] == [want] for r, want in res))
+        ctl = l_run(l_task(l_handoff(), {'planner-L2.md': l_plan(scopes=(L_F1, 'grep -vE "^(docs/a\\.md|pkg/x\\.py)$"'))},
+                           {'pkg/NOTES.md': '# pkg\n'}))
+        check('(lane) T-0919 control: the same pkg/ scope whose folder holds no AGENTS.md or CONTEXT.md is one owner, lean',
+              ctl[0] == 'lean' and ctl[1] == [lean_ok])
 
         rec_m = '- lane: solo; point: before planning; reasons: size L2 decides before planning (no planner result yet)'
         why_s = 'solo lane: runs end to end in one session'
