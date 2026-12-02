@@ -2,7 +2,7 @@
 id: T-0909
 title: "brand-design: drop dead agent frontmatter from critic persona files and the persona template"
 type: chore           # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -35,3 +35,14 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - `cd plugins/brand-design && python3 -I scripts/roster_check.py selftest` exits 0, and every `scripts/*.py` with a `selftest` exits 0.
 - `grep -rn 'tools: Read, Grep, Glob' plugins/brand-design/skills/check-brand-council/references/critics plugins/brand-design/skills/make-critic` prints nothing. (Replan 1, conductor, 2026-12-02: narrowed from `plugins/brand-design/skills`; `make-council/references/roster-and-chair-wiring.md` correctly keeps the front matter of real agent files.)
 - `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean; `plugins/brand-design/AGENTS.md` lists the change.
+
+## Outcome
+
+2026-12-02 · lane: solo L1 · verdict: closed by reason (delivered by the solo agent (level L1); the ticket's own checks and the fanout gates passed; gate: full) · verifier: verifier-L1 (opus) · base: 237d8c6ae44c
+- Changed: see commits
+- Commits: f8bd797 T-0909: brand-design: drop dead agent frontmatter from critic persona files and the persona template; cbb8fc6 T-0909: record lane T-0909-t0909
+- Check: 1 head -1 of 14 critics and persona-template not `---`, bodies unchanged: pass
+- Check: 2 roster_check selftest and every scripts/*.py selftest exit 0: pass
+- Check: 3 grep for `tools: Read, Grep, Glob` in critics and make-critic prints nothing: pass
+- Check: 4 check-packaging exits 0, git diff --check clean, AGENTS.md lists change: pass
+- Follow-up: note: plugins/brand-design/skills/make-council/references/roster-and-chai... -> notes.md

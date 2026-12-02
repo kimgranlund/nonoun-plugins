@@ -1196,3 +1196,7 @@
 ## T-0907: dev-tools: codex.md says Codex cannot expand CLAUDE_PLUGIN_ROOT and discovers only root hooks.json (2026-12-02)
 
 - note: `--selftest` is not accepted (only bare `selftest`); pre-existing usage, unchanged.
+
+## T-0909: brand-design: drop dead agent frontmatter from critic persona files and the persona template (2026-12-02)
+
+- note: plugins/brand-design/skills/make-council/references/roster-and-chair-wiring.md:42 keeps front matter guidance for real agent files, correctly out of scope per replan 1.
