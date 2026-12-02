@@ -8,10 +8,22 @@ Updated: 2026-12-02. Marketplace `nonoun` ships six plugins: `sdlc`, `context`, 
 - `context` (formerly Progressive Context) is a skill set for intent, context navigation, routing, evidence, and qualified reuse.
 - `design` holds UI construction, geometry, palette, inspector, wireframe, and critique skills.
 - `dev-tools` holds machine, repo, and harness care skills, including `author-cross-harness-plugins`.
-- `brand-design` holds brand strategy, identity and voice skills and a named-critic council; its eight agents and its `brand-corpus` MCP are Claude Code only, and Codex MCP behaviour is unverified. See [its guidance](../../plugins/brand-design/AGENTS.md).
+- `brand-design` holds brand strategy, identity and voice skills and a named-critic council; its eight agents and its `brand-corpus` MCP are Claude Code only; under Codex the MCP is registered but fails to start (T-0901). See [its guidance](../../plugins/brand-design/AGENTS.md).
 - `rsi` holds Council, verified multi-agent deliberation; its four agents and its hooks are Claude Code only. See [its guidance](../../plugins/rsi/AGENTS.md).
 
-Both catalogs point to the same six roots under `./plugins/`. Every plugin has two manifests with the same identity, and each Codex manifest reads `./skills/`. Every SDLC skill routes Codex through the adapter before Claude-specific tool syntax. SDLC's Claude hooks are selected from `plugins/sdlc/adapters/claude/hooks.json`, outside Codex's hook discovery location. `rsi` keeps its Claude hooks at `plugins/rsi/hooks/hooks.json`, as in its source; its Codex manifest names no hooks, and whether Codex loads that file is unverified. Host-only gaps are in `plugins/sdlc/HARNESS-NOTES.md` and `plugins/context/HARNESS-NOTES.md`, and for `brand-design` and `rsi` in their `AGENTS.md`.
+Both catalogs point to the same six roots under `./plugins/`. Every plugin has two manifests with the same identity, and each Codex manifest reads `./skills/`. Every SDLC skill routes Codex through the adapter before Claude-specific tool syntax. SDLC's Claude hooks are selected from `plugins/sdlc/adapters/claude/hooks.json`, outside Codex's hook discovery location. `rsi` keeps its Claude hooks at `plugins/rsi/hooks/hooks.json`, as in its source; its Codex manifest names no hooks, yet Codex 0.166.0 discovers that file by convention and lists its five hooks as untrusted (T-0901). Host-only gaps are in `plugins/sdlc/HARNESS-NOTES.md` and `plugins/context/HARNESS-NOTES.md`, and for `brand-design` and `rsi` in their `AGENTS.md`.
+
+## Validation evidence (2026-12-02, Codex live, T-0901)
+
+Codex CLI 0.166.0, logged in, in a throwaway git project outside this repo. Setup: `codex plugin marketplace add <lane checkout>`, `codex plugin add brand-design@nonoun`, `codex plugin add rsi@nonoun` (`.sdlc/runtime/tasks/0901-codex-live-new-plugins/02-plugin-add.log`, config diff in `03-config-diff.log`); all three were undone afterwards (`90-undo.log`). Logs are under `.sdlc/runtime/tasks/0901-codex-live-new-plugins/`.
+
+- [V] `brand-design` skill discovery: `codex exec --json -s read-only` asked to list brand-design and rsi skills; all 20 `brand-design:*` skills listed (`10-list-skills.last.txt`, `10-list-skills.jsonl`).
+- [V] One `brand-design` skill invoked: `codex exec` with a brand-methodology prompt chose `brand-design:brand-methodology-rules`, ran `cat` on its `SKILL.md` in the Codex plugin cache, and quoted its heading `# Brand Methodology` (`11-brand-skill.last.txt`, `11-brand-skill.jsonl`).
+- [V] `brand-corpus` MCP: registered under Codex (`codex mcp list`, `05-mcp-list.log`) but fails to start. `codex exec` with `RUST_LOG` debug logging shows `python3` launched with the literal path `${CLAUDE_PLUGIN_ROOT}/scripts/brand_corpus_mcp.py` (`13-mcp.stderr.log`); app-server `mcpServerStatus/list` reports `MCP startup failed: handshaking with MCP server failed` (`14-appserver-hooks-mcp.json`), and the model found no brand-corpus tool (`13-mcp.last.txt`).
+- [V] `rsi` skill discovery: the same listing run showed `rsi:council-protocol`, `rsi:council-review`, and `rsi:stance-catalog` (`10-list-skills.last.txt`). The other three (`council-convene`, `council-frame`, `council-solve`) set `allow_implicit_invocation: false` in `agents/openai.yaml`, so they are absent from implicit discovery by design; explicit `$` invocation was not run.
+- [V] One `rsi` skill invoked: `codex exec` with a participant-gates prompt chose `rsi:council-protocol`, ran `cat` on its `SKILL.md`, quoted `# council-protocol`, and returned the three hard gates (`12-rsi-skill.last.txt`, `12-rsi-skill.jsonl`).
+- [V] `rsi` hooks under Codex: app-server `hooks/list` for the throwaway project (driver `appserver_probe.py`, output `14-appserver-hooks-mcp.json`) returns all five `hooks/hooks.json` hooks with `source: plugin`, `pluginId: rsi@nonoun`, `${CLAUDE_PLUGIN_ROOT}` expanded to the cache path, `enabled: true`, and `trustStatus: untrusted`. Codex loads the file by convention even though the Codex manifest names no hooks.
+- [U] Whether the `rsi` hooks fire under Codex once trusted was not run: trusting them would write further user config, and the `PreToolUse` matchers name Claude tools (`SendMessage|TeamCreate`, `WebFetch`).
 
 ## Validation evidence (2026-12-02, rsi import, T-0898)
 
@@ -19,14 +31,14 @@ Both catalogs point to the same six roots under `./plugins/`. Every plugin has t
 - [V] The 12 `selftest` runs in `plugins/rsi` (8 scripts, 4 hooks): exit 0.
 - [V] `validate_cross_harness.py plugins/rsi`: exit 1, one error (hooks configured for Claude only) and two warnings (model-only `council-protocol` and `stance-catalog`).
 - [V] Live hook check, Claude Code `claude -p` in a throwaway project with only `rsi` and `sdlc` loaded: `SendMessage` and an `Agent` spawn from the main session were allowed (`deny_lateral.py` fails open outside a council run), and `spawn_log.py` fired on `SubagentStart`. The same run showed the `SubagentStop` hook blocking a non-council sub-agent's return 21 times (12 on the spawn, 9 after a `SendMessage` resume) until it returned a Position record; see the known limitation in [rsi guidance](../../plugins/rsi/AGENTS.md).
-- [U] Codex discovery of `rsi` skills and of `hooks/hooks.json` was not run.
+- [U] Codex discovery of `rsi` skills and of `hooks/hooks.json` was not run here; superseded by the T-0901 Codex live section above.
 
 ## Validation evidence (2026-12-02, brand-design import, T-0897)
 
 - [V] `python3 scripts/check-packaging.py`: exit 0 with `brand-design` in both catalogs and in the link scan; exit 1 with it removed from the Codex catalog, and exit 1 with a broken link added to a brand-design skill (both restored).
 - [V] The 15 `scripts/*.py selftest` runs in `plugins/brand-design`: exit 0.
 - [V] `validate_cross_harness.py plugins/brand-design`: exit 1, 36 errors, all Claude-only tokens (21 `${CLAUDE_PLUGIN_ROOT}` and 14 `$ARGUMENTS` in shared skills, one for `.mcp.json`).
-- [U] Live discovery and the `brand-corpus` MCP in a fresh Codex or Claude session were not run.
+- [U] Live discovery and the `brand-corpus` MCP in a fresh Codex or Claude session were not run here; Codex is covered by the T-0901 Codex live section above, a fresh Claude session is still unverified.
 
 ## Validation evidence (2026-10-30)
 
