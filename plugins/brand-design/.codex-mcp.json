@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "brand-corpus": {
+      "command": "python3",
+      "args": ["scripts/brand_corpus_mcp.py"],
+      "cwd": ".",
+      "env_vars": ["BRAND_CORPUS_DIR"]
+    }
+  }
+}

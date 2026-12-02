@@ -17,7 +17,7 @@
     "cultural-authority"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./.codex-mcp.json",
   "interface": {
     "displayName": "Brand Design",
     "shortDescription": "Build and evaluate brands grounded in cultural authority \u2014 strategy, identity, voice, and stewardship \u2014 across three seats: an aspirational Muse (the gravitational pull toward an ideal), a maker (methodology + extended voice work via the brand-writer agent), and an adversarial named-critic Council (check-brand-council, an instance of this plugin's own domain-neutral council-rules machinery, fanning out persona-inlined judge dispatches through an optional chair-moderated deliberation round)."

@@ -27,7 +27,7 @@
     {
       "name": "brand-design",
       "source": "./plugins/brand-design",
-      "description": "Brand strategy, identity and voice: a Muse, a maker and a named-critic council (council-rules, check-brand-council), brand guidelines, corpus tools, eight agents and a brand-corpus MCP (Claude Code only)."
+      "description": "Brand strategy, identity and voice: a Muse, a maker and a named-critic council (council-rules, check-brand-council), brand guidelines, corpus tools, eight Claude Code agents and a brand-corpus MCP."
     },
     {
       "name": "rsi",
