@@ -2,7 +2,7 @@
 
 Built and accepted designs and contracts, one folder per subject. Read the one for the subject you are changing; a proposal goes in `planning/`.
 
-<!-- sdlc:managed:start v1 sha256:287ff9ac060e -->
+<!-- sdlc:managed:start v1 sha256:34e0262239d7 -->
 ## Contents
 
 - [doc-standards/](doc-standards/AGENTS.md)
@@ -11,5 +11,6 @@ Built and accepted designs and contracts, one folder per subject. Read the one f
 - [repo-onboarding/](repo-onboarding/AGENTS.md)
 - [sdlc/](sdlc/AGENTS.md)
 - [council/engine.md](council/engine.md)
+- [systems/taxonomy.md](systems/taxonomy.md)
 - [ticket-stages/design.md](ticket-stages/design.md)
 <!-- sdlc:managed:end -->

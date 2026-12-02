@@ -9,6 +9,7 @@
 - [RSI plugin guidance](../plugins/rsi/AGENTS.md): the sixth plugin (Council), imported from `adiahealth/adia-harness`: its source SHA, what differs from source, host scope, hooks and checks.
 - [Councils](references/councils.md): maintainer reference for the two separate council engines: which ask goes to brand-design's council and which to rsi Council, and the words they share with different meanings.
 - [Council engine design](specs/council/engine.md): design (T-0902, not built) answering whether brand-design's `council-rules` and rsi's Council become one engine: no, two owners kept, with the comparison table, rejected alternatives, a migration outline, and the maintainer's 2026-12-02 decisions.
+- [Systems taxonomy](specs/systems/taxonomy.md): the vocabulary for what this marketplace ships and creates: parts (skill, agent, data, check, access), arrangements (how actors coordinate, where results live), kits versus instances, and authoring skills, with all six plugins mapped.
 
 - [Native Codex role execution](references/codex-role-execution.md): predefined agents, pipeline backend, setup and validation.
 - [Repository onboarding](specs/repo-onboarding/README.md): proposed entry files, default docs layout, document reorganization, and a reference on host loading.
