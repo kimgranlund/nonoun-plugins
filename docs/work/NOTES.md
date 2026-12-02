@@ -1177,3 +1177,9 @@
 
 - note: `docs/specs/AGENTS.md:5-14` was edited. This is the managed index, kept current by onboarding tooling, but the handoff did not list it. Decide whether the constraint should name it.
 - fix-now: `docs/specs/council/engine.md:130` says "plus the two model-only rsi skills", but the lines it cites (`council-review/SKILL.md:14`, `check-brand-council/SKILL.md:13`) show `disable-model-invocation: false`. That means model-invocable, not model-only. `council-protocol` is also false at `SKILL.md:13` and is not counted. The sentence is confusing and its count is probably wrong.
+
+## T-0904: rsi: Codex loads hooks/hooks.json that the docs and check-packaging call Claude-only (2026-12-02)
+
+- note: `plugins/rsi/README.md:121` and `plugins/rsi/README.md:157` and the `deny_framer_fetch.py:4` docstring still name `hooks/hooks.json`; recorded in AGENTS.md as read-as `adapters/claude/hooks.json`, so no change needed now.
+- decide: the solo report names two follow-ups, dev-tools `references/codex.md` and `validate_cross_harness.py` (say Codex discovers root `hooks.json` and cannot resolve `${CLAUDE_PLUGIN_ROOT}`, which Codex 0.166.0 contradicts live), and `docs/specs/doc-standards/plugins.md:21` naming only sdlc's hooks path. They belong in new tickets.
+- note: the Claude hooks firing live was not exercised beyond manifest and loader debug lines (`09-claude-live-hooks.log`); the move is a pure rename, so this is adequate.

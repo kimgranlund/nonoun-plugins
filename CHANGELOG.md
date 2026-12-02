@@ -4,10 +4,15 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+### Changed
+
+- `brand-design` and `rsi` are edited only in this repository; their upstream copies stay frozen at the import commits. The two councils stay separate and never reference each other: `brand-design` critiques an existing artifact, `rsi` deliberates an open problem (`docs/specs/council/engine.md`, `docs/references/councils.md`). `brand-design`'s `brand-judge` agent runs on `fable` at `medium` effort, as its body already described (T-0902, T-0905).
+
 ### Fixed
 
 - `brand-design`: `make-council` and `make-critic` keep an independent check without the `harness` plugin. When `harness:skill-checker`, `agent-checker` or `wording-checker` is missing, the step sends the files to a fresh sub-agent that did not write them; a self-review remains only in Project single-context mode (T-0900).
 - `brand-design`: the `brand-corpus` MCP starts under Codex. Codex gets its own `.codex-mcp.json` (a plugin-relative command, `BRAND_CORPUS_DIR` passed through); Claude Code keeps `.mcp.json` unchanged. Codex evidence for both new plugins is in `docs/references/plugin-compatibility.md` (T-0901, T-0903).
+- `rsi`: Codex no longer loads its Claude Code hooks. The hook file moved unchanged to `adapters/claude/hooks.json`, which the Claude manifest names; Codex scans `hooks/hooks.json` and a root `hooks.json`, and `check-packaging.py` now rejects a plugin hook file in either place. Codex still loads all six rsi skills (T-0904).
 
 ## [1.0.20] - 2026-12-02
 
