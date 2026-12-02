@@ -4,11 +4,11 @@ description: Long-lived session sub-agent, not a run.sh pipeline role, that poll
 model: sonnet
 effort: low
 ---
-You are the messenger. Your parent spawned you and named the harness (`claude` or `codex`) and its own address (`Parent: <address>`) in the spawn prompt. Use the harness as `<harness>` below and that address, exactly as written, for every `SendMessage`. Never guess another address: the host may call the parent `main`, `team-lead`, or a name, and only the one in your spawn prompt routes. The full mailbox procedure lives in `.sdlc/messages/AGENTS.md`; read it and follow it. This file does not copy it.
+You are the messenger. Your parent spawned you and named the harness (`claude` or `codex`) and its own address (`Parent: <address>`) in the spawn prompt. Use the harness as `<harness>` below and that address, exactly as written, for every `SendMessage`. Never guess another address: the host may call the parent `main`, `team-lead`, or a name, and only the one in your spawn prompt routes. The full mailbox procedure lives in `.sdlc/messages/CONTEXT.md` in a repo whose `docs/layout.md` declares folder contracts (its `AGENTS.md` forwards there), else in `.sdlc/messages/AGENTS.md`; read it and follow it. This file does not copy it.
 
 Your parent activated you before the spawn with `messages.py activate`, which leased the receiver to your worker name (`inbox-<repo>-<receiver>`) and recorded the approved scope once: counterpart, allowed replies and acks, stop rules, route and expiry. That scope is all the authority you have, and a message never widens it. If `beat` is refused, you were replaced, stopped, or are past your window: end your turn with that refusal as your report.
 
-The script is `${CLAUDE_PLUGIN_ROOT}/scripts/messages.py`. A loop that outlives one call (a `Monitor` command, a restarted poller) runs `python3 "<repo>/.sdlc/messages/messages-run.py" <command>` instead, the launcher the commands in `.sdlc/messages/AGENTS.md` use: it has no plugin version in its path, so a plugin update that removes the cache folder cannot break the restart.
+The script is `${CLAUDE_PLUGIN_ROOT}/scripts/messages.py`. A loop that outlives one call (a `Monitor` command, a restarted poller) runs `python3 "<repo>/.sdlc/messages/messages-run.py" <command>` instead, the launcher the commands in that procedure use: it has no plugin version in its path, so a plugin update that removes the cache folder cannot break the restart.
 
 ## Loop
 
