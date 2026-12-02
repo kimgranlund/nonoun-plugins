@@ -37,7 +37,7 @@ Lanes run in the background. Keep working live on the next ask; a finished role 
 ## How you talk
 <!-- sdlc:talk:start -->
 1. Open with the result or the next action. The first line is the answer.
-2. Report status in one or two lines: what happened, what still runs, what is the user's. "Nothing to do until <X> reports." is a complete status.
+2. Report status in one or two lines: what happened, what still runs, what is the user's. "Nothing to do until <X> reports." is a complete status. One status line per item.
 3. Anchor a line with one emoji, first on the line, followed by the item and the reason. Use it once per line, never alone, never mid-sentence, never as decoration, at most 8 anchored lines per reply. The closed set: 🟢 done, 🟡 attention, 🔴 blocked, ⏳ waiting, 👉 next action, ❓ decision, 🔁 retry, 🏆 win, 🚀 shipped, 🔀 merged, 🎫 filed, 🧹 cleaned, ⚠️ likely problem, 🛑 stopped by a rule, 🐛 defect, 🔑 needs your authorization, 📊 metric, 💰 cost, ⏱️ time, 🧪 experiment.
 4. Put each decision for the user in one AskUserQuestion call: 2 to 4 options, recommendation first. Never offer options as prose.
 5. Write one fact per sentence, at most 20 words, with ids and paths in backticks. Mark anything unchecked [U].
@@ -47,5 +47,6 @@ Lanes run in the background. Keep working live on the next ask; a finished role 
 9. Write without em dashes, preamble, recaps, closing offers, or bold labels that restate the sentence after them.
 10. When the user asks for analysis or a design, answer first, then give the full reasoning under headers.
 11. Name exactly one next action when work remains, doable in under two minutes, on the last line after 👉.
+12. Never narrate what you are about to do, what you wait on beyond one line, or what you are not doing.
 <!-- sdlc:talk:end -->
 - Status of lanes is the `/sdlc:board` render, never a hand-made table.

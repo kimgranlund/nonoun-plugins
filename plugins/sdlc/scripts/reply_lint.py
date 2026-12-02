@@ -14,7 +14,9 @@ scored run, 2 on a usage error or an unreadable transcript. `selftest` runs a fi
 fixture must be flagged (observed red) and its fix must not be (green); exit 0 or 1.
 
 The rule text lives in docs/specs/doc-standards/core.md and docs/planning/author-output-block-draft.md
-(section 1 for the text, section 3 for the scoring list); the 20 anchors are docs/references/visual-anchors.md.
+(section 1 for the text, section 3 for the scoring list). The anchor set is read from the closed set in rule 3 of the shipped
+talk block (between `<!-- sdlc:talk:start -->` and `<!-- sdlc:talk:end -->` in output-styles/sdlc-feed.md, resolved relative to
+this script; REPLY_LINT_TALK_FILE overrides the path). A missing block or list exits 2 with an error.
 
 Rules (a reply is flagged when its count is above 0):
   R-1  first line starts with a forbidden opener (Let me, I'll, Sure, Great question)
@@ -23,7 +25,7 @@ Rules (a reply is flagged when its count is above 0):
   R-4  last line holds a forbidden closer (Hope this helps, Let me know)
   R-5  em dashes and en dashes
   R-6  an anchored line without an item and a reason (under 4 words after the glyph; 👉 needs 2)
-  R-7  an emoji outside the closed set of 20 anchors
+  R-7  an emoji outside the closed anchor set
   R-8  more than 8 anchored lines
   R-9  an emoji not at the start of its line
   R-10 two or more emojis on one line
@@ -40,21 +42,47 @@ Importable: parse_replies, score_reply, score_file, selftest.
 import contextlib
 import io
 import json
+import os
 import re
 import sys
 import tempfile
 from pathlib import Path
 
-ANCHORS = ('🟢 🟡 🔴 ⏳ 👉 ❓ 🔁 🏆 🚀 🔀 🎫 🧹 ⚠️ 🛑 🐛 🔑 📊 💰 ⏱️ 🧪').split()
-VS = '️'
+VS = '\ufe0f'
+TALK_START, TALK_END = '<!-- sdlc:talk:start -->', '<!-- sdlc:talk:end -->'
+TALK_FILE = Path(os.environ.get('REPLY_LINT_TALK_FILE') or Path(__file__).resolve().parent.parent / 'output-styles' / 'sdlc-feed.md')
+CLOSED_SET = re.compile(r'The closed set: (.+?)\.?$', re.M)
 
 
 def norm(s):
     return s.replace(VS, '')
 
 
+def load_anchors(path):
+    """Return the anchor glyphs listed after 'The closed set:' inside the talk block of path; raise ValueError if absent."""
+    try:
+        text = Path(path).read_text()
+    except OSError as e:
+        raise ValueError('cannot read talk block file %s: %s' % (path, e))
+    lines = text.splitlines()
+    s = [i for i, ln in enumerate(lines) if ln == TALK_START]
+    e = [i for i, ln in enumerate(lines) if ln == TALK_END]
+    if len(s) != 1 or len(e) != 1 or e[0] <= s[0]:
+        raise ValueError('%s: no single %s ... %s talk block' % (path, TALK_START, TALK_END))
+    m = CLOSED_SET.search('\n'.join(lines[s[0] + 1:e[0]]))
+    anchors = [item.split()[0] for item in m.group(1).split(', ') if item.split()] if m else []
+    if not anchors:
+        raise ValueError('%s: talk block has no "The closed set:" anchor list' % path)
+    return tuple(anchors)
+
+
+try:
+    ANCHORS = load_anchors(TALK_FILE)
+except ValueError as err:
+    print('reply_lint.py: %s' % err, file=sys.stderr)
+    sys.exit(2)
 ANCHOR_SET = tuple(norm(a) for a in ANCHORS)
-WORK_ANCHORS = tuple(norm(a) for a in '🟡 🔴 ⏳ 🔁 ❓ ⚠️ 🐛 🛑 🔑 👉'.split())
+WORK_ANCHORS = tuple(norm(a) for a in '🟡 🔴 ⏳ 🔁 ❓ ⚠️ 🐛 🛑 🔑 👉'.split())  # this script's own subset of ANCHORS
 EMOJI = re.compile(
     '[\U0001F000-\U0001FAFF☀-⛿✅✨❌❎❓-❕❗➕-➗➰'
     '➿⬛⬜⭐⭕⌚⌛⏏⏩-⏳⏸-⏺]')
@@ -268,6 +296,21 @@ def selftest():
         if not ok:
             fails.append(what)
 
+    # the anchor set comes from the talk block; WORK_ANCHORS must stay a subset of it
+    missing = [a for a in WORK_ANCHORS if a not in ANCHOR_SET]
+    check(not missing, 'WORK_ANCHORS not in the talk block anchor set: %s' % ' '.join(missing))
+    with tempfile.TemporaryDirectory() as td:
+        src = TALK_FILE.read_text()
+        cut = Path(td) / 'cut.md'
+        cut.write_text(src.replace(', 🔑 needs your authorization', '', 1))
+        check(norm('🔑') not in tuple(norm(a) for a in load_anchors(cut)), 'negative control: removed anchor still parsed')
+        for name, body in (('noblock.md', src.replace(TALK_START, '')), ('nolist.md', src.replace('The closed set:', 'The set:'))):
+            (Path(td) / name).write_text(body)
+            try:
+                load_anchors(Path(td) / name)
+                check(False, 'negative control: %s parsed without error' % name)
+            except ValueError:
+                pass
     c, _, _ = score_reply(CLEAN)
     check(not any(c.values()), 'clean fixture flagged: %s' % {r: v for r, v in c.items() if v})
     for rule, (bad, good) in CASES.items():
