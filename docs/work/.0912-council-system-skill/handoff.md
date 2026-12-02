@@ -2,7 +2,7 @@
 id: T-0912
 title: "context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters)"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -50,3 +50,22 @@ The `context` plugin ships a domain-neutral `council-system` skill that authors 
 - `grep -rniE 'brand-design|check-brand|council-rules|brand-judge|\brsi\b|council-protocol|council-convene|council-solve|council-review|minority report' plugins/context/skills/council-system` prints nothing except the generic phrase "minority report" if used in lower case as a pattern name (state in the result which hits remain and why).
 - `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean; `plugins/context/AGENTS.md` lists the skill.
 - A fresh-agent route sample: `claude -p` in a throwaway project with `--plugin-dir plugins/context` and `--setting-sources project`, asking "design a council of reviewers with roles, a roster and a voting protocol for our API design docs", invokes `council-system` (record the transcript path), or mark it [U] with the reason. Cap the run with `--max-turns`.
+
+## Outcome
+
+2026-12-02 · lane: solo L3 · verdict: closed by reason (delivered by the solo agent (level L3); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L3 (fable) · base: 19022a819b75
+- Changed: see commits
+- Commits: ad2209b T-0912: context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters); 7627922 T-0912: record lane T-0912-t0912
+- Check: 1 `plugins/context/skills/council-system/SKILL.md` exists with the eleven areas, each with decision...: pass
+- Check: 2 banned-term grep prints nothing except a lower-case "minority report": pass
+- Check: 3 `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean; `plugins/context/AGENT...: pass
+- Check: 4 fresh-agent route sample invokes `council-system`: pass
+- Follow-up: fix-now: docs/specs/systems/taxonomy.md:61 still calls... -> notes.md
+- Follow-up: fix-now: plugins/context/HARNESS-NOTES.md:3 says "Six skills"; the AGENTS.md... -> notes.md
+- Follow-up: fix-now: plugins/context/skills/council-system/SKILL.md:132 requires a... -> notes.md
+- Follow-up: fix-now: plugins/context/skills/council-system/references/enforcement.md:7... -> notes.md
+- Follow-up: note: plugins/context/skills/council-system/SKILL.md:32 calls... -> notes.md
+- Follow-up: decide: plugins/context/skills/council-system/SKILL.md:185 to 188 Workflows... -> notes.md
+- Follow-up: decide: plugins/context/AGENTS.md:14 says "names no other council plugin"... -> notes.md
+- Follow-up: note: .sdlc/runtime/tasks/0912-council-system-skill/0912-solo-L3.md:14... -> notes.md
+- Follow-up: note: redck.py deviations printed no line and the handoff has no red... -> notes.md

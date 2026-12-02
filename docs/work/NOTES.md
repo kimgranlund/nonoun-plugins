@@ -1219,3 +1219,15 @@
 ## T-0915: brand-design: file-brand records which kit authored every stamped output (2026-12-02)
 
 - note: redck.py deviations printed no `red-checkpoint` line, so no process deviation applies.
+
+## T-0912: context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) (2026-12-02)
+
+- fix-now: docs/specs/systems/taxonomy.md:61 still calls `context:council-system` "planned"; the skill now exists.
+- fix-now: plugins/context/HARNESS-NOTES.md:3 says "Six skills"; the AGENTS.md table now lists nine (stale before this build too).
+- fix-now: plugins/context/skills/council-system/SKILL.md:132 requires a dissent record when a run closes at a cap; references/protocol.md:90 says `capped` or `split`. The two should agree.
+- fix-now: plugins/context/skills/council-system/references/enforcement.md:7 says "no check in the last column", but that table's last column is "Typical home" (the check is column 3) and the template matrix at templates/COUNCIL.md:54 ends in "Failure mode".
+- note: plugins/context/skills/council-system/SKILL.md:32 calls templates/roster.json "A blank roster"; the file is a filled API design review example with five seats.
+- decide: plugins/context/skills/council-system/SKILL.md:185 to 188 (Workflows) gives no condition for having or skipping an entry point, and "when to choose" coverage is uneven elsewhere (the three moderator forms at L85, validator and tool denial at L141-142). The Intent asks for it per option; the criterion does not.
+- decide: plugins/context/AGENTS.md:14 says "names no other council plugin"; it names neither plugin, but the user decision was that the two councils are never referenced.
+- note: .sdlc/runtime/tasks/0912-council-system-skill/0912-solo-L3.md:14 gives the transcript path under the main checkout; that file is byte-identical to the artifacts-dir copy, and both predate the final SKILL.md edit.
+- note: `redck.py deviations` printed no line and the handoff has no `(red)` criterion, so no process deviation applies.
