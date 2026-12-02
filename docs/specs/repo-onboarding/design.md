@@ -1,6 +1,6 @@
 # Repository onboarding: entry files and docs layout
 
-Status: implemented v0.7. Recorded: 2026-09-29. T-0160 implements it in `plugins/sdlc/scripts/onboard.py` and the `onboard` skill. Ticket: T-0160.
+Status: implemented v0.7. Recorded: 2026-09-29. T-0160 implements it in `plugins/sdlc/scripts/onboard.py` and the `onboard` skill. Ticket: T-0160. Amended 2026-12-02 by T-0920 for folder contracts: a declared repo gets `CONTEXT.md` files from the v2 template set, and an undeclared repo keeps the 1.0.21 files as the frozen v1 set ([migration design](icm-layout.md)).
 
 This document covers setup. [Document reorganization](../../planning/repo-onboarding/reorganization.md) covers moving existing files. Host loading behavior is described in the [layered context reference](../../references/layered-context-pattern.md). Evidence is in the [first review](../../reports/repo-onboarding-design-review.md), the [second review](../../reports/repo-onboarding-design-review-2.md), the [third review](../../reports/repo-onboarding-design-review-3.md), and the [loading probe](../../reports/nested-entry-file-loading.md).
 
@@ -19,8 +19,9 @@ SDLC on Claude Code has no setup step. The runner and ticket scripts create `.sd
 | Decision | Choice | Reason |
 | --- | --- | --- |
 | Owner | A new SDLC skill named `onboard` | Progressive Context is an authoring skill with no runtime and no prescribed folder tree. Setup is execution work. |
-| Navigation model | Progressive Context | It is this repository's own model. ICM is not used and is not a dependency. |
-| Entry file name | `AGENTS.md` | Progressive Context names `AGENTS.md` as the concise instruction and navigation entry point. |
+| Navigation model | Progressive Context, with ICM folder contracts under `docs/` in a declared repo | Progressive Context is this repository's own model. A folder contract (`CONTEXT.md`) is the ICM form of a folder's routing and rules file; [the migration design](icm-layout.md) moves `docs/` to it. ICM is not a dependency. |
+| Entry file name | `AGENTS.md` at the root. Under `docs/`, `CONTEXT.md` in a declared repo, `AGENTS.md` beside a `CLAUDE.md` stub otherwise | Progressive Context names `AGENTS.md` as the root instruction and navigation entry point. No host loads a nested `CONTEXT.md`, so it needs no stub, and the root route reaches it on every host. |
+| Declared repo | `docs/layout.md` lists `- CONTEXT.md` under `## Folder contracts`. `setup --init` writes that line into the layout it creates in a new repo | A repo onboarded with 1.0.21 keeps its layout and its files until the maintainer moves it. |
 | Guidance for `.sdlc/` | In the root entry. No `.sdlc/AGENTS.md` | SDLC tells a project to ignore `.sdlc/` in Git by default, so a file there is local and a link to it breaks in a fresh clone. |
 | Existing `README.md` indexes | Kept in place | The entry file links to an index that already owns the folder's contents. |
 | Docs layout | Opinionated default that a repository can override | A default removes a decision for new repositories. An existing coherent layout is kept. |
@@ -33,15 +34,20 @@ SDLC on Claude Code has no setup step. The runner and ticket scripts create `.sd
 
 ## Files
 
-| File | Managed block | Starter text |
-| --- | --- | --- |
-| Root `AGENTS.md` | Link to `docs/AGENTS.md`, the guidance for work records, and the rule that plan, build, and verify work runs through SDLC | Headings for project description, shared rules, and checks |
-| Root `CLAUDE.md` | `@AGENTS.md` | None |
-| `docs/AGENTS.md` | How to add a document, and links to topics, homes, and loose documents | None |
-| `docs/CLAUDE.md` | `@AGENTS.md` | None |
-| `docs/layout.md` | None. The repository owns the whole file. The upsert table does not apply to it | The default layout and frozen paths |
-| `docs/<topic>/AGENTS.md` | Link to each document in the topic | A placeholder line for what the topic covers |
-| `docs/<topic>/CLAUDE.md` | `@AGENTS.md` | None |
+| File | Set | Managed block | Starter text |
+| --- | --- | --- | --- |
+| Root `AGENTS.md` | v1 or v2 | Link to `docs/AGENTS.md` (v1) or `docs/CONTEXT.md` (v2), the guidance for work records, and the rule that plan, build, and verify work runs through SDLC | Headings for project description, shared rules, and checks |
+| Root `CLAUDE.md` | v1, every repo | `@AGENTS.md` | None |
+| `docs/AGENTS.md` | v1 | How to add a document, and links to topics, homes, and loose documents | None |
+| `docs/CLAUDE.md` | v1 | `@AGENTS.md` | None |
+| `docs/CONTEXT.md` | v2 | The `docs/AGENTS.md` block, with step 3 naming the folder's `CONTEXT.md` | None |
+| `docs/layout.md` | both | None. The repository owns the whole file. The upsert table does not apply to it | The default layout and frozen paths; in a new repo, also `## Folder contracts` |
+| `docs/<topic>/AGENTS.md` | v1 | Link to each document in the topic | A placeholder line for what the topic covers |
+| `docs/<topic>/CLAUDE.md` | v1 | `@AGENTS.md` | None |
+| `docs/<folder>/CONTEXT.md`, hub | v2 | Link to each child folder's contract and each document | A placeholder line for what the folder holds and never holds |
+| `docs/<folder>/CONTEXT.md`, working | v2 | Link to each document | One job, `## Reads`, `## Writes`, and `## Check` placeholders |
+
+An undeclared repo gets the v1 rows, which are the 1.0.21 files byte for byte, stamps included. A declared repo gets the v2 rows and the root `CLAUDE.md`, and no stub under `docs/`. A folder is a hub when its Contents links a child folder's contract, and a working folder otherwise. The root block links `docs/CONTEXT.md`, stamped v2, in a declared repo only: an undeclared repo keeps the v1 root block even when it holds a `docs/CONTEXT.md`. A repo with no `docs/layout.md` is new, and `setup --init` declares it, unless it was set up with the v1 set (it has a `docs/AGENTS.md` or a v1 root block): that repo gets the undeclared layout back.
 
 An entry file has up to two parts. The managed block belongs to the skill and is replaced on update. Starter text is written once when the skill creates the file. After that the repository owns it and the skill never changes it. The skill never adds starter text to a file that already exists.
 
@@ -51,29 +57,31 @@ The template text is in [Templates](#templates).
 
 - A home is a folder that `docs/layout.md` lists under `## Homes`.
 - A topic is a folder directly under `docs/` that is not a home and is not matched by a frozen path.
-- A document is a tracked Markdown file other than `AGENTS.md`, `CLAUDE.md`, `README.md`, and `docs/layout.md`.
+- A document is a tracked Markdown file other than `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `README.md`, and `docs/layout.md`.
 - A loose document is a document directly in `docs/`.
-- A topic's documents are counted through all its subfolders. A topic gets an entry file and a stub once it holds two or more documents. A topic with one document is linked from `docs/AGENTS.md` directly.
+- A topic's documents are counted through all its subfolders. A topic gets an entry once it holds two or more documents: an entry file and a stub, or a `CONTEXT.md` in a declared repo. A topic with one document is linked from the docs entry directly.
 - When a topic has a `README.md`, the topic entry links to it first.
-- A home, and a topic folder directly under a home, gets an entry file and a stub once it holds two or more documents (T-0242; the homes are the nine of [the docs schema](../../planning/docs-schema/design.md) plus `goals/` and `kpi/` from [goals and KPIs](goals-and-kpi.md), and `work/` from T-0634). The `work/` home never gets one from setup: `tickets.py` writes its entry. `docs/AGENTS.md` links to the home's `README.md` when it exists, to its entry when it has one, and names the folder otherwise. A report's evidence folder never gets one. A home entry lists at most 20 documents and then counts the rest.
+- A home, and a topic folder directly under a home, gets an entry once it holds two or more documents (T-0242; the homes are the nine of [the docs schema](../../planning/docs-schema/design.md) plus `goals/` and `kpi/` from [goals and KPIs](goals-and-kpi.md), and `work/` from T-0634). The `work/` home never gets one from setup: `tickets.py` writes its entry. The docs entry links to the home's `README.md` when it exists, to its entry when it has one, and names the folder otherwise. A report's evidence folder never gets one. A home entry lists at most 20 documents and then counts the rest.
 - Setup writes nothing inside a folder that a frozen path matches.
 - Setup never deletes a file. An entry stays when its topic later falls to one document.
 - Setup creates no empty folders.
 
 ### Rules
 
-- A parent entry links each child entry with an ordinary Markdown link.
-- The only `@` import is `@AGENTS.md` for the file in the same folder. A parent never imports a child, because the import loads at once and pulls every child into context.
+- A parent entry links each child entry with an ordinary Markdown link. A link to a folder under `docs/` names the file that exists or that setup writes: `CONTEXT.md` in a declared repo or where one exists, `AGENTS.md` otherwise. The root block's link to the docs entry follows the declaration alone.
+- The only `@` import is `@AGENTS.md` for the file in the same folder. A parent never imports a child, because the import loads at once and pulls every child into context. Nothing imports a `CONTEXT.md`, and no stub sits beside one.
+- In a `CONTEXT.md` the managed Contents block sits last. Every hand-written section sits above it.
 - Nested entries narrow the root rules and never contradict them. How a host settles a conflict is untested.
-- Size targets are 60 lines for the root entry and 30 lines for a nested one. The skill reports a file over target and never trims it. These are starting values. This repository's own root entry is 70 lines.
+- Size targets are 60 lines for the root entry and the docs entry (`docs/AGENTS.md` or `docs/CONTEXT.md`) and 30 lines for a nested one. The skill reports a file over target and never trims it. These are starting values. This repository's own root entry is 70 lines.
 
 ### How roles reach an entry
 
 Claude Code loads a nested `AGENTS.md` only through an `@` import in a `CLAUDE.md` that is itself loaded. Codex loads entries from the repository root down to its working directory, and SDLC roles start at the root. Host loading therefore cannot be the mechanism for roles.
 
 - For each plan step, the planner names the nearest entry file above each file the step changes. The list reaches the step handoff, and the role reads those files. Details are in ticket T-0162, and the [entry files live run](../../reports/entry-files-live-run.md) shows it on both hosts.
-- A Claude Code role that reads a file in a `docs/` folder also gets that folder's entry through the stub. The entry is then in context twice. The cost is accepted. In the probe, a run with two 25-line entries used about 1,600 more input tokens on Claude Code and about 1,800 more on Codex. The probe report notes that the difference is not purely the entry files, which by size alone are about 430 tokens each.
-- The stubs in `docs/` serve interactive sessions, which have no handoff.
+- In an undeclared repo, a Claude Code role that reads a file in a `docs/` folder also gets that folder's entry through the stub. The entry is then in context twice. The cost is accepted. In the probe, a run with two 25-line entries used about 1,600 more input tokens on Claude Code and about 1,800 more on Codex. The probe report notes that the difference is not purely the entry files, which by size alone are about 430 tokens each.
+- In an undeclared repo, the stubs in `docs/` serve interactive sessions, which have no handoff.
+- No host loads a `CONTEXT.md` on a read beside it, and Codex injects neither `CLAUDE.md` nor `CONTEXT.md` (probes in [the migration design](icm-layout.md#what-stops-loading)). In a declared repo a folder contract reaches an agent three ways, all host-neutral: the root block's route to `docs/CONTEXT.md`, each hub's Contents linking its children, and the planner's `### Read first`. An interactive session loses the auto-load of the folder's entry that the stub gave.
 
 ## Commands
 
@@ -81,12 +89,12 @@ Claude Code loads a nested `AGENTS.md` only through an `@` import in a `CLAUDE.m
 | --- | --- |
 | `onboard.py setup --dry-run` | Prints the diff of every change and writes nothing. |
 | `onboard.py setup [--force]` | Writes the changes. Without `--init` it refreshes only the managed blocks files already hold (rows 4 with `--force` and 6) and lists on stderr each file `--init` would create or append to. |
-| `onboard.py setup --init [--force] [--local] [--mode factory\|hybrid\|live]` | Also creates missing files (row 1, `docs/layout.md`) and appends to unmanaged ones (row 8), creates `.sdlc/config` as `work_root: docs/tickets` in a new repo with no config file (T-0857, was `ticket_root: tickets` under T-0814; `tickets.new_repo`), so the root block names `docs/tickets/` and `docs/layout.md` and `docs/AGENTS.md` name the work home `tickets/` (an existing `.sdlc/config` is never changed), and declares `"agent": "sdlc:factory"` in `.claude/settings.json` (`--local`: `.claude/settings.local.json`), keeping every other key and any `agent` value already set (T-0813). `--mode hybrid` or `--mode live` declares `sdlc:hybrid` or `sdlc:live` instead; an unknown mode is refused before any write, and a kept agent's line says `--mode` did not apply (T-0816). `check` reports the declaration as `current` (any of the three, naming the mode on stderr), `other`, `malformed` or `missing` without changing its exit code. |
+| `onboard.py setup --init [--force] [--local] [--mode factory\|hybrid\|live]` | Also creates missing files (row 1, `docs/layout.md`, which in a new repo declares `## Folder contracts`, so the v2 set is written; T-0920) and appends to unmanaged ones (row 8), creates `.sdlc/config` as `work_root: docs/tickets` in a new repo with no config file (T-0857, was `ticket_root: tickets` under T-0814; `tickets.new_repo`), so the root block names `docs/tickets/` and `docs/layout.md` and the docs entry name the work home `tickets/` (an existing `.sdlc/config` is never changed), and declares `"agent": "sdlc:factory"` in `.claude/settings.json` (`--local`: `.claude/settings.local.json`), keeping every other key and any `agent` value already set (T-0813). `--mode hybrid` or `--mode live` declares `sdlc:hybrid` or `sdlc:live` instead; an unknown mode is refused before any write, and a kept agent's line says `--mode` did not apply (T-0816). `check` reports the declaration as `current` (any of the three, naming the mode on stderr), `other`, `malformed` or `missing` without changing its exit code. |
 | `onboard.py check` | Reports the state of each file and writes nothing. |
 
 The skill runs the dry run, shows the diff, asks the user once, and then runs setup.
 
-Setup and check parse `docs/layout.md` when it exists, to tell topics from homes and to find frozen paths. On a parse error they stop, name the file and line number, and write nothing.
+Setup and check parse `docs/layout.md` when it exists, to tell topics from homes, to find frozen paths, and to see whether the repo is declared. On a parse error they stop, name the file and line number, and write nothing.
 
 ## Upsert behavior
 
@@ -108,7 +116,7 @@ Definitions for the table:
 - A marker is a whole line outside any code fence. A marker line inside a code fence is ordinary text.
 - Markers are malformed when a start marker has no end marker after it, an end marker has no start marker before it, or the file has more than one block.
 - The start marker is `<!-- sdlc:managed:start v<N> sha256:<H> -->` and the end marker is `<!-- sdlc:managed:end -->`.
-- `<N>` is one version number for the whole template set. It rises when any template changes.
+- `<N>` is the version of the template set the file belongs to. The v1 set is the 1.0.21 set, frozen; `tickets.py` also stamps its router blocks v1. The v2 set is the folder-contract set: the root block linking `docs/CONTEXT.md` and the `CONTEXT.md` shapes. A later change bumps only the set it changes. Row 3 compares a block's version with the version of the template the file renders, so a host on an older plugin leaves a v2 block alone.
 - The block text is the bytes strictly between the two marker lines, with line endings normalized to LF. The marker lines are not part of it, so the hash is computed before the start marker is written.
 - `<H>` is the first 12 hex characters of the SHA-256 of the block text as the skill wrote it.
 - A block is edited by hand when the hash of its current text differs from `<H>`.
@@ -120,6 +128,8 @@ Every change is shown as a diff before it is written. A second run in a row matc
 Check mode writes nothing. It reports each file as current (rows 5 and 7), stale (row 6), edited (row 4), newer (row 3), malformed (row 2), missing (row 1), or unmanaged (row 8). For `docs/layout.md` it reports only present or missing. It exits nonzero when any file is not current or present. The markers and the hash are the ownership record. There is no separate receipt file.
 
 ## Default docs layout
+
+In a declared repo each `AGENTS.md` below becomes a `CONTEXT.md` and no `CLAUDE.md` is written.
 
 ```text
 docs/
@@ -164,7 +174,12 @@ The layout a repository uses is whatever its `docs/layout.md` says. The reposito
 
 ## Frozen paths
 - `<glob>`
+
+## Folder contracts
+- CONTEXT.md
 ```
+
+`## Folder contracts` is optional. Its one valid line is `- CONTEXT.md`, with or without backticks, and it makes the repo declared. An older parser skips the section.
 
 | Element | Meaning |
 | --- | --- |
@@ -175,7 +190,7 @@ The layout a repository uses is whatever its `docs/layout.md` says. The reposito
 The script stops, writing nothing, and names the file and line number when:
 
 - Either section heading is missing or appears twice.
-- A list line does not fit the forms above.
+- A list line does not fit the forms above, including a `## Folder contracts` line that names another file.
 - The same home is listed twice.
 
 An empty section is valid.
@@ -294,3 +309,55 @@ Describe what this topic covers.
 <a link to README.md when it exists, then one link per document>
 <!-- sdlc:managed:end -->
 ```
+
+### v2 folder-contract set (T-0920)
+
+A declared repo renders these. Root `AGENTS.md` is the v1 root template with one line changed:
+
+```markdown
+Read [the docs contract](docs/CONTEXT.md) before adding or moving a document.
+```
+
+`docs/CONTEXT.md` is `DOCS_CONTEXT_TEMPLATE` in `onboard.py`: the `docs/AGENTS.md` block with step 3 reading "When its folder has a `CONTEXT.md`, add a link to it there, outside the generated managed block, since a hand edit inside the block fails its stamp. When the folder has none, the onboard setup lists it in the Contents of `docs/CONTEXT.md`."
+
+Hub `docs/<folder>/CONTEXT.md`, for a folder whose Contents links a child folder's contract (the links list child contracts first, then documents):
+
+```markdown
+# <folder name>
+
+Say what this folder holds and what it never holds.
+
+<!-- sdlc:managed:start v<N> sha256:<H> -->
+## Contents
+
+<a link to README.md when it exists, then one link per document>
+<!-- sdlc:managed:end -->
+```
+
+Working `docs/<folder>/CONTEXT.md`, for every other folder with an entry:
+
+```markdown
+# <folder name>
+
+One job: say in one sentence the subject these documents specify.
+
+## Reads
+
+- Name the contracts a change here follows, as paths.
+
+## Writes
+
+- Name the documents that belong here and their naming, and where other documents go.
+
+## Check
+
+- `python3 <plugin-root>/scripts/docs_check.py`
+
+<!-- sdlc:managed:start v<N> sha256:<H> -->
+## Contents
+
+<a link to README.md when it exists, then one link per document>
+<!-- sdlc:managed:end -->
+```
+
+The text above the block is starter text, written once on create. `<plugin-root>` stays as written for the repository to fill in.
