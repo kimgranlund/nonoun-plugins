@@ -136,7 +136,7 @@ def check_manifest_pair(
         report.error(f"plugin name must be lowercase hyphen-case: {name!r}")
     if "hooks" in codex:
         report.error(
-            "Codex manifest must omit unsupported 'hooks'; keep root hooks.json for convention discovery"
+            "Codex manifest must omit unsupported 'hooks'; keep hooks/hooks.json for convention discovery"
         )
 
     for label, manifest in (("Claude", claude), ("Codex", codex)):
@@ -379,7 +379,7 @@ def check_hooks(root: Path, claude: dict[str, Any] | None, codex: dict[str, Any]
     paths: list[tuple[str, Path, dict[str, Any] | None]] = []
     for label, manifest, default in (
         ("Claude", claude, root / "hooks" / "hooks.json"),
-        ("Codex", codex, root / "hooks.json"),
+        ("Codex", codex, root / "hooks" / "hooks.json"),
     ):
         if manifest is None:
             continue
@@ -389,6 +389,11 @@ def check_hooks(root: Path, claude: dict[str, Any] | None, codex: dict[str, Any]
             if data is not None and not isinstance(data.get("hooks"), dict):
                 report.error(f"{label} hook config lacks outer 'hooks' object: {path}")
             paths.append((label, path, data))
+    if codex is not None and (root / "hooks.json").is_file():
+        report.error(
+            "root hooks.json is not discovered by Codex (observed on 0.166.0); "
+            "move it to hooks/hooks.json"
+        )
     if len(paths) == 1:
         report.error(f"hooks are configured for {paths[0][0]} but not both harnesses")
     if len(paths) == 2 and paths[0][2] is not None and paths[1][2] is not None:
@@ -543,12 +548,15 @@ def selftest() -> int:
             }
         }
         codex_hook = json.loads(json.dumps(hook_template))
-        codex_hook["hooks"]["PostToolUse"][0]["hooks"][0]["command"] = "./scripts/check.sh"
+        codex_hook["hooks"]["PostToolUse"][0]["hooks"][0]["command"] = (
+            '"${CLAUDE_PLUGIN_ROOT}"/scripts/check.sh'
+        )
         claude_hook = json.loads(json.dumps(hook_template))
         claude_hook["hooks"]["PostToolUse"][0]["hooks"][0]["command"] = (
             '"${CLAUDE_PLUGIN_ROOT}"/scripts/check.sh'
         )
-        (root / "hooks.json").write_text(json.dumps(codex_hook), encoding="utf-8")
+        (root / "hooks").mkdir()
+        (root / "hooks" / "hooks.json").write_text(json.dumps(codex_hook), encoding="utf-8")
         claude_hooks.write_text(json.dumps(claude_hook), encoding="utf-8")
 
         mcp = {
@@ -583,6 +591,16 @@ def selftest() -> int:
         if complex_clean.errors:
             print_report(root, complex_clean)
             print("selftest: expected representative adapter fixture to pass")
+            return 1
+
+        # Negative control: Codex 0.166.0 does not discover a root hooks.json.
+        stray = root / "hooks.json"
+        stray.write_text((root / "hooks" / "hooks.json").read_text(encoding="utf-8"), encoding="utf-8")
+        stray_report = validate(root)
+        stray.unlink()
+        if not any("root hooks.json is not discovered" in e for e in stray_report.errors):
+            print_report(root, stray_report)
+            print("selftest: expected root hooks.json to fail")
             return 1
 
         # Negative controls: the invocation-policy parity checks — the script's most

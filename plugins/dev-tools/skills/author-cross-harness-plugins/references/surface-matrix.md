@@ -11,7 +11,7 @@ Use the smallest row set needed by the plugin being authored.
 | Optional native project subagent | Same role contract as the plugin agent | Existing plugin agent remains available | Project-installed `.codex/agents/<name>.toml` where supported; separate opt-in installation | Generated role instructions stay in parity; fresh-session discovery and fallback are checked |
 | Main-session guidance | Shared factory rules when the workflow needs them | Host-supported session or project instructions | Host-supported session or project instructions; top-level `developer_instructions` is guidance, not a named agent binding | Effective startup instructions and removal are observed before claiming activation |
 | Command | Plain human-invoked workflow body | Shared `commands/` or adapter with Claude metadata | Root `commands/` | No `$ARGUMENTS` dependency in shared body |
-| Hook | Event/matcher/action intent | Manifest points to adapter using Claude path substitution when needed | Root `hooks.json` is convention-discovered and uses a Codex-resolvable command | Event and side effect match |
+| Hook | Event/matcher/action intent | Manifest points to adapter using Claude path substitution when needed | `hooks/hooks.json` is convention-discovered (Codex 0.166.0) and may use `${CLAUDE_PLUGIN_ROOT}` | Event and side effect match |
 | MCP | Server identity, tool contract, auth intent | Shared remote config or Claude local adapter | Shared remote config or root `.mcp.json` | Command, args, env, URL, and auth match |
 | Script/asset/reference | Portable file | Same file | Same file | No copied behavioral fork |
 | Marketplace | Plugin identity and source | Claude marketplace schema/location | `.agents/plugins/marketplace.json` | Same release/source intent; schemas stay separate |
@@ -112,10 +112,11 @@ file under `commands/` is the preferred shared form.
 ## Hooks
 
 Both hook configs use an outer `hooks` object. Share the event contract, not an
-unverified shell path. If the command differs, keep `hooks.json` for Codex and
-`adapters/claude/hooks.json` for Claude. Point only the Claude manifest to its
-adapter; the current Codex ingestion validator rejects a `hooks` manifest field
-and discovers root `hooks.json` by convention.
+unverified shell path. Codex 0.166.0 discovers `hooks/hooks.json` by convention
+(not a root `hooks.json`) and expands `${CLAUDE_PLUGIN_ROOT}` in hook commands.
+Hooks that only make sense in Claude live in `adapters/claude/hooks.json`, named
+by the Claude manifest, with no `hooks/hooks.json`. The current Codex ingestion
+validator rejects a `hooks` manifest field.
 
 Hook scripts are idempotent, narrowly scoped, and return nonzero only for a
 real blocking condition. A hook that enforces essential workflow behavior also
@@ -125,8 +126,9 @@ disable hooks.
 ## MCP
 
 Remote HTTPS servers can usually share one config when URL, headers, and auth
-are identical. Bundled local servers often need adapters because
-`${CLAUDE_PLUGIN_ROOT}` is Claude-specific. Prefer an executable on `PATH` or
+are identical. Bundled local servers often need adapters because Codex 0.166.0
+did not expand `${CLAUDE_PLUGIN_ROOT}` in MCP `args`; use a plugin-relative
+command with `cwd: "."`. Prefer an executable on `PATH` or
 generate separate configs. Never copy a Claude token verbatim into the Codex
 manifest and label the MCP surface portable.
 

@@ -23,12 +23,12 @@ plugin-name/
 ├── commands/<command>.md        # portable command body
 ├── scripts/
 ├── assets/
-├── hooks.json                   # Codex hook adapter when hooks exist
+├── hooks/hooks.json             # Codex-discovered hooks when shared with Claude
 ├── .mcp.json                    # Codex MCP adapter when MCP exists
 ├── adapters/claude/
 │   ├── skills/<skill-name>/     # only when Claude-only frontmatter is needed
 │   ├── commands/<command>.md    # only when Claude metadata is needed
-│   ├── hooks.json               # Claude path substitutions
+│   ├── hooks.json               # Claude-only hooks (instead of hooks/hooks.json)
 │   └── .mcp.json                # local MCP path substitutions
 └── HARNESS-NOTES.md
 ```
@@ -72,8 +72,8 @@ examples:
   Agent adapter section);
 - Claude `disable-model-invocation` paired with Codex
   `policy.allow_implicit_invocation` in their respective adapter files;
-- hook or local-MCP commands that need `${CLAUDE_PLUGIN_ROOT}` in Claude but a
-  different executable resolution strategy in Codex;
+- local-MCP commands that need `${CLAUDE_PLUGIN_ROOT}` in Claude but a
+  plugin-relative command with `cwd` in Codex (hook commands expand it in both);
 - two manifest locations with synchronized identity fields.
 
 ### Host-only

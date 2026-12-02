@@ -18,7 +18,7 @@ The shipped skill `author-cross-harness-plugins` (dev-tools plugin) is the autho
 2. Both catalogs, `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`, list the same plugins at `./plugins/<name>`. The schemas differ; never copy one over the other.
 3. Skills are shared: the Codex manifest reads `./skills/`. An SDLC skill carries the Codex adapter line that points at `${CLAUDE_PLUGIN_ROOT}/skills/sdlc/SKILL.md`.
 4. Agents are generated per host: `plugins/sdlc/scripts/claude_roles.py generate` for Claude, `plugins/sdlc/scripts/codex_roles.py generate` for the TOML files in `plugins/sdlc/adapters/codex/agents/`. Edit the source, not the output.
-5. Claude hooks live in `plugins/sdlc/adapters/claude/hooks.json`, named by the Claude manifest. A plugin has no `hooks/hooks.json`, because Codex discovers hooks there.
+5. Claude hooks live in `plugins/sdlc/adapters/claude/hooks.json` and `plugins/rsi/adapters/claude/hooks.json`, named by the Claude manifest. A plugin with Claude-only hooks has no `hooks/hooks.json`, because Codex (0.166.0) discovers hooks there and expands `${CLAUDE_PLUGIN_ROOT}` in their commands.
 6. A host-only gap is recorded in the plugin's `HARNESS-NOTES.md` with the affected surface and the fallback.
 
 ## Checks
