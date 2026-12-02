@@ -3,6 +3,7 @@
 
 Usage: onboard.py setup [--dry-run] [--force] [--init [--local] [--mode M]]   refresh the managed blocks (--init: create them)
        onboard.py check                                  report the state of every managed file
+       onboard.py migrate-context [--dry-run | --apply] [--rewrite-refs] [--path P]...   move docs/ entries to CONTEXT.md
        onboard.py selftest                               run the gates on temp fixtures
 
 Design: docs/specs/repo-onboarding/design.md. Standard library only; runs on Python 3.9.
@@ -32,7 +33,19 @@ check writes nothing, prints `<label> <path>` per file, and exits 1 unless every
 current and docs/layout.md is present; its session-agent line (current, other, malformed, missing; current
 names the mode on stderr as `agent: mode <mode> in <path>`) never changes the exit status. Reports (malformed, newer, edited, skipped symbolic
 links, size targets) go to stderr. Outside a Git work tree, or on a docs/layout.md parse error,
-both commands print the reason to stderr, exit 1, and write nothing.
+both commands print the reason to stderr, exit 1, and write nothing. In an undeclared repo check also prints
+`legacy layout: onboard.py migrate-context --dry-run shows the move` on stderr, exit status unchanged.
+migrate-context (T-0921, icm-layout.md Upgrade path steps 3 to 6) moves each docs/ folder's AGENTS.md + CLAUDE.md
+pair to a CONTEXT.md. Without --apply it prints the plan per folder (source pair, target, carried bytes and their
+hash, case-folded collisions, every referrer of a removed path) and the minimum plugin version, and writes nothing.
+--apply runs per folder, deepest first: copy (the text outside the old sdlc block verbatim, a block of another
+writer such as sdlc-lite included, then a fresh v2 block; a folder setup renders no block for keeps its old one),
+verify (the copy on disk carries the same bytes and links every old target, else it stops with both files kept and
+exits 1), remove (CLAUDE.md only when it is just the @AGENTS.md stub, else only its import line, then AGENTS.md).
+Last, on every --apply, --rewrite-refs rewrites referrers in Markdown outside managed blocks, docs/layout.md gets
+`## Folder contracts` / `- CONTEXT.md`, and the managed blocks are refreshed (the root block becomes v2). A rerun
+after an interrupted run resumes. Never touched: frozen paths unless --path names the folder, report evidence
+folders, work record folders, dotted folders (closed tickets, .sdlc/).
 
 Importable from the same scripts/ dir: LayoutError, Layout, parse_layout, frozen_match,
 scan_lines, has_import, find_block, digest, decide, ROWS, plan, run_setup, run_check.
@@ -47,6 +60,7 @@ import io
 import json
 import itertools
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -1193,8 +1207,24 @@ def legacy_tree(root):
     return found.status == 'block' and found.block.version == TEMPLATE_VERSION
 
 
+LEGACY_HINT = 'legacy layout: onboard.py migrate-context --dry-run shows the move'
+
+
+def legacy_hint(root):
+    """[LEGACY_HINT] for check in an undeclared repo (T-0921, design Upgrade path step 2): docs/layout.md declares no
+    folder contracts, or there is no layout and the repo was set up with the v1 set (legacy_tree). A declared repo, a
+    new one, and a layout that does not parse (check reports that itself) get none."""
+    full = os.path.join(root, 'docs', 'layout.md')
+    if os.path.isfile(full):
+        try:
+            return [] if declared(parse_layout(full)) else [LEGACY_HINT]
+        except (LayoutError, UnicodeDecodeError):
+            return []
+    return [LEGACY_HINT] if legacy_tree(root) else []
+
+
 Impl = collections.namedtuple('Impl', 'render wrap rows find_block labels preflight refresh settings ticket_root '
-                              'contracts legacy', defaults=(True, legacy_tree))
+                              'contracts legacy hint', defaults=(True, legacy_tree, legacy_hint))
 REAL = Impl(render_templates, wrap_block, ROWS, find_block, LABELS, True, is_refresh, settings_change,
             ticket_root_change)
 
@@ -1451,14 +1481,16 @@ def route_warnings(root):
 
 def run_check(root, impl=None, out=None, err=None, resolver=None, warner=None):
     """check: one `<label> <path>` line per file; 1 unless all are current or present. The session-agent
-    line (current, other, malformed, or missing) and route warnings (route_warnings, on stderr) never
-    change the exit status."""
+    line (current, other, malformed, or missing), route warnings (route_warnings, on stderr) and the legacy layout
+    hint (impl.hint, one stderr line in an undeclared repo) never change the exit status."""
     impl, out, err = impl or REAL, out or sys.stdout, err or sys.stderr
     for w in (warner or route_warnings)(root):
         err.write(w + '\n')
     changes = _plan_or_report(root, impl, False, err)
     if changes is None:
         return 1
+    for line in impl.hint(root):
+        err.write(line + '\n')
     for c in changes:
         size = _size_note(c, c.old)
         for note in c.notes + ([size] if size else []):
@@ -1474,6 +1506,475 @@ def run_check(root, impl=None, out=None, err=None, resolver=None, warner=None):
     for p in problems:
         out.write(p + '\n')
     return 0 if all(c.label in ('current', 'present') for c in changes) and not problems else 1
+
+
+# ---------------------------------------------------------------- migrate-context
+
+# T-0921, docs/specs/repo-onboarding/icm-layout.md, Upgrade path steps 3 to 6: per docs/ folder, copy the AGENTS.md text
+# outside its block into a CONTEXT.md with a fresh v2 block, verify the copy on disk, remove the old pair; then declare
+# `## Folder contracts` / `- CONTEXT.md` in docs/layout.md and refresh the managed blocks. Folders run deepest first,
+# so a hub's fresh block links child contracts that exist. Every step is safe to rerun: a CONTEXT.md left beside its
+# AGENTS.md is verified, not rewritten, and the declaration and the refresh run on every --apply.
+DUAL_READ_AFTER = '1.2.0'  # the last sdlc plugin version (plugin.json) whose readers reject CONTEXT.md
+MIN_VERSION_LINE = ('minimum: every host working this repository runs an sdlc plugin newer than %s (plugin.json '
+                    'version), whose readers accept CONTEXT.md; an older host fails docs_check.py after the move'
+                    % DUAL_READ_AFTER)
+MANAGED_LINE = re.compile(r'^<!-- [A-Za-z0-9-]+:managed:(start|end)\b.*-->$')  # any writer's marker, sdlc-lite too
+RECORD_NAME = re.compile(r'^(?:\.|\d)|^archive$')  # a ticket or task folder, a closed one, or the archive
+MIGRATE_TMP = '.CONTEXT.md.migrate-tmp'
+
+Scope = collections.namedtuple('Scope', 'frozen reports works named')
+Scope.__doc__ = ('frozen: the layout\'s frozen patterns. reports: docs/<home> of each reports-kind home. works: the '
+                 'work roots under docs/ (the layout\'s work home and the ticket root). named: folders --path names.')
+Move = collections.namedtuple('Move', 'folder old region source exists claude stub')
+Move.__doc__ = ('One folder to migrate. old: its AGENTS.md text. region: the managed region the CONTEXT.md gets (None: '
+                'no block). source: where region comes from. exists: a CONTEXT.md is already there (verify only). '
+                'claude: CLAUDE.md text or None. stub: removal plan for it (stub, text, none).')
+
+
+class MigrateStop(Exception):
+    """Raised only by a selftest hook, to stop a run between two steps as a kill would."""
+
+
+def _below(path, folder):
+    return path.startswith(folder + '/')
+
+
+def _home_kind(layout, home):
+    key = home.rstrip('/')
+    return layout.kinds[home]['kind'] if home in layout.kinds else (key if key in DOC_KINDS else None)
+
+
+def _scope(root, layout, named):
+    works = {'docs/' + h.rstrip('/') for h in layout.homes if _home_kind(layout, h) == 'work'}
+    tickets = (_sdlc_paths(root)[3] or '').rstrip('/')
+    if _below(tickets, 'docs'):
+        works.add(tickets)
+    reports = tuple('docs/' + h.rstrip('/') for h in layout.homes if _home_kind(layout, h) == 'reports')
+    return Scope(tuple(layout.frozen), reports, tuple(sorted(works)), frozenset(named))
+
+
+def _record_folder(root, folder, scope):
+    """True when folder sits below a work root inside a ticket or task folder (a numbered, dotted or archive segment,
+    or an ancestor holding a handoff.md): a run record, never rewritten."""
+    for work in scope.works:
+        if not _below(folder, work):
+            continue
+        rel = folder[len(work) + 1:].split('/')
+        if any(RECORD_NAME.match(s) for s in rel):
+            return True
+        if any(os.path.isfile(os.path.join(root, *work.split('/'), *rel[:i], 'handoff.md')) for i in range(1, len(rel) + 1)):
+            return True
+    return False
+
+
+def _skip_folder(root, folder, scope, write_once=True):
+    """Why folder (docs or below) is not migrated (design Upgrade path step 5), or None."""
+    if write_once:
+        if any(s.startswith('.') for s in folder.split('/')):
+            return 'closed or hidden folder'
+        if any(_below(folder, h) for h in scope.reports):
+            return 'report evidence folder'
+        if _record_folder(root, folder, scope):
+            return 'work record folder'
+    if folder not in scope.named and _frozen(scope.frozen, folder + '/AGENTS.md'):
+        return 'frozen path; name it with --path'
+    return None
+
+
+def _skip_file(root, path, scope):
+    """True when --rewrite-refs leaves path alone: the write-once set (a dotted folder such as .sdlc/ or a closed
+    ticket, a reports home and its evidence, a work record) and frozen paths, except a folder contract --path names."""
+    folder, _, name = path.rpartition('/')
+    named = folder in scope.named and name == CONTRACT
+    if any(s.startswith('.') for s in path.split('/')[:-1]):
+        return True
+    if not named and any(folder == h or _below(folder, h) for h in scope.reports):
+        return True
+    if _record_folder(root, folder, scope):
+        return True
+    return _frozen(scope.frozen, path) and not named
+
+
+def _contract_names(root, folder):
+    """Names in folder that case-fold to context.md, from the listing (a case-insensitive disk answers isfile for
+    any case)."""
+    try:
+        names = os.listdir(os.path.join(root, *folder.split('/')))
+    except OSError:
+        return []
+    return sorted(n for n in names if n.casefold() == CONTRACT.casefold())
+
+
+def _outside(text, foreign=True):
+    """The text outside the sdlc managed block, before and after joined. A block another writer marks (sdlc-lite)
+    is hand-written text here. foreign=False is the selftest's defect that drops such blocks too."""
+    if not foreign:
+        text = re.sub(r'(?ms)^<!-- [A-Za-z0-9-]+:managed:start\b.*?^<!-- [A-Za-z0-9-]+:managed:end -->\n?', '', text)
+    found = find_block(text)
+    if found.status != 'block':
+        return text
+    lines = _split_keep(text)
+    return ''.join(lines[:found.block.start]) + ''.join(lines[found.block.end + 1:])
+
+
+def _carry_key(text):
+    """The carried bytes as verify hashes them: line endings as digest() reads them, one final newline."""
+    return text if not text or text.endswith('\n') else text + '\n'
+
+
+def _old_region(text):
+    found = find_block(text)
+    if found.status != 'block':
+        return None
+    return ''.join(_split_keep(text)[found.block.start:found.block.end + 1]).replace('\r\n', '\n')
+
+
+def _stub_kind(text):
+    """stub: the file is only an @AGENTS.md import, bare or inside one writer's managed markers. text: it imports
+    AGENTS.md and holds other text. none: no import."""
+    imports = other = 0
+    for line, fenced in scan_lines(text):
+        if not line.strip():
+            continue
+        if not fenced and line.rstrip() in IMPORTS:
+            imports += 1
+        elif not (not fenced and MANAGED_LINE.match(line.strip())):
+            other += 1
+    return 'none' if not imports else ('stub' if not other else 'text')
+
+
+def _strip_import(text):
+    """text without its @AGENTS.md import lines; markers that wrapped only the import go with it."""
+    lines = _split_keep(text)
+    drop = set()
+    for i, (line, fenced) in enumerate(scan_lines(text)):
+        if fenced or line.rstrip() not in IMPORTS:
+            continue
+        drop.add(i)
+        if 0 < i < len(lines) - 1:
+            m1, m2 = MANAGED_LINE.match(lines[i - 1].strip()), MANAGED_LINE.match(lines[i + 1].strip())
+            if m1 and m2 and m1.group(1) == 'start' and m2.group(1) == 'end':
+                drop.update((i - 1, i + 1))
+    return ''.join(ln for i, ln in enumerate(lines) if i not in drop)
+
+
+def _link_set(text, folder):
+    out = set()
+    for target in _targets(text):
+        if re.match(r'^([a-zA-Z][a-zA-Z0-9+.-]*:|#|/|~)', target):
+            continue
+        rel = target.split('#', 1)[0].split('?', 1)[0]
+        if rel:
+            out.add(posixpath.normpath(posixpath.join(folder, rel)))
+    return out
+
+
+def _verify(old, new, folder, foreign=True, check_hash=True, check_links=True):
+    """Problems with a copy (design Upgrade path step 4, Verify): the carried bytes hash unequal to the source's text
+    outside its block, or a link target of the old file the new one does not link. A target counts as linked through
+    the CONTEXT.md of another folder that holds it (a child entry, a home README), since that contract lists it."""
+    problems = []
+    found = find_block(new)
+    if found.status == 'malformed':
+        problems.append('the copy has a malformed block: %s' % found.reason)
+    if check_hash and digest(_carry_key(_outside(old, foreign))) != digest(_carry_key(_outside(new, foreign))):
+        problems.append('the carried text does not hash equal to the text outside the old block')
+    if check_links:
+        have = _link_set(new, folder)
+        for p in sorted(_link_set(old, folder)):
+            holder = posixpath.dirname(p)
+            if p not in have and not (holder != folder and posixpath.join(holder, CONTRACT) in have):
+                problems.append('the copy does not link %s' % p)
+    return problems
+
+
+def _write_atomic(root, path, text):
+    full = os.path.join(root, *path.split('/'))
+    tmp = os.path.join(os.path.dirname(full), MIGRATE_TMP)
+    with open(tmp, 'wb') as f:
+        f.write(text.encode('utf-8', 'surrogateescape'))
+    os.replace(tmp, full)
+
+
+def _contract_folders(root):
+    """Every folder under docs/ (dotted folders pruned) whose listing holds CONTEXT.md, tracked or not."""
+    found = []
+    for folder, dirs, names in os.walk(os.path.join(root, 'docs')):
+        dirs[:] = sorted(d for d in dirs if not d.startswith('.'))
+        if CONTRACT in names:
+            found.append(os.path.relpath(folder, root).replace(os.sep, '/'))
+    return found
+
+
+def _ref_maps(root, scope, moves=(), write_once=True):
+    """rename_refs maps from the repo state: each migrated folder's AGENTS.md, and its CLAUDE.md once gone, to its
+    CONTEXT.md. moves adds the folders a dry run plans, as they will be. A rerun finds the folders an earlier run moved."""
+    maps, seen = [], set()
+    planned = {m.folder: m for m in moves}
+    for folder in sorted(set(_contract_folders(root)) | set(planned)):
+        if folder in seen or _skip_folder(root, folder, scope, write_once):
+            continue
+        seen.add(folder)
+        base = os.path.join(root, *folder.split('/'))
+        m = planned.get(folder)
+        if m is None and os.path.lexists(os.path.join(base, 'AGENTS.md')):
+            continue
+        maps.append((folder + '/AGENTS.md', folder + '/' + CONTRACT))
+        claude_gone = (m.stub == 'stub') if m and m.claude is not None else not os.path.lexists(os.path.join(base, 'CLAUDE.md'))
+        if claude_gone:
+            maps.append((folder + '/CLAUDE.md', folder + '/' + CONTRACT))
+    return maps
+
+
+def _rewrite_regions(text, rel, maps):
+    """(new text, references rewritten outside the sdlc block, references inside it). setup refreshes a block, so
+    its bytes stay."""
+    import rename_refs
+    found = find_block(text)
+    if found.status == 'malformed':
+        return text, 0, 0
+    if found.status == 'block':
+        lines = _split_keep(text)
+        parts = [''.join(lines[:found.block.start]), ''.join(lines[found.block.start:found.block.end + 1]),
+                 ''.join(lines[found.block.end + 1:])]
+    else:
+        parts = [text, '', '']
+    counts = []
+    for k in range(3):
+        t, n = rename_refs.rewrite_tokens(parts[k], [m for m in maps if m[0] in parts[k]])  # a token holds its path
+        if rel.endswith('.md'):
+            t, n2 = rename_refs.rewrite_links(t, rel, maps, None)
+            n += n2
+        counts.append(n)
+        if k != 1:
+            parts[k] = t
+    return ''.join(parts), counts[0] + counts[2], counts[1]
+
+
+def _referrers(root, scope, maps, removed, rewrite):
+    """[(path, count, what)] for every file citing a removed path (design Upgrade path step 3, rename_refs
+    machinery). what: rewrite (Markdown outside a managed block, with --rewrite-refs), listed (the same without it),
+    write-once, not Markdown, or managed block (setup refreshes it)."""
+    import rename_refs
+    files = set(p for p in rename_refs.tracked(root) if p.endswith(rename_refs.TEXT_SUFFIXES))
+    files.update(f + '/' + CONTRACT for f in _contract_folders(root))
+    out = []
+    for rel in sorted(files - set(removed)):
+        full = os.path.join(root, *rel.split('/'))
+        if not os.path.isfile(full) or os.path.islink(full):
+            continue
+        text = rename_refs.read(root, rel)
+        if text is None:
+            continue
+        _, outside, inside = _rewrite_regions(text, rel, maps)
+        if not outside + inside:
+            continue
+        if _skip_file(root, rel, scope):
+            what = 'write-once'
+        elif not rel.endswith('.md'):
+            what = 'not Markdown'
+        elif not outside:
+            what = 'managed block'
+        else:
+            what = 'rewrite' if rewrite else 'listed'
+        out.append((rel, outside + inside, what))
+    return out
+
+
+def _migrate_plan(root, layout, scope, write_once=True):
+    """(moves, skipped, refusals) before anything is written."""
+    v2 = layout._replace(contracts=(CONTRACT,))
+    folders = sorted({p.rpartition('/')[0] for p in _entry_paths(root, False)
+                      if p.endswith('/AGENTS.md') and (p == 'docs/AGENTS.md' or _below(p, 'docs'))},
+                     key=lambda f: (-f.count('/'), f))
+    moves, skipped, refusals = [], [], []
+    todo = []
+    for folder in folders:
+        why = _skip_folder(root, folder, scope, write_once)
+        if why:
+            skipped.append((folder, why))
+        else:
+            todo.append(folder)
+    model = build_model(root, v2, list_documents(root))
+    model = model._replace(contracts=model.contracts | {f[len('docs/'):] for f in todo if f != 'docs'})
+    render = render_templates(model)
+    for folder in todo:
+        agents = folder + '/AGENTS.md'
+        names = _contract_names(root, folder)
+        clash = [n for n in names if n != CONTRACT]
+        if clash:
+            refusals.append('%s: %s/%s case-folds to %s; rename it by hand' % (folder, folder, clash[0], CONTRACT))
+            continue
+        full = os.path.join(root, *agents.split('/'))
+        if os.path.islink(full):
+            refusals.append('%s: %s is a symbolic link; move it by hand' % (folder, agents))
+            continue
+        old = _read(full)
+        found = find_block(old)
+        if found.status == 'malformed':
+            refusals.append('%s: %s has a malformed block (%s); fix its markers by hand' % (folder, agents, found.reason))
+            continue
+        tmpl = render.get(folder + '/' + CONTRACT)
+        if tmpl is not None and not _frozen(layout.frozen, folder + '/' + CONTRACT):
+            region, source = wrap_block(tmpl.block, tmpl.version), 'v2 block'
+        else:
+            region = _old_region(old)
+            source = 'old block kept for its writer' if region else 'no block'
+        claude_full = os.path.join(root, *folder.split('/'), 'CLAUDE.md')
+        claude = _read(claude_full) if os.path.isfile(claude_full) and not os.path.islink(claude_full) else None
+        moves.append(Move(folder, old, region, source, CONTRACT in names, claude,
+                          _stub_kind(claude) if claude is not None else None))
+    return moves, skipped, refusals
+
+
+def _declare(root):
+    """Write `## Folder contracts` / `- CONTEXT.md` into docs/layout.md (under an existing heading, else appended).
+    True when it wrote. Both readers (declared(parse_layout) and roots.contracts_declared) must agree after."""
+    import roots
+    full = os.path.join(root, 'docs', 'layout.md')
+    text = _read(full)
+    if declared(_parse_layout_text(text, full)):
+        return False
+    nl = _newline(text)
+    lines = _split_keep(text)
+    for i, (line, fenced) in enumerate(scan_lines(text)):
+        if not fenced and line.strip() == FOLDER_CONTRACTS:
+            head = lines[i] if lines[i].endswith('\n') else lines[i] + nl
+            new = ''.join(lines[:i]) + head + '- ' + CONTRACT + nl + ''.join(lines[i + 1:])
+            break
+    else:
+        new = _append_region(text, '\n' + FOLDER_CONTRACTS + '\n\n- ' + CONTRACT + '\n')
+    _write_atomic(root, LAYOUT_PATH, new)
+    if not (declared(parse_layout(full)) and roots.contracts_declared(root)):
+        raise SetupError('%s: the folder contracts declaration does not read back; fix it by hand' % LAYOUT_PATH)
+    return True
+
+
+def _migrate(root, apply=False, rewrite_refs=False, paths=(), out=None, err=None, hook=None, tamper=None,
+             dry_writes=False, check_hash=True, check_links=True, stop_on_mismatch=True, declare_first=False,
+             foreign=True, stub_only=True, tail_always=True, refresh=True, write_once=True):
+    """migrate-context. The keyword switches after tamper exist only for the selftest's defective variants; hook
+    (step, folder) runs after each step, and tamper(folder, text) alters a copy before it is written."""
+    out, err = out or sys.stdout, err or sys.stderr
+    hook = hook or (lambda step, folder: None)
+    named = set()
+    for p in paths:
+        q = _norm(p).rstrip('/')
+        if q.rsplit('/', 1)[-1] in ('AGENTS.md', 'CLAUDE.md', CONTRACT):
+            q = q.rpartition('/')[0]
+        if not (q == 'docs' or _below(q, 'docs')):
+            err.write('onboard.py migrate-context: --path %s is not under docs/\n' % p)
+            return 2
+        named.add(q)
+    layout_full = os.path.join(root, 'docs', 'layout.md')
+    if not os.path.isfile(layout_full):
+        err.write('onboard.py migrate-context: %s is missing; run onboard.py setup --init first\n' % LAYOUT_PATH)
+        return 1
+    try:
+        layout = parse_layout(layout_full)
+        scope = _scope(root, layout, named)
+        moves, skipped, refusals = _migrate_plan(root, layout, scope, write_once)
+        removed = [m.folder + '/AGENTS.md' for m in moves] + [m.folder + '/CLAUDE.md' for m in moves
+                                                              if m.stub == 'stub' or (m.stub == 'text' and not stub_only)]
+        refs = _referrers(root, scope, _ref_maps(root, scope, moves, write_once), removed, rewrite_refs)
+    except LayoutError as e:
+        err.write('%s:%d: %s\n' % (LAYOUT_PATH, e.line, e.reason))
+        return 1
+    except (SetupError, OSError, UnicodeDecodeError) as e:
+        err.write('onboard.py migrate-context: %s\n' % e)
+        return 1
+    write = apply or dry_writes
+    out.write('migrate-context: %s\n%s\n' % ('apply' if write else 'dry run; nothing written', MIN_VERSION_LINE))
+    for m in moves:
+        claude = '' if m.claude is None else ' + %s/CLAUDE.md (%s)' % (m.folder, {
+            'stub': 'stub: removed', 'text': 'other text: kept, import removed', 'none': 'no import: kept'}[m.stub])
+        carried = _outside(m.old, foreign)
+        out.write('move %s: %s/AGENTS.md%s -> %s/%s%s\n' % (m.folder, m.folder, claude, m.folder, CONTRACT,
+                                                           ' (exists: verified, not rewritten)' if m.exists else ''))
+        out.write('  carry %d bytes sha256:%s; %s\n' % (len(carried.encode('utf-8', 'surrogateescape')),
+                                                       digest(_carry_key(carried)), m.source))
+    for folder, why in skipped:
+        out.write('skip %s: %s\n' % (folder, why))
+    for rel, n, what in refs:
+        out.write('referrer %s (%d): %s\n' % (rel, n, what))
+    if refusals:
+        for r in refusals:
+            err.write('refuse %s\n' % r)
+        err.write('onboard.py migrate-context: nothing written\n')
+        return 1
+    if not write:
+        return 0
+    status = 0
+    try:
+        if declare_first:
+            _declare(root)
+        for m in moves:
+            target = m.folder + '/' + CONTRACT
+            if not m.exists:
+                carried = _outside(m.old, foreign)
+                text = _append_region(carried, m.region) if m.region else carried
+                if tamper:
+                    text = tamper(m.folder, text)
+                _write_atomic(root, target, text)
+                out.write('copied %s\n' % target)
+            hook('copied', m.folder)
+            problems = _verify(m.old, _read(os.path.join(root, *target.split('/'))), m.folder, foreign,
+                               check_hash, check_links)
+            if problems:
+                for p in problems:
+                    err.write('verify %s: %s\n' % (target, p))
+                if stop_on_mismatch:
+                    err.write('onboard.py migrate-context: stopped; %s/AGENTS.md and %s are both kept\n'
+                              % (m.folder, target))
+                    return 1
+                status = 1
+            if m.claude is not None:
+                claude = m.folder + '/CLAUDE.md'
+                if m.stub == 'stub' or (m.stub == 'text' and not stub_only):
+                    os.remove(os.path.join(root, *claude.split('/')))
+                    out.write('removed %s\n' % claude)
+                elif m.stub == 'text':
+                    _write_atomic(root, claude, _strip_import(m.claude))
+                    err.write('kept %s: it holds other text; removed only its @AGENTS.md import\n' % claude)
+                else:
+                    err.write('kept %s: it imports no AGENTS.md\n' % claude)
+            os.remove(os.path.join(root, *m.folder.split('/'), 'AGENTS.md'))
+            out.write('removed %s/AGENTS.md\n' % m.folder)
+            hook('removed', m.folder)
+        if not moves and not tail_always:
+            return status
+        if rewrite_refs:
+            maps = _ref_maps(root, scope, (), write_once)
+            for rel, _, what in _referrers(root, scope, maps, (), True):
+                if what == 'rewrite':
+                    text = _read(os.path.join(root, *rel.split('/')))
+                    _write(root, rel, _rewrite_regions(text, rel, maps)[0])
+                    out.write('rewrote %s\n' % rel)
+        hook('rewritten', None)
+        if not declare_first and _declare(root):
+            out.write('declared %s: %s / - %s\n' % (LAYOUT_PATH, FOLDER_CONTRACTS, CONTRACT))
+        hook('declared', None)
+        if refresh:
+            for c in plan(root):
+                for note in c.notes:
+                    err.write(note + '\n')
+                if is_refresh(c) and _changed(c):
+                    _write(root, c.path, c.new)
+                    out.write('updated %s\n' % c.path)
+    except LayoutError as e:
+        err.write('%s:%d: %s\n' % (LAYOUT_PATH, e.line, e.reason))
+        return 1
+    except (SetupError, OSError) as e:
+        err.write('onboard.py migrate-context: %s\n' % e)
+        return 1
+    return status
+
+
+def run_migrate(root, apply=False, rewrite_refs=False, paths=(), out=None, err=None):
+    """migrate-context: print the plan per folder (dry run) or, with apply, copy, verify and remove per folder, then
+    declare folder contracts and refresh the managed blocks. Returns the exit status."""
+    return _migrate(root, apply, rewrite_refs, paths, out, err)
 
 
 # ---------------------------------------------------------------- selftest
@@ -2745,7 +3246,229 @@ def gate_ticket_root(impl):
                    % (label, config, before, after))
 
 
+def gate_legacy_hint(impl):
+    """check prints LEGACY_HINT once on stderr in an undeclared repo and none in a declared one, with exit 0 in both;
+    the command the hint names runs (rc 0) and writes nothing (T-0921, design Upgrade path step 2)."""
+    for label, seed, want in (('undeclared', V1_LAYOUT, 1), ('declared', {}, 0)):
+        with _fixture(seed) as root:
+            rc, out, err = _call(run_setup, root, impl, init=True)
+            expect(rc == 0, '%s: setup exited %d: %s' % (label, rc, err.strip()))
+            _git(root, 'add', '-A')
+            rc, out, err = _call(run_check, root, impl)
+            expect(rc == 0, '%s: check exited %d: %s %s' % (label, rc, out.strip(), err.strip()))
+            got = err.splitlines().count(LEGACY_HINT)
+            expect(got == want, '%s: check printed the legacy hint %d times, expected %d: %r' % (label, got, want, err))
+            if want:
+                cmd = LEGACY_HINT.split(': ', 1)[1].split(' shows ', 1)[0].split()
+                expect(cmd[0] == 'onboard.py', 'the hint names %r, not onboard.py' % cmd[0])
+                before = _snapshot(root)
+                p = subprocess.run([sys.executable, os.path.abspath(__file__)] + cmd[1:], cwd=root,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+                expect(p.returncode == 0 and 'move docs:' in p.stdout,
+                       'the hint command %s exited %d: %s %s' % (' '.join(cmd), p.returncode, p.stdout, p.stderr))
+                expect(_snapshot(root) == before, 'the hint command wrote files')
+
+
+# Fixture for migrate-context: a 1.0.21 repo (v1 set, undeclared) with a hand-written line, an sdlc-lite block, a
+# CLAUDE.md holding other text, a frozen reports home, a report evidence folder and a work record folder, each with
+# its own pair, and referrers of a folder entry inside and outside the write-once set.
+MIGRATE_HAND = 'Hand-written: keep this line.\n'
+FOREIGN_BLOCK = ('<!-- sdlc-lite:managed:start v1 sha256:463978a49a07 -->\n## Contents\n\n- [o1.md](o1.md)\n'
+                 '<!-- sdlc-lite:managed:end -->\n')
+FOREIGN_STUB = '<!-- sdlc-lite:managed:start v1 sha256:336cc4fbf19b -->\n@AGENTS.md\n<!-- sdlc-lite:managed:end -->\n'
+GUIDE_NOTE = 'Guide notes for Claude.\n'
+REPORT_TEXT = '# reports\n\nDated evidence; no per-file list.\n'
+TOPIC_REF = 'See [the topic](specs/topic/AGENTS.md).\n'
+MIGRATE_DOCS = dict(V1_LAYOUT, **{
+    'docs/README.md': '# Docs\n',
+    'docs/loose.md': TOPIC_REF,
+    'docs/specs/a.md': '# A\n',
+    'docs/specs/b.md': '# B\n',
+    'docs/specs/topic/x.md': '# X\n',
+    'docs/specs/topic/y.md': '# Y\n',
+    'docs/specs/topic/AGENTS.md': '# topic\n\n' + MIGRATE_HAND,
+    'docs/guides/README.md': '# Guides\n',
+    'docs/guides/g1.md': '# G1\n',
+    'docs/guides/g2.md': '# G2\n',
+    'docs/guides/CLAUDE.md': GUIDE_NOTE + STUB,
+    'docs/other/o1.md': '# O1\n',
+    'docs/other/o2.md': '# O2\n',
+    'docs/other/AGENTS.md': '# other\n\n' + MIGRATE_HAND + '\n' + FOREIGN_BLOCK,
+    'docs/other/CLAUDE.md': FOREIGN_STUB,
+    'docs/reports/2026-01-01-a.md': '# A\n',
+    'docs/reports/2026-01-02-b.md': 'Cites docs/specs/topic/AGENTS.md.\n',
+    'docs/reports/AGENTS.md': REPORT_TEXT,
+    'docs/reports/CLAUDE.md': STUB,
+    'docs/reports/2026-01-01-a/AGENTS.md': '# evidence\n',
+    'docs/reports/2026-01-01-a/CLAUDE.md': STUB,
+    'docs/reports/2026-01-01-a/e1.md': '# E1\n',
+    'docs/work/0001-demo/handoff.md': '# Handoff\n',
+    'docs/work/0001-demo/AGENTS.md': '# record\n',
+    'docs/work/0001-demo/CLAUDE.md': STUB,
+})
+MIGRATED = ('docs', 'docs/specs', 'docs/specs/topic', 'docs/guides', 'docs/other')
+KEPT_PAIRS = ('docs/reports/2026-01-01-a', 'docs/work/0001-demo')
+
+
+@contextlib.contextmanager
+def _copy_of(base):
+    """A throwaway copy of the fixture work tree at base, its .git included."""
+    tmp = tempfile.mkdtemp(prefix='onboard-migrate-')
+    try:
+        root = os.path.join(tmp, 'demo')
+        shutil.copytree(base, root, symlinks=True)
+        yield root
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _is_declared(root):
+    return declared(parse_layout(os.path.join(root, 'docs', 'layout.md')))
+
+
+def _expect_check_clean(root, what):
+    _git(root, 'add', '-A')
+    rc, out, err = _call(run_check, root, REAL)
+    expect(rc == 0, '%s: check exited %d: %s %s' % (what, rc, out.strip(), err.strip()))
+    expect(LEGACY_HINT not in err, '%s: check still prints the legacy hint' % what)
+    expect(_is_declared(root), '%s: docs/layout.md is not declared' % what)
+    found = find_block(_text(root, 'AGENTS.md'))
+    expect(found.status == 'block' and found.block.version == CONTRACT_VERSION
+           and ROOT_CONTRACT_LINE in found.block.text, '%s: the root block is not the v2 set' % what)
+
+
+def _mcall(run, root, **kw):
+    out, err = io.StringIO(), io.StringIO()
+    rc = run(root, out=out, err=err, **kw)
+    return rc, out.getvalue(), err.getvalue()
+
+
+def _exists(root, path):
+    return os.path.isfile(os.path.join(root, *path.split('/')))
+
+
+def gate_migrate_context(run):
+    """migrate-context per design Upgrade path steps 3 to 6 (T-0921): the dry run writes nothing; --apply copies,
+    verifies and removes per folder, keeps a hand-written line, an sdlc-lite block and a CLAUDE.md's other text, never
+    touches a report evidence folder or a work record, rewrites referrers outside the write-once set, then declares the
+    layout and refreshes the root block to v2, check-clean; --path migrates a frozen home; a tampered copy stops with
+    both files kept and the layout undeclared; a run stopped after docs/ is removed and before the declaration, or
+    right after a copy, resumes to the declared, check-clean state; a case-folded collision refuses before any write."""
+    with _fixture(MIGRATE_DOCS) as base:
+        _git(base, 'add', '-A')
+        rc, out, err = _call(run_setup, base, REAL, init=True)
+        expect(rc == 0, 'migrate fixture: setup exited %d: %s' % (rc, err.strip()))
+        _git(base, 'add', '-A')
+        rc, out, err = _call(run_check, base, REAL)
+        expect(rc == 0 and err.splitlines().count(LEGACY_HINT) == 1,
+               'migrate fixture: check before the move exited %d or lacks the hint: %s %s' % (rc, out, err))
+        # Step 3: the dry run prints the plan and writes nothing.
+        with _copy_of(base) as root:
+            before = _snapshot(root)
+            rc, out, err = _mcall(run, root)
+            expect(rc == 0, 'dry run exited %d: %s' % (rc, err.strip()))
+            expect(_snapshot(root) == before, 'the dry run wrote files')
+            for want in ('move docs/specs/topic: docs/specs/topic/AGENTS.md', '-> docs/specs/topic/CONTEXT.md',
+                         MIN_VERSION_LINE, 'referrer docs/loose.md (1): listed',
+                         'referrer docs/reports/2026-01-02-b.md (1): write-once', 'skip docs/work/0001-demo: work record',
+                         'skip docs/reports/2026-01-01-a: report evidence', 'skip docs/reports: frozen path'):
+                expect(want in out, 'the dry run does not print %r: %s' % (want, out))
+        # Step 4: --apply with --rewrite-refs.
+        with _copy_of(base) as root:
+            kept = {p: _text(root, p) for p in ['docs/reports/AGENTS.md', 'docs/reports/CLAUDE.md',
+                                                'docs/reports/2026-01-02-b.md']
+                    + ['%s/%s' % (f, n) for f in KEPT_PAIRS for n in ('AGENTS.md', 'CLAUDE.md')]}
+            rc, out, err = _mcall(run, root, apply=True, rewrite_refs=True)
+            expect(rc == 0, 'apply exited %d: %s %s' % (rc, out.strip(), err.strip()))
+            for f in MIGRATED:
+                expect(_exists(root, f + '/' + CONTRACT) and not _exists(root, f + '/AGENTS.md'),
+                       'apply: %s holds no CONTEXT.md, or still its AGENTS.md' % f)
+            for f in ('docs', 'docs/specs', 'docs/specs/topic', 'docs/other'):
+                expect(not _exists(root, f + '/CLAUDE.md'), 'apply: the stub %s/CLAUDE.md is kept' % f)
+            expect(_exists(root, 'docs/guides/CLAUDE.md') and _text(root, 'docs/guides/CLAUDE.md') == GUIDE_NOTE,
+                   'apply: docs/guides/CLAUDE.md lost its other text or kept its import')
+            topic = _text(root, 'docs/specs/topic/' + CONTRACT)
+            expect(topic.startswith('# topic\n\n' + MIGRATE_HAND), 'apply: the hand-written line did not survive: %r' % topic)
+            other = _text(root, 'docs/other/' + CONTRACT)
+            expect(other.startswith('# other\n\n' + MIGRATE_HAND + '\n' + FOREIGN_BLOCK),
+                   'apply: the sdlc-lite block or its hand line did not survive: %r' % other)
+            for f in ('docs', 'docs/specs/topic', 'docs/other'):
+                _, block, _ = _parts(_text(root, f + '/' + CONTRACT), f)
+                _expect_hash(block, f + '/' + CONTRACT, CONTRACT_VERSION)
+            for p, text in kept.items():
+                expect(_exists(root, p) and _text(root, p) == text, 'apply: touched %s' % p)
+            expect(_text(root, 'docs/loose.md') == TOPIC_REF.replace('AGENTS.md', CONTRACT),
+                   'apply --rewrite-refs: docs/loose.md is %r' % _text(root, 'docs/loose.md'))
+            _expect_check_clean(root, 'apply')
+            # Step 5: --path migrates the frozen home's contract and nothing below it; the refresh relinks docs/.
+            rc, out, err = _mcall(run, root, apply=True, paths=('docs/reports/AGENTS.md',))
+            expect(rc == 0, 'apply --path exited %d: %s %s' % (rc, out.strip(), err.strip()))
+            expect(_exists(root, 'docs/reports/' + CONTRACT) and _text(root, 'docs/reports/' + CONTRACT) == REPORT_TEXT
+                   and not _exists(root, 'docs/reports/AGENTS.md') and not _exists(root, 'docs/reports/CLAUDE.md'),
+                   'apply --path: docs/reports did not move verbatim')
+            for p in ('docs/reports/2026-01-01-a/AGENTS.md', 'docs/reports/2026-01-01-a/CLAUDE.md'):
+                expect(_exists(root, p), 'apply --path: removed %s' % p)
+            expect('(reports/%s)' % CONTRACT in _text(root, 'docs/' + CONTRACT), 'apply --path: docs/ not relinked')
+            _expect_check_clean(root, 'apply --path')
+        # Verify: a tampered copy stops with both files kept, the stub kept, and the layout undeclared.
+        tampers = (('a changed carried byte', 'docs/specs/topic', lambda t: t.replace('keep this', 'keep that')),
+                   ('a dropped child link', 'docs/specs', lambda t: t.replace('- [topic/](topic/CONTEXT.md)\n', '')))
+        for label, folder, change in tampers:
+            with _copy_of(base) as root:
+                rc, out, err = _mcall(run, root, apply=True,
+                                     tamper=lambda f, t, folder=folder, change=change: change(t) if f == folder else t)
+                expect(rc == 1, 'tamper (%s): apply exited %d, not 1' % (label, rc))
+                for p in (folder + '/AGENTS.md', folder + '/' + CONTRACT, folder + '/CLAUDE.md'):
+                    expect(_exists(root, p), 'tamper (%s): %s is gone' % (label, p))
+                expect(not _is_declared(root), 'tamper (%s): docs/layout.md was declared' % label)
+        # Resume: stopped after docs/ is removed and before the declaration (T-0920's finding), or right after a copy.
+        for step, folder in (('removed', 'docs'), ('copied', 'docs/specs/topic')):
+            with _copy_of(base) as root:
+                def stop(s, f, step=step, folder=folder):
+                    if (s, f) == (step, folder):
+                        raise MigrateStop(s)
+                try:
+                    _mcall(run, root, apply=True, hook=stop)
+                    expect(False, 'stop after %s %s: the run did not reach the hook' % (step, folder))
+                except MigrateStop:
+                    pass
+                expect(not _is_declared(root), 'stop after %s %s: declared too early' % (step, folder))
+                if step == 'removed':
+                    _git(root, 'add', '-A')
+                    rc, out, err = _call(run_check, root, REAL)
+                    expect(rc == 1 and 'broken-link AGENTS.md: docs/AGENTS.md' in out,
+                           'stopped run: check exited %d without the broken root link: %s' % (rc, out))
+                rc, out, err = _mcall(run, root, apply=True)
+                expect(rc == 0, 'rerun after %s %s exited %d: %s %s' % (step, folder, rc, out.strip(), err.strip()))
+                for f in MIGRATED:
+                    expect(not _exists(root, f + '/AGENTS.md'), 'rerun after %s %s: %s/AGENTS.md left' % (step, folder, f))
+                _expect_check_clean(root, 'rerun after %s %s' % (step, folder))
+        # Step 3: a case-folded collision refuses before any write.
+        with _copy_of(base) as root:
+            _put(root, 'docs/guides/context.md', '# lower\n')
+            before = _snapshot(root)
+            rc, out, err = _mcall(run, root, apply=True)
+            expect(rc == 1 and 'case-folds to CONTEXT.md' in err, 'collision: apply exited %d: %s' % (rc, err))
+            expect(_snapshot(root) == before, 'collision: apply wrote files')
+
+
 GATES = [
+    ('migrate-context', gate_migrate_context, _migrate, [
+        ('writes without --apply', functools.partial(_migrate, dry_writes=True)),
+        ('skips the hash check', functools.partial(_migrate, check_hash=False)),
+        ('skips the link check', functools.partial(_migrate, check_links=False)),
+        ('removes after a failed verify', functools.partial(_migrate, stop_on_mismatch=False)),
+        ('declares before moving the folders', functools.partial(_migrate, declare_first=True)),
+        ('drops an sdlc-lite block', functools.partial(_migrate, foreign=False)),
+        ('deletes a CLAUDE.md that holds other text', functools.partial(_migrate, stub_only=False)),
+        ('skips the declaration when nothing is left to move', functools.partial(_migrate, tail_always=False)),
+        ('leaves the root block v1', functools.partial(_migrate, refresh=False)),
+        ('migrates a work record and a report evidence folder', functools.partial(_migrate, write_once=False)),
+    ]),
+    ('legacy-hint', gate_legacy_hint, REAL, [
+        ('prints no hint', REAL._replace(hint=lambda root: [])),
+        ('prints the hint in a declared repo', REAL._replace(hint=lambda root: [LEGACY_HINT])),
+    ]),
     ('ticket-root', gate_ticket_root, REAL, [
         ('never records the line', REAL._replace(ticket_root=_ticket_root_never)),
         ('records the line in an existing repo', REAL._replace(ticket_root=_ticket_root_always)),
@@ -2927,6 +3650,17 @@ def main(argv=None):
                          'hybrid (sdlc:hybrid) or live (sdlc:live)')
     sp.add_argument('--yes', action='store_true', help='write without asking (an interactive run asks once after the diff)')
     sub.add_parser('check', help='report the state of every managed file and write nothing')
+    mp = sub.add_parser('migrate-context', help='move each docs/ folder entry pair to a CONTEXT.md (a dry run unless '
+                                                '--apply)')
+    mode = mp.add_mutually_exclusive_group()
+    mode.add_argument('--dry-run', action='store_true', help='print the plan per folder and write nothing (the default)')
+    mode.add_argument('--apply', action='store_true',
+                      help='copy, verify and remove per folder, then declare folder contracts in docs/layout.md')
+    mp.add_argument('--rewrite-refs', action='store_true',
+                    help='rewrite referrers of the removed paths in Markdown, outside managed blocks and the '
+                         'write-once set')
+    mp.add_argument('--path', action='append', default=[], metavar='PATH',
+                    help='also migrate this frozen folder contract, such as docs/reports/AGENTS.md (repeatable)')
     sub.add_parser('selftest', help='run the gates on temp fixtures')
     args = ap.parse_args(argv)
     if args.cmd == 'selftest':
@@ -2947,6 +3681,8 @@ def main(argv=None):
                 print('nothing written')
                 return 0
         return run_setup(root, dry_run=args.dry_run, force=args.force, init=args.init, local=args.local, mode=args.mode)
+    if args.cmd == 'migrate-context':
+        return run_migrate(root, apply=args.apply, rewrite_refs=args.rewrite_refs, paths=args.path)
     return run_check(root)
 
 

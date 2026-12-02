@@ -1559,8 +1559,9 @@ HINT_ALLOW = {
     'fanout': ('--main', '--require-covered', '--ticket', '--dry-run', '--driver', '--no-gate-lock', '--gate-need', '--allow-empty-gate', '--allow-overlap', '--yes-many'),
     # board: the skill sets --waiting itself, passes --task from the <task> positional, and never passes --summary.
     'board': ('--waiting', '--task', '--summary'),
-    # onboard: the skill runs `setup --dry-run` itself as the preview.
-    'onboard': ('--dry-run',),
+    # onboard: the skill runs `setup --dry-run` itself as the preview; --apply, --rewrite-refs and --path belong to
+    # migrate-context, the maintainer's explicit command the skill never routes (icm-layout.md Standing authorization).
+    'onboard': ('--dry-run', '--apply', '--rewrite-refs', '--path'),
     # fleet-status: internal state, test and write switches the skill never passes for the user.
     'fleet-status': ('--fleet', '--state-dir', '--stop-line', '--active-minutes', '--no-gh', '--no-write'),
     # review-traces: flags that only the detect, clusters and context subcommands take, which the skill sets itself; the skill forwards only --lanes-dir and --max, never --out, --bench-dir, --load-series or --rerun-criteria.
