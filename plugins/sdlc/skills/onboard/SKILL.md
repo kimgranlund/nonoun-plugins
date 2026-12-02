@@ -18,7 +18,7 @@ Arguments: `$ARGUMENTS`
 | `--local` | With `setup --init`: declare the factory agent in `.claude/settings.local.json` (personal, not committed) instead of `.claude/settings.json` (shared, committed) | off | `setup --init --local` |
 | `--mode` | With `setup --init`: the session agent to declare, `factory` (`sdlc:factory`), `hybrid` (`sdlc:hybrid`) or `live` (`sdlc:live`). An unknown value is refused before any write; an agent the repo already names is kept and setup says `--mode` did not apply | `factory` | `setup --init --mode live` |
 | `--force` | With `setup`: also replace a managed block edited by hand | off | `setup --force` |
-| `check` | Report the state of each managed file and write nothing. When an AGENTS.md names a `.agents/skills/<name>/SKILL.md` path yet no skill route resolves, it also prints `warning: AGENTS.md names <skill path> but no skill route resolves; see steps.py routes` on stderr; the exit code does not change | - | `check` |
+| `check` | Report the state of each managed file and write nothing. When a folder contract (an `AGENTS.md` or `CONTEXT.md`) names a `.agents/skills/<name>/SKILL.md` path yet no skill route resolves, it also prints `warning: <file> names <skill path> but no skill route resolves; see steps.py routes` on stderr; the exit code does not change | - | `check` |
 
 Commands, all run from the repository root:
 - `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/onboard.py setup --dry-run [--init [--local] [--mode M]]` prints a unified diff of every change and writes nothing.

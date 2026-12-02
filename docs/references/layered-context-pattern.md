@@ -1,6 +1,6 @@
 # Layered context pattern for agent harnesses
 
-Status: reference, corrected 2026-09-29. Claims marked observed come from the [loading probe](../reports/nested-entry-file-loading.md). Claims marked unverified have not been tested in this repository.
+Status: reference, corrected 2026-09-29, folder contracts added 2026-12-02 (T-0920). Claims marked observed come from the [loading probe](../reports/nested-entry-file-loading.md) and, for `CONTEXT.md`, the probes in [the folder contracts migration design](../specs/repo-onboarding/icm-layout.md#what-stops-loading). Claims marked unverified have not been tested in this repository.
 
 ## 1. Overview
 
@@ -45,13 +45,14 @@ The harnesses do not resolve context the same way. Two of them were measured.
 
 | Harness | What triggers loading | What is loaded | Status |
 | --- | --- | --- | --- |
-| Claude Code 2.1.284 | Reading a file | The `CLAUDE.md` in that file's folder and in each parent folder up to the root. A nested `AGENTS.md` loads only through an `@` import in a `CLAUDE.md` that is itself loaded. | Observed |
-| Codex CLI 0.154.0 | The working directory at session start | Every `AGENTS.md` from the repository root down to the working directory. Reading a file in another folder loads nothing more. `CLAUDE.md` is not read. | Observed |
+| Claude Code 2.1.284 | Reading a file | The `CLAUDE.md` in that file's folder and in each parent folder up to the root. A nested `AGENTS.md` loads only through an `@` import in a `CLAUDE.md` that is itself loaded. A `CONTEXT.md` beside the file is not loaded (2.1.334, one trial). | Observed |
+| Codex CLI 0.154.0 | The working directory at session start | Every `AGENTS.md` from the repository root down to the working directory. Reading a file in another folder loads nothing more. `CLAUDE.md` is not read, and neither is `CONTEXT.md` (0.166.0). | Observed |
 | Google Antigravity | `AGENTS.md` and `GEMINI.md` scanning | Not tested | Unverified |
 
 Consequences:
 
 - A Codex session started at the repository root sees only the root `AGENTS.md`, whatever files it later edits. To reach a nested entry it must be started in that folder or follow a link and read the file.
+- A folder contract (`CONTEXT.md`, the ICM form of a folder's entry) loads on neither host. It is reached only by a link: SDLC onboard, in a repo whose `docs/layout.md` declares `## Folder contracts`, writes the root route to `docs/CONTEXT.md`, links each topic's and home's contract from the Contents of `docs/CONTEXT.md` (a home that has a `README.md` is linked to that README instead), links each child folder's contract from its hub's Contents, and writes no `CLAUDE.md` stub beside one. The SDLC planner names the nearest one per step.
 - How each harness settles a conflict between a nested rule and a root rule is unverified. Do not rely on a nested file overriding the root. Write nested rules so they narrow the root rules and never contradict them.
 
 ## 3. Rules per layer
