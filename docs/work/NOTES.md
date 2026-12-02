@@ -1211,3 +1211,7 @@
 
 - decide: plugins/sdlc/scripts/reply_lint.py:48 keeps its own tuple of the 20 anchors, and line 17 names `docs/references/visual-anchors.md` as their home. The tuple equals the block's set today, and no check ties it to the block.
 - decide: plugins/sdlc/output-styles/sdlc-feed.md:20 is the nearest rule left for two lines the build dropped from the style and the agents: "Never narrate what you are about to do ... or what you are not doing" and "One status line per item". Rule 9 covers preamble only. `git grep` over all tracked files finds neither line any more.
+
+## T-0911: sdlc: talk block restores two dropped rules; reply_lint.py reads its anchor set (2026-12-02)
+
+- note: `reply_lint.py` exits 2 at import time when the talk block is unreadable, so any importer (`parse_replies`, `score_reply`) gets `sys.exit(2)` instead of an exception. `grep` found no importer in plugins, scripts or `.claude`.

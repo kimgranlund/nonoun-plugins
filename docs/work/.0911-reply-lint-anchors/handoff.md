@@ -2,7 +2,7 @@
 id: T-0911
 title: "sdlc: talk block restores two dropped rules; reply_lint.py reads its anchor set"
 type: chore           # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0908]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -34,3 +34,14 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - A negative control: with one anchor removed from the block in a scratch copy of `sdlc-feed.md` (passed through a path override or a temp copy of the plugin), the new selftest case or the parse fails.
 - `grep -c 'Never narrate what you are about to do' plugins/sdlc/output-styles/sdlc-feed.md plugins/sdlc/agents/factory.md plugins/sdlc/agents/hybrid.md plugins/sdlc/agents/live.md .claude/agents/nonoun-author.md` reports 1 for each; `python3 plugins/sdlc/scripts/check.py plugins/sdlc` passes (talk block copies identical) and `python3 plugins/sdlc/scripts/codex_roles.py generate --check` passes.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 7955b7a6416c
+- Changed: see commits
+- Commits: 0ea71c4 T-0911: sdlc: talk block restores two dropped rules; reply_lint.py reads its anchor set; 1530800 T-0911: record lane T-0911-t0911
+- Check: 1 hard-coded ANCHORS removed, selftest green: pass
+- Check: 2 negative control: pass
+- Check: 3 two rules restored and copies identical: pass
+- Check: 4 check.sh --changed and diff hygiene: pass
+- Follow-up: note: reply_lint.py exits 2 at import time when the talk block is... -> notes.md
