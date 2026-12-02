@@ -2,7 +2,7 @@
 id: T-0900
 title: "brand-design: make-council and make-critic checker steps work without the harness plugin"
 type: bug             # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -42,3 +42,14 @@ When `harness` is installed, the steps dispatch its checkers as today. When it i
 - `python3 scripts/check-packaging.py` exits 0 and `git diff --check` is clean.
 - `cd plugins/brand-design && python3 -I scripts/check_concepts.py selftest` and `python3 -I scripts/roster_check.py selftest` exit 0.
 - `plugins/brand-design/AGENTS.md` lists both skills under "differs from source" with T-0900, and its known-limitation text no longer says these steps need `harness`.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 5f031961494b
+- Changed: see commits
+- Commits: 4d88876 T-0900: brand-design: make-council and make-critic checker steps work without the harness plugin; dfc3fc6 T-0900: record lane T-0900-t0900
+- Check: 1 Checker steps name `harness` first, fresh-context general sub-agent second, self-review only in P...: pass
+- Check: 2 `python3 scripts/check-packaging.py` exits 0 and `git diff --check` clean: pass
+- Check: 3 `check_concepts.py selftest` and `roster_check.py selftest` exit 0: pass
+- Check: 4 `plugins/brand-design/AGENTS.md` lists both skills under "differs from source" with T-0900 and th...: pass
+- Follow-up: note: plugins/brand-design/skills/make-critic/SKILL.md:116 is now a long... -> notes.md

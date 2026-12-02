@@ -1156,3 +1156,7 @@
 ## T-0899: rsi: SubagentStop validate hook blocks every sub-agent outside a council run (2026-12-02)
 
 - note: plugins/rsi/scripts/validate.py:556-563 attribution via the `phase2/spawns` marker stays true for the rest of a run (documented limitation in deny_lateral.py), so a non-participant that stops during a live council run with no `agent_type` field would still be validated; council behavior is otherwise unchanged as the ticket requires.
+
+## T-0900: brand-design: make-council and make-critic checker steps work without the harness plugin (2026-12-02)
+
+- note: `plugins/brand-design/skills/make-critic/SKILL.md:116` is now a long unwrapped line (the Run modes sentence runs past the surrounding ~100-column wrap); cosmetic only.
