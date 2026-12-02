@@ -6,10 +6,9 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0905 | [0905-council-decisions](0905-council-decisions/handoff.md) | Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium | chore | L2 | P2 | none | 🟡 claimed (branch lane/T-0905-t0905) |
 | T-0906 | [0906-council-routing-probe](0906-council-routing-probe/handoff.md) | Live routing probe: which council skill Claude Code picks for council-shaped asks | chore | L2 | P2 | none | 🟡 claimed (branch lane/T-0906-t0906) |
 
-Closed: 866 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 867 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
@@ -151,3 +150,5 @@ Closed: 866 done, 30 dropped (git log or .NNNN-* folders)
 - decide: docs/references/plugin-compatibility.md: note: the builder's validation evidence (catalog-removal control exit 1, 15 selftests, 36 validator errors) matches my own runs. (from T-0897: Import brand-design 0.11.9 as the fifth plugin (2026-12-02))
 - decide: the `SubagentStop` hook (`plugins/rsi/scripts/validate.py hook`) blocks every non-council sub-agent return once rsi is enabled (reproduced: 17 blocks in my run), which will disturb sdlc roles in any session with rsi installed. The import keeps source verbatim and documents it; a follow-up ticket to scope it as `deny_lateral.py` is (source `#529`) is worth filing. (from T-0898: Import rsi 0.2.8 from adia-harness as the sixth plugin (2026-12-02))
 - decide: the solo report names two follow-ups, dev-tools `references/codex.md` and `validate_cross_harness.py` (say Codex discovers root `hooks.json` and cannot resolve `${CLAUDE_PLUGIN_ROOT}`, which Codex 0.166.0 contradicts live), and `docs/specs/doc-standards/plugins.md:21` naming only sdlc's hooks path. They belong in new tickets. (from T-0904: rsi: Codex loads hooks/hooks.json that the docs and check-packaging call Claude-only (2026-12-02))
+- decide: plugins/brand-design/README.md:97: version-history line still says "brand-judge -> sonnet+high"; it is dated history in a verbatim file and the handoff bars the edit, so leave it, or record it with `decide:` if a reader could take it as current. (from T-0905: Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium (2026-12-02))
+- decide: No `(red)` criteria in the handoff; `redck.py deviations` printed no process deviation. (from T-0905: Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium (2026-12-02))

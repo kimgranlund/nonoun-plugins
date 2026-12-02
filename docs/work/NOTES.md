@@ -1183,3 +1183,8 @@
 - note: `plugins/rsi/README.md:121` and `plugins/rsi/README.md:157` and the `deny_framer_fetch.py:4` docstring still name `hooks/hooks.json`; recorded in AGENTS.md as read-as `adapters/claude/hooks.json`, so no change needed now.
 - decide: the solo report names two follow-ups, dev-tools `references/codex.md` and `validate_cross_harness.py` (say Codex discovers root `hooks.json` and cannot resolve `${CLAUDE_PLUGIN_ROOT}`, which Codex 0.166.0 contradicts live), and `docs/specs/doc-standards/plugins.md:21` naming only sdlc's hooks path. They belong in new tickets.
 - note: the Claude hooks firing live was not exercised beyond manifest and loader debug lines (`09-claude-live-hooks.log`); the move is a pure rename, so this is adequate.
+
+## T-0905: Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium (2026-12-02)
+
+- decide: plugins/brand-design/README.md:97: version-history line still says "brand-judge -> sonnet+high"; it is dated history in a verbatim file and the handoff bars the edit, so leave it, or record it with `decide:` if a reader could take it as current.
+- decide: No `(red)` criteria in the handoff; `redck.py deviations` printed no process deviation.

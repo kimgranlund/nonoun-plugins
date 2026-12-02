@@ -2,7 +2,7 @@
 id: T-0905
 title: "Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium"
 type: chore           # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,15 @@ User decisions, 2026-12-02 (verbatim choices): "Accept, run A to C"; "Here is ca
 - `head -6 plugins/brand-design/agents/brand-judge.md` shows `model: fable` and effort `medium`.
 - `docs/references/councils.md` exists, cites plugin files for each claim, and has no handoff section; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors.
 - `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 7d9f5ab1f138
+- Changed: see commits
+- Commits: 463f9ac T-0905: Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium; 8c016e8 T-0905: record lane T-0905-t0905
+- Check: 1 Cross-reference greps and no-reference rule: pass
+- Check: 2 brand-judge frontmatter: pass
+- Check: 3 councils.md and docs_check: pass
+- Check: 4 Packaging and whitespace: pass
+- Follow-up: decide: plugins/brand-design/README.md:97: version-history line still says... -> notes.md
+- Follow-up: decide: No red criteria in the handoff; redck.py deviations printed no... -> notes.md
