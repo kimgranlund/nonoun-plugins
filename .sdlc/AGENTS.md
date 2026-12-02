@@ -73,7 +73,7 @@ Ticket lifecycle:
 
 - Evals: `../docs/work/evals/` holds the dated model and effort experiments and `table-lock.json`; read `../docs/work/evals/AGENTS.md` before changing a model or effort row in `plugins/sdlc-lite/scripts/run.sh` or `plugins/sdlc-lite/adapters/codex/models.json`.
 - Proposals: `../docs/work/proposals/` holds candidate changes that `proposals.py scan` mined from past runs; read `../docs/work/proposals/AGENTS.md` before scanning, accepting, rejecting, or promoting one.
-<!-- sdlc:managed:start v1 sha256:d9066043bc23 -->
+<!-- sdlc:managed:start v1 sha256:4a701dcf5d79 -->
 # Work records
 
 This folder holds SDLC `config`, this router, and the git-ignored `runtime/` and `messages/`. Tickets, task records, `docs/work/ROADMAP.md`, and `docs/work/NOTES.md` are in the work root `docs/work/`. `tickets.py roadmap` (also run by `new` and `close`) generates this block: do not edit inside it; change a ticket's `handoff.md` front matter and rerun `roadmap`. `docs/work/ROADMAP.md` lists every ticket in dependency order. Closed `.NNNN-*` folders are history: open one only when asked.
@@ -85,9 +85,11 @@ This folder holds SDLC `config`, this router, and the git-ignored `runtime/` and
 
 ## Stages
 
-- proposed: 2
+- proposed: 4
   - T-0911 sdlc: reply_lint.py reads the anchor set from the shipped talk block (docs/work/0911-reply-lint-anchors)
   - T-0912 context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) (docs/work/0912-council-system-skill)
+  - T-0913 Design the Full ICM folder-context migration: readers, writers, CONTEXT.md shape, upgrade path, ticket split (docs/work/0913-icm-layout-design)
+  - T-0914 context: context-system and icm-architect state one Full ICM folder-context rule (docs/work/0914-icm-skills-align)
 - ready: 0
 - claimed: 1
   - T-0908 sdlc session agents talk in the nonoun-author format, from one checked source (docs/work/0908-session-talk-format), claimed by nonoun-author 2026-12-02, branch lane/T-0908-t0908
