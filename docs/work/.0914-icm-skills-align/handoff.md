@@ -2,7 +2,7 @@
 id: T-0914
 title: "context: context-system and icm-architect state one Full ICM folder-context rule"
 type: chore           # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -34,3 +34,15 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - `grep -rniE 'nested (entry|AGENTS)' plugins/context/skills/context-system plugins/context/skills/icm-architect` shows only text stating the Full ICM rule (list each hit in the result).
 - `icm-architect/SKILL.md` links `context-system`'s `entry-files.md` for the rule; the local change is recorded where `plugins/context/AGENTS.md` keeps source notes.
 - `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 5411366b1296
+- Changed: see commits
+- Commits: a1373d1 T-0914: context: context-system and icm-architect state one Full ICM folder-context rule; 95bc308 T-0914: record lane T-0914-t0914
+- Check: 1 grep for nested entry/AGENTS text shows only Full ICM rule statements: pass
+- Check: 2 icm-architect/SKILL.md links entry-files.md for the rule; local change recorded: pass
+- Check: 3 check-packaging exits 0 and `git diff --check` is clean: pass
+- Follow-up: note: redck.py deviations printed no process deviation lines. -> notes.md
+- Follow-up: note: The Full ICM text covers all required points: one root entry, a... -> notes.md
+- Follow-up: note: The em dashes in the diff's added lines icm-architect SKILL.md... -> notes.md

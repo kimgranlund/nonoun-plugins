@@ -1243,3 +1243,9 @@
 - decide: plugins/context/skills/corpus-kit/SKILL.md:82 asks for the kit's authorship line ("authored with `context:corpus-kit`"), as do :39 and :54, yet both live plans on the final text (`behave-2.result.md` and my rerun) omit it; the handoff Context wants a guided kit to record which skill authored it.
 - decide: docs/specs/systems/taxonomy.md:84 the `context` row still says "authoring skills" and :81 says "domain skills", the level names section 4 replaced with System and Knowledge; `docs/README.md:12` also says "authoring skills".
 - note: plugins/context/skills/corpus-kit/SKILL.md:3 the description is 1021 of 1024 characters, so the next wording change can trip check-packaging.
+
+## T-0914: context: context-system and icm-architect state one Full ICM folder-context rule (2026-12-02)
+
+- note: `redck.py deviations` printed no process deviation lines.
+- note: The Full ICM text covers all required points: one root entry, a `CONTEXT.md` per working and hub folder, no nested entry files, the plugin-root exception, and why route rows are needed (Claude Code never loads a nested `CONTEXT.md`; Codex loads only the `AGENTS.md` chain), entry-files.md:48-67.
+- note: The em dashes in the diff's added lines (icm-architect SKILL.md principle 2, core.md:68, forms.md Defining moves, forms.md tree comment) are carried over from upstream lines. The new entry-files.md text adds none.
