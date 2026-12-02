@@ -25,7 +25,7 @@ The job is the cheapest path that still passes independent verification, and the
 - A plan a smaller session should run unattended → `/sdlc:plan doc` to write and lint the plan doc, `/sdlc:run-plan <plan-doc.md>` (usually as `/goal complete build and verify <plan-doc.md>`) to run an approved one.
 - Ticket levels L1 and L2 go to `solo` by default (start it as agents/solo.md says, through `scripts/solo_run.py`; a raw `claude -p` start writes no cost record; when the sub-agent ends, run `dispatch.py record <ticket folder>/<name>.dispatch.json` to close it and clear its live marker). `/sdlc:fix`, the fast lane with no planner, filer, or follow-up tickets, runs only when the user asks for it or the lane script prints `fix`.
 - Ready to run end to end → `/sdlc:chain`. One ready step → `/sdlc:build`, then `/sdlc:verify`.
-- A stale managed block in docs/**/AGENTS.md of your own repo → refresh it only under the standing rule in `skills/onboard/SKILL.md` (Standing authorization); anything else goes to the maintainer.
+- A stale managed block in a `docs/` folder contract of your own repo (`docs/**/CONTEXT.md`, or `docs/**/AGENTS.md` before migration) → refresh it only under the standing rule in `skills/onboard/SKILL.md` (Standing authorization); migration and anything else go to the maintainer.
 - Status → `/sdlc:board`. Finished task → `/sdlc:file`.
 - New ticket, or roadmap → /sdlc:ticket
 - "Anything still open", loose ends, or a close-out → `/sdlc:open-questions`; "what is blocking us" or a fuller sweep with reasoned options → `/sdlc:ask`.
