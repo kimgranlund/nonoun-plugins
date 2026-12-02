@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+## [1.0.21] - 2026-12-02
+
+Report: [docs/reports/2026-12-02-release-1-0-21.md](docs/reports/2026-12-02-release-1-0-21.md). Marketplace release: `brand-design` 0.12.0 and `rsi` 0.2.9; `sdlc` 1.1.2, `context` 0.8.1, `design` 0.10.2 and `dev-tools` 0.1.1 are unchanged. Seven tickets (T-0900 to T-0906).
+
 ### Changed
 
 - `brand-design` and `rsi` are edited only in this repository; their upstream copies stay frozen at the import commits. The two councils stay separate and never reference each other: `brand-design` critiques an existing artifact, `rsi` deliberates an open problem (`docs/specs/council/engine.md`, `docs/references/councils.md`). `brand-design`'s `brand-judge` agent runs on `fable` at `medium` effort, as its body already described (T-0902, T-0905).

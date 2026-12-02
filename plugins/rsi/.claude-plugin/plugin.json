@@ -1,7 +1,7 @@
 {
   "name": "rsi",
   "displayName": "RSI",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "RSI framework for reflective, verified, multi-agent deliberation on problems with no cheap formal verifier. Names three archetypes (Apprentice, Ratchet, Cartographer) and the rate-limiter each carries; wave 1 ships Council: blind-relay deliberation among n stance-diverse agents, a non-participating conductor, convergence computed by script rather than declared, dissent preserved as a Minority Report. Sits beside sdlc as a peer plugin, cross-harness from one source tree.",
   "author": {
     "name": "Kim Granlund"
