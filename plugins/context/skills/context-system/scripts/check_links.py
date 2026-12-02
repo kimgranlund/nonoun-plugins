@@ -13,9 +13,9 @@ Three rules over the text files under --root (default: the current directory):
   unreferenced  (warning) A file under --orphans (default: every top-level directory except tests, fixtures and
                 evals) that no other file names, or a Markdown file at the root that no other file names. The
                 files a host or a convention names are never reported (AGENTS.md, CLAUDE.md, CLAUDE.local.md,
-                GEMINI.md, SKILL.md and any README, INDEX, LICENSE, CHANGELOG or CONTRIBUTING). Where the root has
-                none of those, a root file that names another file may be the entry under a name of its own, so it
-                is not reported either. With
+                CONTEXT.md, GEMINI.md, SKILL.md and any README, INDEX, LICENSE, CHANGELOG or CONTRIBUTING).
+                Where the root has none of those, a root file that names another file may be the entry under a name
+                of its own, so it is not reported either. With
                 --orphans, the root is checked only when the list holds a dot (`--orphans .,docs`).
 
 What it does not look at: only files under --root with a text suffix (.md, .py, .yaml, .yml, .json, .txt, .toml) are
@@ -42,7 +42,7 @@ from pathlib import Path
 
 TEXT = {'.md', '.py', '.yaml', '.yml', '.json', '.txt', '.toml'}
 SKIP = ('.git', '__pycache__', 'node_modules')
-ENTRY_NAMES = {'agents.md', 'claude.md', 'claude.local.md', 'gemini.md', 'skill.md'}
+ENTRY_NAMES = {'agents.md', 'claude.md', 'claude.local.md', 'context.md', 'gemini.md', 'skill.md'}
 ENTRY_STEMS = ('readme', 'index', 'license', 'changelog', 'contributing')  # a root file whose name starts with one of these
 EXAMPLES = ('tests', 'fixtures', 'evals')  # hold deliberate bad cases: not scanned, not checked as orphans; they still count as referrers
 LINK = re.compile(r'\[[^\]\n]*\]\(([^)\s]+)\)')

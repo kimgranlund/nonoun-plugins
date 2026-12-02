@@ -36,8 +36,8 @@ docs/layout.md, read with onboard.parse_layout and matched with onboard.frozen_m
 docs/layout.md refuses: run onboard.py setup --init first.
 
 Refusals, all before any write and also in the dry run: a malformed plan; docs/layout.md missing or unparsable; a move
-source that is not a tracked file, is frozen, or is AGENTS.md, CLAUDE.md, README.md, or docs/layout.md; a destination
-that is frozen, under .sdlc/, exists, sits under a file, or equals another destination, a tracked path, or an
+source that is not a tracked file, is frozen, or is AGENTS.md, CLAUDE.md, CONTEXT.md, README.md, or docs/layout.md; a
+destination that is frozen, under .sdlc/, exists, sits under a file, or equals another destination, a tracked path, or an
 untracked path after case folding; a path moved twice; a link fix whose file is frozen, is not tracked Markdown, moves
 in the same batch, or has no link whose target text equals `old`; a citation the script cannot rewrite; a staged
 change; uncommitted changes to a file a move or rewrite touches (other uncommitted changes never refuse); a held
@@ -53,7 +53,7 @@ rule wins, and a span one rule claimed is not examined by a later rule:
      from C' 's folder to P' = M.get(P, P), the target's place after this batch; a leading `/` or `./` is kept.
   2. Markdown outside fenced code: mentions on no link span that name a tracked path, first through C's folder
      (rewritten to the relative path from C' 's folder to P' when P or C moves), else through the root (rewritten to
-     P' when P moves). A bare AGENTS.md, CLAUDE.md, or README.md names a kind of file and is not a citation.
+     P' when P moves). A bare AGENTS.md, CLAUDE.md, CONTEXT.md, or README.md names a kind of file and is not a citation.
   3. Any file, anywhere, fenced code included: repo-root path tokens equal to a `from` (rename_refs.token_regex and
      in_url) become its `to`.
   Across batches every occurrence is examined again. Refused, naming file and line: a link or mention in fenced code
@@ -100,7 +100,7 @@ import inventory  # noqa: E402
 import roots  # noqa: E402
 
 MARKDOWN = ('.md', '.mdx', '.markdown')
-ENTRY_NAMES = ('AGENTS.md', 'CLAUDE.md', 'README.md')
+ENTRY_NAMES = ('AGENTS.md', 'CLAUDE.md', 'CONTEXT.md', 'README.md')
 LAYOUT = 'docs/layout.md'
 SETUP_FIRST = 'run onboard.py setup --init first'
 LOCK_NAME = '.run.lock'
@@ -1221,7 +1221,7 @@ def gate_collision(impl):
 
 
 def neg_collision():
-    with fixture(_with(BASE, **{'docs/AGENTS.md': '# docs\n'})) as root:
+    with fixture(_with(BASE, **{'docs/AGENTS.md': '# docs\n', 'docs/CONTEXT.md': '# docs\n'})) as root:
         _put(root, 'docs/Extra.md', 'untracked\n')
         refuses(root, plan1('docs/a.md', 'docs/c.md'), 'docs/c.md')
         refuses(root, plan1('docs/a.md', 'docs/C.md'), 'docs/C.md')
@@ -1230,6 +1230,7 @@ def neg_collision():
             {'from': 'docs/a.md', 'to': 'docs/x.md'}, {'from': 'docs/b.md', 'to': 'docs/x.md'}]}]}
         refuses(root, two, 'another move')
         refuses(root, plan1('docs/AGENTS.md', 'docs/guide/AGENTS.md'), 'entry file')
+        refuses(root, plan1('docs/CONTEXT.md', 'docs/guide/CONTEXT.md'), 'entry file')
 
 
 # dirty

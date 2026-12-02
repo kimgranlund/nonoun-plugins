@@ -7,7 +7,7 @@ evidence path and every path in the lock is relative to it, in posix form.
 
 Eval file
   Name: NNNN-<slug>.md directly in <root>/evals/ (regex \\d{4}-[a-z0-9][a-z0-9-]*\\.md). AGENTS.md,
-  CLAUDE.md, and non-.md files there are not evals.
+  CLAUDE.md, CONTEXT.md, and non-.md files there are not evals.
   Text: a --- line, one `key: value` line per field, a --- line, then the body. Values are bare: no
   quoting, no comments. Only evidence may hold a one-line [a, b, c] list.
   Fields, in this order (validation reports the first problem in this order):
@@ -84,7 +84,7 @@ NUMBER_RE = re.compile(r'(\d{4})-')
 SLUG_RE = re.compile(r'[a-z0-9][a-z0-9-]*')
 LEVEL_RE = re.compile(r'L\d')
 URL_RE = re.compile(r'https?://\S+')
-NOT_EVALS = ('AGENTS.md', 'CLAUDE.md')
+NOT_EVALS = ('AGENTS.md', 'CLAUDE.md', 'CONTEXT.md')
 LOCK_NAME = 'table-lock.json'
 LOCK_KEYS = ('eval', 'previous_eval', 'table_sha256')
 NAME_HINT = 'not an eval file name (NNNN-<slug>.md)'
@@ -642,6 +642,7 @@ def selftest(plugin):
             need(sorted(lock) == sorted(LOCK_KEYS), 'lock keys %r' % sorted(lock))
             need(lock.get('eval') == '.sdlc/evals/0000-first.md' and lock.get('previous_eval', 'x') is None,
                  'lock %r' % lock)
+            (evals_a / 'CONTEXT.md').write_text('# evals\n', encoding='utf-8')  # a folder contract is not an eval
             rc, out, err = ev(a, ['check'])
             need(rc == 0 and out == 'evals check: ok (1 evals, lock cites .sdlc/evals/0000-first.md)\n',
                  'check: rc=%d %r' % (rc, out))

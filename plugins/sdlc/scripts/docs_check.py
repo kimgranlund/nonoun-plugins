@@ -32,12 +32,17 @@ to `## Grandfathered` in docs/layout.md; nothing is renamed. A `## Levels` line 
 warnings to that level.
 
 D-13 and D-14 (T-0619) keep docs/ from becoming a dumping ground; both ship as warnings. D-13: a document not linked
-from the nearest AGENTS.md within its home (its folder's own, else, for a topic without one, the folder above), by any
-link, so a hand-written list counts as well as the onboard-generated Contents list; a folder whose generated list ends
-in onboard's overflow line (`- and N more documents`) is left to D-14. D-14: a home, or a topic directly under a
-topic-kind home, holding more documents directly in it than the cap (12, or `## Caps` - `D-14` 20 in
-docs/layout.md); documents already in topic subfolders do not count. Both skip the reports, assets, archive and work
-kinds, report evidence folders and frozen paths.
+from the nearest entry file (CONTEXT.md or AGENTS.md) within its home (its folder's own, else, for a topic without
+one, the folder above), by any link, so a hand-written list counts as well as the onboard-generated Contents list; a
+folder whose generated list ends in onboard's overflow line (`- and N more documents`) is left to D-14. D-14: a
+home, or a topic directly under a topic-kind home, holding more documents directly in it than the cap (12, or
+`## Caps` - `D-14` 20 in docs/layout.md); documents already in topic subfolders do not count. Both skip the reports,
+assets, archive and work kinds, report evidence folders and frozen paths.
+
+Folder contracts (T-0917, dual read): a folder's CONTEXT.md counts as its entry file wherever AGENTS.md does. It is
+not a document and may be UPPERCASE (D-2, D-12), it satisfies D-7, it has the entry line target (D-11), and D-13
+reads it, joining its links with those of an AGENTS.md beside it. A repository with no CONTEXT.md gets the findings
+it got before. Nothing here writes one (docs/specs/repo-onboarding/icm-layout.md).
 
 A home of kind `work` holds ticket and task records, not documents: D-7, D-9, D-12 and B-1a skip it, and the
 record rule B-2a applies instead, as it does under .sdlc/ (ticket and task folders, the record folders, the
@@ -60,8 +65,9 @@ import onboard  # noqa: E402
 import roots  # noqa: E402
 
 DEFAULT_HOMES = ('work', 'specs', 'planning', 'decisions', 'designs', 'goals', 'kpi', 'references', 'guides', 'reports', 'assets', 'archive', 'other')
-ENTRY_FILES = ('AGENTS.md', 'CLAUDE.md', 'README.md')
-TOP_FILES = ENTRY_FILES + ('layout.md',)
+CONTEXT = 'CONTEXT.md'  # the full ICM folder contract, read beside AGENTS.md (docs/specs/repo-onboarding/icm-layout.md)
+LEGACY_ENTRY_FILES = ('AGENTS.md', 'CLAUDE.md', 'README.md')
+ENTRY_FILES = LEGACY_ENTRY_FILES + (CONTEXT,)
 TOPIC_KINDS = ('specs', 'planning', 'references', 'guides', 'decisions')
 PLANNING_STATUS = ('proposed', 'accepted', 'rejected', 'superseded')
 DECISION_STATUS = ('proposed', 'accepted', 'superseded')
@@ -81,7 +87,7 @@ KEBAB = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 VERSION_SUFFIX = re.compile(r'-v\d+(\.\d+)*$')
 DECISION_NAME = re.compile(r'^(\d{4})-[a-z0-9]+(-[a-z0-9]+)*\.md$')
 REPORT_NAME = re.compile(r'^\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$')
-ECOSYSTEM_NAMES = ('README.md', 'AGENTS.md', 'CLAUDE.md', 'CHANGELOG.md', 'LICENSE', 'CONTRIBUTING.md')
+ECOSYSTEM_NAMES = ('README.md', 'AGENTS.md', 'CLAUDE.md', CONTEXT, 'CHANGELOG.md', 'LICENSE', 'CONTRIBUTING.md')
 UPPER_STEM = re.compile(r'^[A-Z][A-Z0-9_]*(-[A-Z0-9_]+)*$')
 NUMBER_FORM = re.compile(r'`(N{3,})-slug\.md`')
 SINGLETON_FORM = re.compile(r'`([A-Z][A-Z0-9_]*(?:-[A-Z0-9_]+)*(?:\.[a-z]+)?)`')
@@ -259,7 +265,7 @@ def under(dirs, rel):
 
 
 def _entry_target(rel):
-    return ENTRY_TARGET_DOCS if rel == 'AGENTS.md' else ENTRY_TARGET_NESTED
+    return ENTRY_TARGET_DOCS if rel in ('AGENTS.md', CONTEXT) else ENTRY_TARGET_NESTED
 
 
 def run(root, only=None, today=None, disable=()):
@@ -293,7 +299,11 @@ def run(root, only=None, today=None, disable=()):
     records = 'work-records' not in disable
     work = lambda rel: records and kind_of(rel) == 'work'  # noqa: E731
 
-    entry = lambda rel: rel.rsplit('/', 1)[-1] in ENTRY_FILES  # noqa: E731
+    # the selftest's context-* variants read a CONTEXT.md as 1.0.21 did, one rule at a time
+    legacy = lambda key: 'context-' + key in disable  # noqa: E731
+    entry_files = LEGACY_ENTRY_FILES if legacy('names') else ENTRY_FILES
+    top_files = entry_files + ('layout.md',)
+    entry = lambda rel: rel.rsplit('/', 1)[-1] in entry_files  # noqa: E731
     singles = singletons(layout)
     md = lambda rel: rel.lower().endswith('.md')  # noqa: E731
 
@@ -319,7 +329,7 @@ def run(root, only=None, today=None, disable=()):
         text = repo.text('docs/' + rel) if md(rel) else ''
         fm = front_matter(text) if md(rel) else {}
         in_ev = under(ev, rel)
-        if on('D-2') and top is None and base not in TOP_FILES:
+        if on('D-2') and top is None and base not in top_files:
             add('error', 'D-2', rel, 'file directly in docs/; entry files, README.md and layout.md are the only ones allowed')
         if md(rel) and not entry(rel) and top is not None:
             if on('D-3') and kind == 'reports' and not in_ev:
@@ -372,7 +382,7 @@ def run(root, only=None, today=None, disable=()):
                         add('warning', 'D-10', rel, 'link does not resolve: %s' % target)
         if on('D-11') and md(rel):
             n = text.count('\n') + (1 if text and not text.endswith('\n') else 0)
-            if base == 'AGENTS.md':
+            if base == 'AGENTS.md' or (base == CONTEXT and not legacy('D-11')):
                 if n > _entry_target(rel):
                     add('warning', 'D-11', rel, 'entry file has %d lines, over its %d-line target' % (n, _entry_target(rel)))
             elif n > DOC_LINE_LIMIT:
@@ -381,9 +391,10 @@ def run(root, only=None, today=None, disable=()):
         if not dot:
             stem, ext = base, ''
         upper = bool(UPPER_STEM.match(stem)) and 'D-12-upper' not in disable
-        allowed = upper and (('ecosystem-names' not in disable and base in ECOSYSTEM_NAMES)
+        allowed = upper and (('ecosystem-names' not in disable and base in ECOSYSTEM_NAMES
+                              and not (base == CONTEXT and legacy('names')))
                              or ('singletons' not in disable and depth == 1 and base in singles.get(top, ())))
-        if on('D-12') and not in_ev and base not in ENTRY_FILES and base not in TOP_FILES and not work(rel) and not allowed:
+        if on('D-12') and not in_ev and base not in top_files and not work(rel) and not allowed:
             problems = []
             if ' ' in base:
                 problems.append('has a space')
@@ -437,7 +448,8 @@ def run(root, only=None, today=None, disable=()):
         for folder, count in sorted(homes_topics.items()):
             if count < onboard.ENTRY_THRESHOLD or onboard._frozen(layout.frozen, 'docs/' + folder):
                 continue
-            if folder + '/AGENTS.md' not in have and folder + '/CLAUDE.md' not in have:
+            contracts = ('AGENTS.md', 'CLAUDE.md') + (() if legacy('D-7') else (CONTEXT,))
+            if not any(folder + '/' + name in have for name in contracts):
                 out.append(Finding('error', 'D-7', 'docs/' + folder + '/',
                                    '%d documents and no AGENTS.md or CLAUDE.md' % count))
     if on('D-13') or on('D-14'):
@@ -448,20 +460,24 @@ def run(root, only=None, today=None, disable=()):
         cache = {}
 
         def index(folder):
-            """(link targets relative to docs/, overflow line seen) for folder/AGENTS.md, or None without one."""
+            """(link targets relative to docs/, overflow line seen, file named) for the folder's CONTEXT.md and
+            AGENTS.md, the union of their links when both exist, or None without either."""
             if folder not in cache:
                 cache[folder] = None
-                if folder + '/AGENTS.md' in have:
+                order = ('AGENTS.md',) if legacy('D-13') else (CONTEXT, 'AGENTS.md')
+                names = [n for n in order if folder + '/' + n in have]
+                if names:
                     targets, over = set(), False
-                    for line, fenced in onboard.scan_lines(repo.text('docs/' + folder + '/AGENTS.md')):
-                        if fenced:
-                            continue
-                        over = over or bool(OVERFLOW_LINE.match(line))
-                        for m in LINK.finditer(line):
-                            path = re.split(r'[#?]', m.group(1).strip('<>'), 1)[0]
-                            if path:
-                                targets.add(os.path.normpath(os.path.join(folder, path)).replace(os.sep, '/'))
-                    cache[folder] = (targets, over)
+                    for name in names:
+                        for line, fenced in onboard.scan_lines(repo.text('docs/' + folder + '/' + name)):
+                            if fenced:
+                                continue
+                            over = over or bool(OVERFLOW_LINE.match(line))
+                            for m in LINK.finditer(line):
+                                path = re.split(r'[#?]', m.group(1).strip('<>'), 1)[0]
+                                if path:
+                                    targets.add(os.path.normpath(os.path.join(folder, path)).replace(os.sep, '/'))
+                    cache[folder] = (targets, over, names[0])
             return cache[folder]
 
         for rel in indexed if on('D-13') else ():
@@ -473,8 +489,8 @@ def run(root, only=None, today=None, disable=()):
                 found = index(folder)
             if found is None or rel in found[0] or (found[1] and 'D-13-overflow' not in disable):
                 continue
-            add('warning', 'D-13', rel, 'not listed in docs/%s/AGENTS.md; run the onboard setup to refresh its Contents '
-                'list, or add the link by hand' % folder)
+            add('warning', 'D-13', rel, 'not listed in docs/%s/%s; run the onboard setup to refresh its Contents '
+                'list, or add the link by hand' % (folder, found[2]))
         if on('D-14'):
             cap = layout.caps.get('D-14', FOLDER_CAP) if 'caps' not in disable else FOLDER_CAP
             direct = {}
@@ -1183,6 +1199,35 @@ def gate_uppercase(runner):
                 raise GateFailure('an undeclared UPPERCASE name was not flagged: %s' % rel)
 
 
+def gate_context(runner):
+    """Dual read (T-0917): a CONTEXT.md is an entry file (D-2, D-12), satisfies D-7, has the entry line target (D-11)
+    and is read by D-13, its links joined with an AGENTS.md beside it; a folder with no contract still gets D-7."""
+    with tempfile.TemporaryDirectory() as tmp:
+        _clean(tmp)
+        os.remove(os.path.join(tmp, 'docs/AGENTS.md'))
+        os.remove(os.path.join(tmp, 'docs/CLAUDE.md'))
+        _write(tmp, 'docs/CONTEXT.md', '# Docs\n')
+        _write(tmp, 'docs/specs/icm/CONTEXT.md', '# icm\n\n## Contents\n\n- [a.md](a.md)\n- [b.md](b.md)\n')
+        _write(tmp, 'docs/specs/icm/a.md', '# A\n')
+        _write(tmp, 'docs/specs/icm/b.md', '# B\n')
+        _write(tmp, 'docs/guides/CONTEXT.md', '# guides\n\n- [release.md](release.md)\n- [a.md](a.md)\n')
+        _write(tmp, 'docs/guides/AGENTS.md', '# guides\n\n- [b.md](b.md)\n')
+        _write(tmp, 'docs/guides/a.md', '# A\n')
+        _write(tmp, 'docs/guides/b.md', '# B\n')
+        got = [f for f in runner(tmp) if f.level != 'info']
+        if [(f.rule, f.path) for f in got] != [('D-7', 'docs/specs/')]:
+            raise GateFailure('a CONTEXT.md tree gave %r, expected D-7 on the contract-free docs/specs/ only'
+                              % [f.line() for f in got])
+        _write(tmp, 'docs/guides/c.md', '# C\n')
+        got = [f for f in runner(tmp) if f.rule == 'D-13']
+        if [(f.path, 'docs/guides/CONTEXT.md' in f.message) for f in got] != [('docs/guides/c.md', True)]:
+            raise GateFailure('a document missing from guides/CONTEXT.md gave %r' % [f.line() for f in got])
+        _write(tmp, 'docs/specs/icm/CONTEXT.md', '# icm\n' + '- [a.md](a.md)\n- [b.md](b.md)\n' * 15)
+        got = [f.path for f in runner(tmp) if f.rule == 'D-11']
+        if got != ['docs/specs/icm/CONTEXT.md']:
+            raise GateFailure('a 31-line CONTEXT.md gave D-11 %r, expected its entry line target' % got)
+
+
 def _git_fixture(tmp):
     _clean(tmp)
     subprocess.run(['git', 'init', '-q', tmp], check=True)
@@ -1257,6 +1302,10 @@ def selftest():
              ('uppercase', gate_uppercase, _real, [('treats UPPERCASE names as plain names', _without('D-12-upper')),
                                                    ('drops the ecosystem names', _without('ecosystem-names')),
                                                    ('drops declared singletons', _without('singletons'))]),
+             ('context', gate_context, _real, [('treats CONTEXT.md as a document', _without('context-names')),
+                                               ('ignores CONTEXT.md for D-7', _without('context-D-7')),
+                                               ('ignores CONTEXT.md for D-11', _without('context-D-11')),
+                                               ('ignores CONTEXT.md for D-13', _without('context-D-13'))]),
              ('grandfather', gate_grandfather, grandfather, [('writes nothing', lambda root, write: grandfather(root, False))]),
              ('next', gate_next, next_number, [('reserves no ref', lambda root, folder: next_number(root, folder, reserve=False))]),
              ('read-only', gate_read_only, _real, [])]

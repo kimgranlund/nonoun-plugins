@@ -403,7 +403,7 @@ def selftest():
     def sh(cwd, *a):
         subprocess.run(['git', '-C', cwd, *a], check=True, capture_output=True)
 
-    def repo(tmp, name, red=False):
+    def repo(tmp, name, red=False, contract=False):
         r = os.path.join(tmp, name)
         os.makedirs(os.path.join(r, 'docs'))
         os.makedirs(os.path.join(r, '.sdlc', 't'))
@@ -411,8 +411,11 @@ def selftest():
         sh(r, 'config', 'user.email', 't@t')
         sh(r, 'config', 'user.name', 't')
         put(r, 'docs/specs/a.md', '# a\n')
-        put(r, 'docs/specs/AGENTS.md', '# Specs\n')
-        put(r, 'docs/specs/CLAUDE.md', '@AGENTS.md\n')
+        if contract:
+            put(r, 'docs/specs/CONTEXT.md', '# Specs\n\n- [a.md](a.md)\n')  # the full ICM form, read beside the pair
+        else:
+            put(r, 'docs/specs/AGENTS.md', '# Specs\n')
+            put(r, 'docs/specs/CLAUDE.md', '@AGENTS.md\n')
         put(r, 'tool.py', 'x = 1\n')
         if red:
             put(r, 'docs/loose.md', '# loose\n')  # D-2: a file directly in docs/
@@ -460,6 +463,13 @@ def selftest():
         expect(f'a record-only diff in a repo failing docs_check refuses: {ok3} {why3}',
                not ok3 and why3.startswith('docs_check: error D-2 docs/loose.md'))
         expect('a bad base raises', _raises(lambda: scope(r2, 'nope')))
+        r4, b4 = repo(tmp, 'contract', contract=True)
+        put(r4, '.sdlc/t/handoff.md', '---\nid: T-1\n---\n')
+        put(r4, 'docs/specs/b.md', '# b\n[a](a.md)\n')
+        expect(f'a CONTEXT.md folder contract passes docs_check: {scope(r4, b4)}', scope(r4, b4) == (True, 'docs-only'))
+        r5, b5 = repo(tmp, 'contract-red', red=True, contract=True)
+        put(r5, '.sdlc/t/handoff.md', '---\nid: T-1\n---\n')
+        expect('a CONTEXT.md repo failing docs_check still refuses', scope(r5, b5)[1].startswith('docs_check: error D-2 docs/loose.md'))
 
     exe = [sys.executable, os.path.abspath(__file__)]
     with tempfile.TemporaryDirectory() as tmp:
