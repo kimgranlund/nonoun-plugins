@@ -1142,3 +1142,8 @@
 ## T-0896: ui-colors: families.mjs manifest gains pairings and per-step data (2026-11-28)
 
 - note: redck.py deviations printed no process deviation lines; the ticket has no (red) criteria.
+
+## T-0897: Import brand-design 0.11.9 as the fifth plugin (2026-12-02)
+
+- decide: plugins/brand-design/.gitattributes:2: note: unlisted repo-only file, accepted as a disclosed way to meet the `git diff --check` criterion without touching verbatim content.
+- decide: docs/references/plugin-compatibility.md: note: the builder's validation evidence (catalog-removal control exit 1, 15 selftests, 36 validator errors) matches my own runs.

@@ -6,10 +6,9 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0897 | [0897-brand-design-plugin](0897-brand-design-plugin/handoff.md) | Import brand-design 0.11.9 as the fifth plugin | feature | L3 | P2 | none | 🟡 claimed (branch lane/T-0897-t0897) |
 | T-0898 | [0898-rsi-plugin](0898-rsi-plugin/handoff.md) | Import rsi 0.2.8 from adia-harness as the sixth plugin | feature | L3 | P2 | T-0897 | ⏳ proposed |
 
-Closed: 858 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 859 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
@@ -147,3 +146,5 @@ Closed: 858 done, 30 dropped (git log or .NNNN-* folders)
 - decide: plugins/sdlc/scripts/lanes.py:1639: the marker guard covers `finish --no-ticket` only; ticketed `finish` and `fanout.py land` are unchanged, which matches the Non-goals reading. The builder flagged it as an open question. (from T-0872: Landing a ticketless lane with `lanes.py finish --no-ticket` can never commit conflict markers, resolves confl (2026-11-20))
 - decide: plugins/sdlc/scripts/lanes.py:1818: `lane_regenerate` and `lane_after_land` run through `sh`, while `land_gate` runs through `bash -c`; documented in the Finish section, so decide: whether to unify. (from T-0872: Landing a ticketless lane with `lanes.py finish --no-ticket` can never commit conflict markers, resolves confl (2026-11-20))
 - decide: with pageTint and an ink anchor, `dim` takes the anchored dark page's tone and comes out like `dark` (the solo report flags this; the system.md text says it overrides dim's 14). The conductor decides whether that matters. (from T-0893: ui-colors: opt-in re-base of accent ramps on an anchored page colour (2026-11-27))
+- decide: plugins/brand-design/.gitattributes:2: note: unlisted repo-only file, accepted as a disclosed way to meet the `git diff --check` criterion without touching verbatim content. (from T-0897: Import brand-design 0.11.9 as the fifth plugin (2026-12-02))
+- decide: docs/references/plugin-compatibility.md: note: the builder's validation evidence (catalog-removal control exit 1, 15 selftests, 36 validator errors) matches my own runs. (from T-0897: Import brand-design 0.11.9 as the fifth plugin (2026-12-02))

@@ -2,7 +2,7 @@
 id: T-0897
 title: "Import brand-design 0.11.9 as the fifth plugin"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -51,3 +51,19 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - `plugins/brand-design/AGENTS.md` names the source repo and SHA, the "differs from source" list (overlays, `.provenance`, `author`, any shortened description), the host scope, the known limitation, and its checks; `plugins/brand-design/CLAUDE.md` is `@AGENTS.md`.
 - Root `AGENTS.md`, `README.md`, `docs/README.md`, `docs/references/plugin-compatibility.md` and `.claude/agents/nonoun-author.md` say five plugins and include `brand-design`; `git diff --check` is clean.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0 in the lane.
+
+## Outcome
+
+2026-12-02 · lane: solo L3 · verdict: closed by reason (delivered by the solo agent (level L3); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 48b015a9bcdd
+- Changed: see commits
+- Commits: 78dbfa8 T-0897: Import brand-design 0.11.9 as the fifth plugin; ec96823 T-0897: record lane T-0897-t0897
+- Check: 1 Verbatim copy: pass
+- Check: 2 No overlays or provenance: pass
+- Check: 3 check-packaging with negative control: pass
+- Check: 4 Selftests: pass
+- Check: 5 validate_cross_harness: pass
+- Check: 6 Plugin AGENTS.md and CLAUDE.md: pass
+- Check: 7 Five plugins in docs, diff --check: pass
+- Check: 8 check.sh --changed: pass
+- Follow-up: decide: plugins/brand-design/.gitattributes:2: note: unlisted repo-only... -> notes.md
+- Follow-up: decide: docs/references/plugin-compatibility.md: note: the builder's... -> notes.md
