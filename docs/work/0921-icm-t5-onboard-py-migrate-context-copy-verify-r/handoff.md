@@ -5,7 +5,7 @@ type: feature        # feature | bug | chore | spike | idea
 status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
-depends: [T-0917, T-0918, T-0919]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
+depends: [T-0917, T-0918, T-0919, T-0920]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
@@ -31,5 +31,5 @@ Build row T5 of the Full ICM migration: `onboard.py migrate-context` (copy, veri
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
-- Selftest per step 4 above. A hand-written line and an `sdlc-lite` block survive. A tampered copy stops with both files kept. Without `--apply` nothing is written
+- A selftest covering each step of § Upgrade path item 4 (`migrate-context --apply`) in `docs/specs/repo-onboarding/icm-layout.md`. A hand-written line and an `sdlc-lite` block survive. A tampered copy stops with both files kept. Without `--apply` nothing is written
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.

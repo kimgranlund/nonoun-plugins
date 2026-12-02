@@ -31,5 +31,5 @@ Build row T1 of the Full ICM migration: docs_check and entry tuples dual-read `C
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
-- On the probe fixture, D-12 on `icm/CONTEXT.md` and D-7 on `icm/` disappear, while D-7 on the contract-free `docs/specs/` stays (the negative control). A legacy fixture's findings are unchanged
+- On a fixture built in the lane's scratch space that mirrors the design's probe fixture (three folders: a 1.0.21 `AGENTS.md` + `CLAUDE.md` pair, a `CONTEXT.md`-only folder `icm/`, an `AGENTS.md`-only folder; see § What stops loading; the original is `/Users/kimgranlund/Projects/nonoun/sdlc-lite/.sdlc/runtime/tasks/0913-icm-layout-design/probes/fx` in the main checkout, read it only, never copy its `.git`), D-12 on `icm/CONTEXT.md` and D-7 on `icm/` disappear, while D-7 on the contract-free `docs/specs/` stays (the negative control). A legacy fixture's findings are unchanged
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.

@@ -5,7 +5,7 @@ type: feature        # feature | bug | chore | spike | idea
 status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
-depends: [T-0920]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
+depends: [T-0919, T-0920]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
@@ -31,5 +31,5 @@ Build row T7 of the Full ICM migration: Standing authorization and onboard skill
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
-- The quoted text above is in place; `check.py` passes
+- The standing authorization text quoted in § Standing authorization of `docs/specs/repo-onboarding/icm-layout.md` is in place in `plugins/sdlc/skills/onboard/SKILL.md` and `plugins/sdlc/agents/factory.md` (line ~28); `check.py` passes
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
