@@ -2,7 +2,7 @@
 id: T-0915
 title: "brand-design: file-brand records which kit authored every stamped output"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,14 @@ Every output `file-brand` stamps (plugin, skill, mcp, project) records its prove
 - All 15 `plugins/brand-design/scripts/*.py` selftests exit 0.
 - `skills/file-brand/SKILL.md` names the provenance file and its fields once; `plugins/brand-design/AGENTS.md` lists the change with T-0915.
 - `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: c633c1014efb
+- Changed: see commits
+- Commits: e3c207f T-0915: brand-design: file-brand records which kit authored every stamped output; 92fed33 T-0915: record lane T-0915-t0915
+- Check: 1 selftest covers all four forms with a provenance record and a negative control: pass
+- Check: 2 all 15 scripts/*.py selftests exit 0: pass
+- Check: 3 SKILL.md names the file and fields once; AGENTS.md lists the change with T-0915: pass
+- Check: 4 check-packaging and diff --check: pass
+- Follow-up: note: redck.py deviations printed no red-checkpoint line, so no process... -> notes.md

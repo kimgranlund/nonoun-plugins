@@ -1215,3 +1215,7 @@
 ## T-0911: sdlc: talk block restores two dropped rules; reply_lint.py reads its anchor set (2026-12-02)
 
 - note: `reply_lint.py` exits 2 at import time when the talk block is unreadable, so any importer (`parse_replies`, `score_reply`) gets `sys.exit(2)` instead of an exception. `grep` found no importer in plugins, scripts or `.claude`.
+
+## T-0915: brand-design: file-brand records which kit authored every stamped output (2026-12-02)
+
+- note: redck.py deviations printed no `red-checkpoint` line, so no process deviation applies.
