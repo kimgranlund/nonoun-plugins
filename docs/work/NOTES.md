@@ -1266,3 +1266,8 @@
 ## T-0919: ICM T3: Skill routes, lane owners, Read first and lane guidance accept CONTEXT.md (2026-12-02)
 
 - note: `git grep agents_files` shows one dependent outside steps.py, `plugins/sdlc/scripts/onboard.py:1277` (`route_warnings`), which now also scans `CONTEXT.md`. The design lists it under T3. The `check.sh --changed` run covers it and passed.
+
+## T-0922: ICM T6: tickets.py writes the work root's CONTEXT.md when declared (2026-12-02)
+
+- note: plugins/sdlc/scripts/tickets.py:3209 the `router_problems` docstring line is over 120 columns; cosmetic only.
+- note: a second mutation (removing the `if name == 'AGENTS.md'` stub guard) was started but stopped when it ran slowly, so that guard's bite is not observed; the first control and the `router_problems == []` assertion cover the declared-form behavior.

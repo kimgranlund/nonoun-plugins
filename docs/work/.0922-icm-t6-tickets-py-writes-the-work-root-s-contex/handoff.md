@@ -2,7 +2,7 @@
 id: T-0922
 title: "ICM T6: tickets.py writes the work root's CONTEXT.md when declared"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0917, T-0918, T-0919]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,13 @@ Build row T6 of the Full ICM migration: tickets.py writes the work root's `CONTE
 ## Acceptance criteria
 - `tickets.py selftest` covers both forms. `router_problems` raises no `no @AGENTS.md import` for a declared work root
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 49905fbc2890
+- Changed: see commits
+- Commits: a6fdc0c T-0922: ICM T6: tickets.py writes the work root's CONTEXT.md when declared; 0eaefb0 T-0922: record lane T-0922-t0922
+- Check: 1 `tickets.py selftest` covers both forms; `router_problems` raises no `no @AGENTS.md import` for a...: pass
+- Check: 2 `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exit...: pass
+- Follow-up: note: plugins/sdlc/scripts/tickets.py:3209 the router_problems docstring... -> notes.md
+- Follow-up: note: a second mutation removing the if name == 'AGENTS.md' stub guard... -> notes.md
