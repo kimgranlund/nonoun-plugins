@@ -2,7 +2,7 @@
 id: T-0907
 title: "dev-tools: codex.md says Codex cannot expand CLAUDE_PLUGIN_ROOT and discovers only root hooks.json"
 type: bug             # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -38,3 +38,13 @@ The reference matches live Codex 0.166.0: it discovers a plugin's `hooks/hooks.j
 - `codex.md` hooks section and `validate_cross_harness.py`'s hook and plugin-root messages match the evidence above, citing Codex 0.166.0; the script's own selftest (if any) exits 0.
 - `python3 plugins/dev-tools/skills/author-cross-harness-plugins/scripts/validate_cross_harness.py plugins/rsi` still runs.
 - `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L1 · verdict: closed by reason (delivered by the solo agent (level L1); the ticket's own checks and the fanout gates passed; gate: full) · verifier: verifier-L1 (opus) · base: ed88791d650a
+- Changed: see commits
+- Commits: 28aa903 T-0907: dev-tools: codex.md says Codex cannot expand CLAUDE_PLUGIN_ROOT and discovers only root hooks.json; eb8c1cc T-0907: record lane T-0907-t0907
+- Check: 1 codex.md hooks section and validate_cross_harness.py hook and plugin-root messages match the evid...: pass
+- Check: 2 validate_cross_harness.py plugins/rsi still runs: pass
+- Check: 3 check-packaging.py exits 0; git diff --check clean: pass
+- Follow-up: note: --selftest is not accepted only bare selftest; pre-existing usage... -> notes.md

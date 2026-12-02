@@ -1192,3 +1192,7 @@
 ## T-0906: Live routing probe: which council skill Claude Code picks for council-shaped asks (2026-12-02)
 
 - note: the report says the logs are "in the main checkout", but they sit in this lane's artifacts dir; same relative path, harmless.
+
+## T-0907: dev-tools: codex.md says Codex cannot expand CLAUDE_PLUGIN_ROOT and discovers only root hooks.json (2026-12-02)
+
+- note: `--selftest` is not accepted (only bare `selftest`); pre-existing usage, unchanged.
