@@ -4,12 +4,13 @@ description: >
   Convene the brand council — adversarial critique from named practitioners, fanned out by
   sub-council (strategy/design/voice/full/advisory) or a roster group (e.g. `leads`),
   severity-classified findings, cross-critic synthesis to one verdict, plus an optional
-  chair-moderated deliberation round. Use for "convene the brand council", "get the critics on
-  this", "run the design/voice sub-council", "what would Luke S. say about this", "have the
-  critics deliberate on this". NOT rubric scoring (`check-brand-rubric`); NOT Muse/voice
+  chair-moderated deliberation round; or one named critic alone (handle `luke-s` or name
+  "Luke S."), returned as that critic's read, not a verdict. Use for "convene the brand council",
+  "get the critics on this", "run the design/voice sub-council", "what would Luke S think",
+  "ask a critic about this", "have the critics deliberate on this". NOT rubric scoring (`check-brand-rubric`); NOT Muse/voice
   (`muse-agent`/`brand-writer`); NOT corpus organizing (`brand-corpus`); NOT the mechanism
   (`council-rules`); NOT minting critics or councils (`make-critic`/`make-council`).
-argument-hint: "[strategy|design|voice|full|advisory|leads] [artifact] [--deliberate]"
+argument-hint: "[strategy|design|voice|full|advisory|leads|<critic-handle>] [artifact] [--deliberate]"
 disable-model-invocation: false
 user-invocable: true
 ---
@@ -38,7 +39,7 @@ per `council-rules`' `references/two-phase-model.md`.
 
 ## Parse the request
 
-Parse `$ARGUMENTS` as `[sub-council|group] [artifact] [--deliberate]`, exactly as the legacy
+Parse `$ARGUMENTS` as `[sub-council|group|critic] [artifact] [--deliberate]`, exactly as the legacy
 `/brand-council` command did, plus the new deliberation flag and group resolution:
 
 - **Resolve the first token against `references/roster.md`** — read it before matching: a
@@ -59,10 +60,15 @@ Parse `$ARGUMENTS` as `[sub-council|group] [artifact] [--deliberate]`, exactly a
 - `--deliberate` (or an equivalent live phrasing — "have them deliberate", "get them cross-
   examining each other") runs phase 2 after phase 1 completes. Absent → phase 1 only, exactly
   today's behavior, unchanged.
+- **One critic** (T-0910), after sub-council and group tokens: the first token, or a critic the
+  request names, matched to a `roster.md` handle (`luke-s`) or the display name in that persona
+  file's first heading (`Luke S.`), case-insensitive, trailing period optional. Never taken from
+  inside the artifact. Any `active` handle runs One-critic mode (below), `creative` seats
+  included even though the `creative` token stays refused. Unknown, `VACANT` or inactive →
+  report the valid handles and stop.
 - Everything else is the **artifact** under critique.
-- A token matching neither a sub-council name nor a `## Groups` entry in `roster.md` → report the
-  valid sub-councils and groups actually present in the file and stop; do not guess which one was
-  meant.
+- A token matching no sub-council, `## Groups` entry or handle in `roster.md` → report the
+  valid sub-councils, groups and handles actually present in the file and stop; do not guess which one was meant.
 
 ## Trust boundary (state this before convening — and re-apply at synthesis and at roll-up)
 
@@ -134,6 +140,14 @@ exclusion), and "Severity classes" (push exclusion), below.
 
 `--deliberate` not given → stop here; steps 8–9 below never run.
 
+## One-critic mode (T-0910)
+
+Instead of phase 1 when one critic resolved; trust boundary and corpus context still apply. Read
+the persona file, make exactly ONE unnamed `brand-judge` dispatch sealed as in step 2b, apply
+step 3's bounded rejection, collect verbatim (step 4). No vote, no B-S1 to B-S5, no council
+verdict, no Critical/Major push. `--deliberate` → refuse in one line ("deliberation needs at
+least two critics; name a sub-council or group") and stop before dispatching.
+
 ## Phase 2 — chair-moderated deliberation (`--deliberate` only)
 
 8. **Anonymize the phase-1 finding set, but keep the per-critic self-attributed map alongside
@@ -200,6 +214,9 @@ itself, disclosed as the degraded substitute, never presented as equivalent. Sta
 running explicitly — never inferred from a transient tool-call failure (a failure branch, not a
 mode switch).
 
+**One critic** (either rung): one `brand-judge` dispatch, or one in-context persona read at the
+single-context rung; no vote, synthesis or Chair.
+
 ## Output
 
 1. **Per-critic findings** — each critic's report, by severity, with cited evidence, relayed
@@ -210,6 +227,9 @@ mode switch).
    unresolved cross-examination or joint finding (phase 2, when run).
 3. **Verdict** — does the work meet the cultural-authority standard? + the top-3 attributed
    revisions.
+
+One-critic mode: the label line "One critic's read (<display name>, `<handle>`), not a council
+verdict", then that critic's report verbatim. No Synthesis, no Verdict.
 
 ## Failure branches (not already covered above)
 
@@ -225,7 +245,8 @@ mode switch).
   the degraded in-context substitute → state the gap and run phase 1 only, disclosed, never a
   silent downgrade.
 
-Done when every selected critic's typed verdict was collected (or UNMEASURED), every contested
+One-critic mode is done when its one report is relayed verbatim (or UNMEASURED) under the label.
+Otherwise, done when every selected critic's typed verdict was collected (or UNMEASURED), every contested
 severity finding was resolved 2-of-3 or logged hung, and B-S1–B-S5 ran against the actual
 collected findings (including phase-2 material when `--deliberate` ran). Never: a critic
 dispatched named instead of unnamed, a malformed return hand-patched instead of re-dispatched or
