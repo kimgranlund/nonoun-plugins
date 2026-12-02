@@ -7,7 +7,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0923 | [0923-icm-t7-standing-authorization-and-onboard-skill](0923-icm-t7-standing-authorization-and-onboard-skill/handoff.md) | ICM T7: Standing authorization and onboard skill text | feature | L1 | P2 | T-0919, T-0920, T-0921 | 🟡 claimed (branch lane/T-0923-t0923) |
-| T-0930 | [0930-icm-declared-router-loose-ends](0930-icm-declared-router-loose-ends/handoff.md) | Declared repos: carry .sdlc router hand text, fix stale router mentions | bug | L2 | P2 | T-0925, T-0920, T-0921, T-0926 | ⏳ proposed |
+| T-0930 | [0930-icm-declared-router-loose-ends](0930-icm-declared-router-loose-ends/handoff.md) | Declared repos: carry .sdlc router hand text, fix stale router mentions | bug | L2 | P2 | T-0925, T-0920, T-0921, T-0926 | 🟡 claimed |
 | T-0931 | [0931-migrate-context-edges](0931-migrate-context-edges/handoff.md) | migrate-context: edited root block, symlinked CLAUDE.md, kept-stub report | bug | L2 | P2 | T-0921, T-0930 | ⏳ proposed |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929, T-0930, T-0931 | ⏳ proposed |
 
