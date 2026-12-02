@@ -1258,3 +1258,7 @@
 ## T-0917: ICM T1: docs_check and entry tuples dual-read CONTEXT.md (2026-12-02)
 
 - note: `plugins/sdlc/scripts/docs_check.py` `TOP_FILES` is removed (replaced by a per-run `top_files`). `git grep TOP_FILES` over plugins and scripts finds no remaining reader.
+
+## T-0918: ICM T2: onboard check reads CONTEXT.md (2026-12-02)
+
+- note: `plugins/sdlc/scripts/onboard.py` gate_entry_resolver `good` dict has one very long line (the `ctx/CONTEXT.md`/`mixed/...` entries); cosmetic only.

@@ -6,7 +6,6 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0918 | [0918-icm-t2-onboard-check-reads-context-md](0918-icm-t2-onboard-check-reads-context-md/handoff.md) | ICM T2: onboard check reads CONTEXT.md | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0918-t0918) |
 | T-0919 | [0919-icm-t3-skill-routes-lane-owners-read-first-and](0919-icm-t3-skill-routes-lane-owners-read-first-and/handoff.md) | ICM T3: Skill routes, lane owners, Read first and lane guidance accept CONTEXT.md | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0919-t0919) |
 | T-0920 | [0920-icm-t4-onboard-writes-context-md-in-a-declared](0920-icm-t4-onboard-writes-context-md-in-a-declared/handoff.md) | ICM T4: onboard writes CONTEXT.md in a declared repo; v2 folder-contract template set | feature | L3 | P2 | T-0917, T-0918, T-0919 | ⏳ proposed |
 | T-0921 | [0921-icm-t5-onboard-py-migrate-context-copy-verify-r](0921-icm-t5-onboard-py-migrate-context-copy-verify-r/handoff.md) | ICM T5: onboard.py migrate-context (copy, verify, remove) | feature | L3 | P2 | T-0917, T-0918, T-0919, T-0920 | ⏳ proposed |
@@ -16,7 +15,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | T-0926 | [0926-icm-t10-move-the-mailbox-protocol-and-the-superv](0926-icm-t10-move-the-mailbox-protocol-and-the-superv/handoff.md) | ICM T10: Move the mailbox protocol and the supervisor pair to CONTEXT.md with a forwarder | feature | L3 | P2 | T-0919, T-0922, T-0925 | ⏳ proposed |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914 | ⏳ proposed |
 
-Closed: 881 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 882 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
