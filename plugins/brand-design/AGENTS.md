@@ -4,12 +4,13 @@ Read [repository guidance](../../AGENTS.md) first. This plugin ships brand strat
 
 ## Source
 
-Imported in T-0897 from `kimgranlund/claude-plugins` at `5f9819b86b4dc77934fd36226025cec2e2a88d81`, folder `brand-design`, version 0.11.9. `skills/`, `agents/`, `scripts/`, `.mcp.json` and `README.md` are identical to that source; keep them identical on the next sync and record any local change in the list below.
+Imported in T-0897 from `kimgranlund/claude-plugins` at `5f9819b86b4dc77934fd36226025cec2e2a88d81`, folder `brand-design`, version 0.11.9. `skills/`, `agents/`, `scripts/`, `.mcp.json` and `README.md` are identical to that source except as listed below; keep them so on the next sync and record any local change in the list below.
 
 Differs from source:
 
 - The generated overlays for other harnesses are left out: `plugin.yaml`, `__init__.py`, `hermes-mcp.yaml`, `package.json` and `HARNESS-NOTES.md`. Their generator (`harness_emit.py`) is not in this repository, they embed the version, and nothing in `skills/`, `agents/` or `scripts/` reads them.
 - `.provenance/` (a dated evidence tree) is left out; no skill cites it. This section cites the source SHA instead. The verbatim `README.md` still lists three `.provenance/` entries in its file table and names the overlays in its version history; those files are not shipped here.
+- `make-council` (step 9, Run modes, and both checker lines in `references/roster-and-chair-wiring.md`) and `make-critic` (step 7, Run modes), T-0900: when `harness` is not installed, the checker step dispatches an unnamed, fresh-context general sub-agent with a short check brief; self-review stays only for Project single-context mode. The `harness`-installed path is unchanged.
 - Both manifests: `author` is `{"name": "Kim Granlund"}`, as in the other plugins here (the source has a first name and an email). Everything else is as in the source, including the long `description`, which is not shortened: `check-packaging.py` passes, and its 1024-character limit applies to skill descriptions, not to the manifest.
 
 Repo-only files: this `AGENTS.md`, `CLAUDE.md`, and `.gitattributes`, which turns off the whitespace check for one verbatim file whose table line ends in a space, so `git diff --check` stays clean without editing it.
@@ -36,7 +37,7 @@ The 20 skills all set `user-invocable: true`. The `model:` lines in the agents a
 
 The source names skills from plugins this marketplace does not ship, and the import keeps those names as they are:
 
-- `make-council` dispatches `harness:skill-checker` and `harness:agent-checker` to check a new council (`skills/make-council/SKILL.md:98`), and `make-critic` dispatches `harness:wording-checker` (`skills/make-critic/SKILL.md:100`). Those steps need the `harness` plugin from `kimgranlund/claude-plugins`; without it they do not run.
+- `make-council` names `harness:skill-checker` and `harness:agent-checker`, and `make-critic` names `harness:wording-checker`, as their first-choice checkers. Without the `harness` plugin both steps fall back to a fresh-context general sub-agent (T-0900), so they complete from this marketplace alone.
 - Other `harness:*` names (`agent-writing-rules`, `make-agent`, `skill-checker`, `script-writing-rules`, `check-routing`, `write-handoff`), `teamwork:*` names (`fleet-rules`, `dispatch-ticket`, `fleet-marshal`) and `design-skills:brand-decomposer` are cited as references in skills and agents. The source repository's `#NNN` issue numbers are kept as written.
 
 ## Rules

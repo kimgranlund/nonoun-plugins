@@ -50,7 +50,8 @@ model/tool tier" to the domain instance, per its own "what a domain instance sup
    Critical/Major/Minor/Noise (recommended, for cross-domain legibility) or adapt to the domain's
    own convention if one already exists elsewhere in that domain's plugin, stated explicitly either
    way.
-5. Dispatch `harness:agent-checker` on the new file before it seats (main procedure step 9) — this
+5. Dispatch `harness:agent-checker` on the new file before it seats (main procedure step 9),
+   or its fresh-context general sub-agent fallback when `harness` is not installed — this
    is a genuinely new prompt-carrying artifact, not a citation of an existing one, so it earns the
    full independent pass `brand-judge` itself already received when it was authored.
 
@@ -93,5 +94,6 @@ agent family.
    enforced by `roster_check.py` on the `## Role agents` section too.
 5. Add its row to the new `roster.md`'s `## Role agents` section (main procedure step 3) — the key
    is the sub-council's own token, the value is the new agent's `name:` handle.
-6. Dispatch `harness:agent-checker` on the new file before it seats (main procedure step 9) — same
+6. Dispatch `harness:agent-checker` on the new file before it seats (main procedure step 9),
+   or its fresh-context general sub-agent fallback when `harness` is not installed — same
    independent-pass requirement as the critic-shell agent, once per role agent minted.

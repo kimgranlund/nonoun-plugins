@@ -99,9 +99,12 @@ Parse `$ARGUMENTS` as `[council] [critic handle] [lens/domain]`:
    artifact fanned out verbatim into every future critic dispatch (`plugin-authoring.md`'s
    semantic-edit invariant). Dispatch `harness:wording-checker`, unnamed, sealed with the new
    persona file's full text plus one existing sibling persona for comparison — never self-graded.
-   A FAIL routes back to step 3, never hand-patched. `harness` not installed (Full mode, filesystem
-   reachable) → disclose a self-review in its place explicitly as non-independent, and mark the
-   persona provisionally seated pending a real pass once `harness` is available.
+   A FAIL routes back to step 3, never hand-patched. `harness` not installed (Full mode, `Agent`
+   tool available) → dispatch one unnamed, fresh-context general sub-agent instead, sealed with
+   the same two files and this brief: "Check this new critic persona against the sibling for
+   vague or overlapping lens wording, contradictions, and instructions a critic could not follow.
+   Return PASS or FAIL, each finding tied to a line." Self-review replaces the dispatch only in
+   Project single-context mode (Run modes).
 8. **Report.** The persona file's path, the `roster.md` row appended (or new sub-council proposed)
    plus `roster_check.py`'s exit status, the `.name-map.md` entry made (never its contents — stays
    gitignored, out of any report), the calibration fixture's location/promotion state, and the
@@ -110,7 +113,7 @@ Parse `$ARGUMENTS` as `[council] [critic handle] [lens/domain]`:
 ## Run modes
 
 **Full** (Claude Code/Cowork) — the whole procedure above, writing files to disk plus a real
-`harness:wording-checker` dispatch. **Project single-context** (no filesystem, no `Agent` tool) —
+`harness:wording-checker` dispatch, or step 7's fresh-context fallback without `harness`. **Project single-context** (no filesystem, no `Agent` tool) —
 the persona and roster row are drafted in-chat, disclosed as a degraded substitute the user must
 paste into the actual files once back in Full mode; the checker pass becomes an explicitly
 disclosed self-review, never presented as equivalent to the real dispatch.
