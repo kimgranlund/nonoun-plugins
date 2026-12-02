@@ -7,6 +7,7 @@
 - [Design plugin guidance](../plugins/design/AGENTS.md): the design skills, how they depend on each other, and their checks.
 - [Brand-design plugin guidance](../plugins/brand-design/AGENTS.md): the fifth plugin, imported from `kimgranlund/claude-plugins`: its source SHA, what differs from source, host scope, known limitation and checks.
 - [RSI plugin guidance](../plugins/rsi/AGENTS.md): the sixth plugin (Council), imported from `adiahealth/adia-harness`: its source SHA, what differs from source, host scope, hooks and checks.
+- [Council engine design](specs/council/engine.md): design (T-0902, not built) answering whether brand-design's `council-rules` and rsi's Council become one engine: no, two owners kept, with the comparison table, rejected alternatives, a migration outline and open questions.
 
 - [Native Codex role execution](references/codex-role-execution.md): predefined agents, pipeline backend, setup and validation.
 - [Repository onboarding](specs/repo-onboarding/README.md): proposed entry files, default docs layout, document reorganization, and a reference on host loading.
