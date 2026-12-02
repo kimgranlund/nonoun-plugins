@@ -36,6 +36,7 @@ The `context` plugin ships a domain-neutral `council-system` skill that authors 
 - Context plugin rules: `plugins/context/AGENTS.md` (domain-neutral, JSON fixtures, a reference only with a distinct retrieval purpose, cross-plugin skills named never linked, no hooks or subagents in this plugin).
 - `context-system` covers entry files, manifests, registries and route tests; cite it by name where the council system's own files need routing, rather than restating it.
 - Skill description limit: 1024 characters, no angle-bracket tags (`scripts/check-packaging.py`).
+- Vocabulary: `docs/specs/systems/taxonomy.md` (parts, arrangements, result homes: chat session, in-repo workspace with write-once run records, agentic repo with maintainer and consumer faces). Use its words for where a council's results live.
 
 ## Constraints
 - No edits under `plugins/brand-design/` or `plugins/rsi/`.
