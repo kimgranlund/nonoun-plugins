@@ -1262,3 +1262,7 @@
 ## T-0918: ICM T2: onboard check reads CONTEXT.md (2026-12-02)
 
 - note: `plugins/sdlc/scripts/onboard.py` gate_entry_resolver `good` dict has one very long line (the `ctx/CONTEXT.md`/`mixed/...` entries); cosmetic only.
+
+## T-0919: ICM T3: Skill routes, lane owners, Read first and lane guidance accept CONTEXT.md (2026-12-02)
+
+- note: `git grep agents_files` shows one dependent outside steps.py, `plugins/sdlc/scripts/onboard.py:1277` (`route_warnings`), which now also scans `CONTEXT.md`. The design lists it under T3. The `check.sh --changed` run covers it and passed.

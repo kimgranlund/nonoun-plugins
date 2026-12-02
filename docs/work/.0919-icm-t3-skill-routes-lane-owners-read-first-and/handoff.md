@@ -2,7 +2,7 @@
 id: T-0919
 title: "ICM T3: Skill routes, lane owners, Read first and lane guidance accept CONTEXT.md"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,12 @@ Build row T3 of the Full ICM migration: Skill routes, lane owners, Read first an
 ## Acceptance criteria
 - `steps.py` and `dispatch.py` selftests cover a `CONTEXT.md` route and owner; `claude_roles.py` and `codex_roles.py` freshness checks pass
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 7080c4c0ee46
+- Changed: see commits
+- Commits: 053979c T-0919: record lane T-0919-t0919
+- Check: 1 `steps.py` and `dispatch.py` selftests cover a `CONTEXT.md` route and owner; `claude_roles.py` an...: pass
+- Check: 2 `check.sh --changed` exits 0; `check-packaging.py` exits 0; `docs_check.py` reports 0 errors; `gi...: pass
+- Follow-up: note: git grep agents_files shows one dependent outside steps.py... -> notes.md
