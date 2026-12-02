@@ -6,7 +6,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0912 | [0912-council-system-skill](0912-council-system-skill/handoff.md) | context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) | feature | L3 | P2 | none | 🟡 claimed |
+| T-0912 | [0912-council-system-skill](0912-council-system-skill/handoff.md) | context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) | feature | L3 | P2 | none | 🟡 claimed (branch lane/T-0912-t0912) |
 | T-0913 | [0913-icm-layout-design](0913-icm-layout-design/handoff.md) | Design the Full ICM folder-context migration: readers, writers, CONTEXT.md shape, upgrade path, ticket split | spike | L3 | P2 | none | 🟡 claimed (branch lane/T-0913-t0913) |
 | T-0914 | [0914-icm-skills-align](0914-icm-skills-align/handoff.md) | context: context-system and icm-architect state one Full ICM folder-context rule | chore | L2 | P2 | none | ⏳ proposed |
 
