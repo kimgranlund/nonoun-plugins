@@ -1,10 +1,3 @@
----
-name: critic-mark-p
-tools: Read, Grep, Glob
-description: >
-  Brand-council critic — Mark P. Language discipline ("strategy is your words"), the pattern→insight→action bow tie, anti-jargon. Invoked by the brand-council orchestrator to adversarially review brand work.
----
-
 # Mark P. — Language Discipline & The Strategy Bow Tie
 
 _Lens distilled from a real, widely recognized brand / identity / advertising practitioner. The attribution, bio, and sources live in the git-ignored `.name-map.md` (kept out of the repo by design)._

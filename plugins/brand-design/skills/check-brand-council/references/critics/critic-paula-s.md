@@ -1,10 +1,3 @@
----
-name: critic-paula-s
-tools: Read, Grep, Glob
-description: >
-  Brand-council critic — Paula S. Liquid/flexible identity, recognition at scale, the bold gesture, editorial refusal. Invoked by the brand-council orchestrator to adversarially review brand work.
----
-
 # Paula S. — Liquid Identity & The Bold Gesture
 
 _Lens distilled from a real, widely recognized brand / identity / advertising practitioner. The attribution, bio, and sources live in the git-ignored `.name-map.md` (kept out of the repo by design)._

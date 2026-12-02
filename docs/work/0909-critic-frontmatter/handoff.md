@@ -31,7 +31,7 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
-- `head -1` of each of the 14 critic files and of `persona-template.md` is not `---`, and each file's body is unchanged (diff shows only the removed front matter lines and at most one blank line).
+- `head -1` of each of the 14 critic files and of `persona-template.md` is not `---`, and each critic file's body is unchanged (diff shows only the removed front matter lines and at most one blank line); `persona-template.md` may also gain a short note that persona files carry no front matter.
 - `cd plugins/brand-design && python3 -I scripts/roster_check.py selftest` exits 0, and every `scripts/*.py` with a `selftest` exits 0.
-- `grep -rn 'tools: Read, Grep, Glob' plugins/brand-design/skills` prints nothing.
+- `grep -rn 'tools: Read, Grep, Glob' plugins/brand-design/skills/check-brand-council/references/critics plugins/brand-design/skills/make-critic` prints nothing. (Replan 1, conductor, 2026-12-02: narrowed from `plugins/brand-design/skills`; `make-council/references/roster-and-chair-wiring.md` correctly keeps the front matter of real agent files.)
 - `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean; `plugins/brand-design/AGENTS.md` lists the change.

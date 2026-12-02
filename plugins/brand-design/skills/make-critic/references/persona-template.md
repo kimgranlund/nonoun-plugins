@@ -4,15 +4,10 @@ Every persona file follows this exact shape — the 14 files under
 `check-brand-council/references/critics/` are the worked examples this template is grounded in;
 read two or three of them side by side with this template before drafting a new one.
 
-```markdown
----
-name: critic-<handle>
-tools: Read, Grep, Glob
-description: >
-  <Council> critic — <Display Name>. <one-line lens summary>. Invoked by the <council>
-  orchestrator to adversarially review <domain> work.
----
+A persona file has no YAML front matter: it is data inlined whole into one critic-shell dispatch,
+not an agent definition, so a `name`, `tools` or `description` block would configure nothing.
 
+```markdown
 # <Display Name> — <Lens Title>
 
 _Lens distilled from a real, widely recognized <domain> practitioner. The attribution, bio, and

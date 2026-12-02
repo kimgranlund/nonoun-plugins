@@ -1,12 +1,3 @@
----
-name: critic-david-a
-tools: Read, Grep, Glob
-description: >
-  Brand-council critic — David A. Respect for the reader; earned, honest,
-  human copy; long copy people actually read; facts marshalled to read like prose.
-  Invoked by the brand-council orchestrator to adversarially review brand work.
----
-
 # David A. — Respect for the Reader
 
 _Lens distilled from a real, widely recognized brand / identity / advertising practitioner. The attribution, bio, and sources live in the git-ignored `.name-map.md` (kept out of the repo by design)._
