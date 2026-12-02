@@ -2,7 +2,7 @@
 id: T-0908
 title: "sdlc session agents talk in the nonoun-author format, from one checked source"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -39,3 +39,16 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
 - A live sample: `claude -p --agent sdlc:factory` (plugin from this checkout via `--plugin-dir`, throwaway project, one status-style prompt) gives a reply whose first line is the answer and whose last line starts with 👉 when work remains; record the transcript path, or mark it [U] with the reason.
 - `docs/references/visual-anchors.md` cites the shipped block as the authority for the set.
+
+## Outcome
+
+2026-12-02 · lane: solo L3 · verdict: closed by reason (delivered by the solo agent (level L3); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L3 (fable) · base: 152764ae2123
+- Changed: see commits
+- Commits: 43dfee9 T-0908: sdlc session agents talk in the nonoun-author format, from one checked source; dd90fe7 T-0908: record lane T-0908-t0908
+- Check: 1 The four copies (three sdlc agents and `nonoun-author.md`) hold a block byte-identical to the one...: pass
+- Check: 2 `python3 plugins/sdlc/scripts/codex_roles.py generate --check` passes after regeneration, and the...: pass
+- Check: 3 `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exit...: pass
+- Check: 4 A live sample: `claude -p --agent sdlc:factory` (plugin from this checkout via `--plugin-dir`, th...: pass
+- Check: 5 `docs/references/visual-anchors.md` cites the shipped block as the authority for the set: pass
+- Follow-up: decide: plugins/sdlc/scripts/reply_lint.py:48 keeps its own tuple of the 20... -> notes.md
+- Follow-up: decide: plugins/sdlc/output-styles/sdlc-feed.md:20 is the nearest rule left... -> notes.md

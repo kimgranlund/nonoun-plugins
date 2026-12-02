@@ -6,13 +6,12 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0908 | [0908-session-talk-format](0908-session-talk-format/handoff.md) | sdlc session agents talk in the nonoun-author format, from one checked source | feature | L3 | P2 | none | 🟡 claimed (branch lane/T-0908-t0908) |
 | T-0911 | [0911-reply-lint-anchors](0911-reply-lint-anchors/handoff.md) | sdlc: reply_lint.py reads the anchor set from the shipped talk block | chore | L1 | P2 | T-0908 | ⏳ proposed |
 | T-0912 | [0912-council-system-skill](0912-council-system-skill/handoff.md) | context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) | feature | L3 | P2 | none | ⏳ proposed |
 | T-0913 | [0913-icm-layout-design](0913-icm-layout-design/handoff.md) | Design the Full ICM folder-context migration: readers, writers, CONTEXT.md shape, upgrade path, ticket split | spike | L3 | P2 | none | ⏳ proposed |
 | T-0914 | [0914-icm-skills-align](0914-icm-skills-align/handoff.md) | context: context-system and icm-architect state one Full ICM folder-context rule | chore | L2 | P2 | none | ⏳ proposed |
 
-Closed: 871 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 872 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
@@ -156,3 +155,5 @@ Closed: 871 done, 30 dropped (git log or .NNNN-* folders)
 - decide: the solo report names two follow-ups, dev-tools `references/codex.md` and `validate_cross_harness.py` (say Codex discovers root `hooks.json` and cannot resolve `${CLAUDE_PLUGIN_ROOT}`, which Codex 0.166.0 contradicts live), and `docs/specs/doc-standards/plugins.md:21` naming only sdlc's hooks path. They belong in new tickets. (from T-0904: rsi: Codex loads hooks/hooks.json that the docs and check-packaging call Claude-only (2026-12-02))
 - decide: plugins/brand-design/README.md:97: version-history line still says "brand-judge -> sonnet+high"; it is dated history in a verbatim file and the handoff bars the edit, so leave it, or record it with `decide:` if a reader could take it as current. (from T-0905: Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium (2026-12-02))
 - decide: No `(red)` criteria in the handoff; `redck.py deviations` printed no process deviation. (from T-0905: Record the council decisions: two separate engines, this repo canonical, brand-judge on fable/medium (2026-12-02))
+- decide: plugins/sdlc/scripts/reply_lint.py:48 keeps its own tuple of the 20 anchors, and line 17 names `docs/references/visual-anchors.md` as their home. The tuple equals the block's set today, and no check ties it to the block. (from T-0908: sdlc session agents talk in the nonoun-author format, from one checked source (2026-12-02))
+- decide: plugins/sdlc/output-styles/sdlc-feed.md:20 is the nearest rule left for two lines the build dropped from the style and the agents: "Never narrate what you are about to do ... or what you are not doing" and "One status line per item". Rule 9 covers preamble only. `git grep` over all tracked files finds neither line any more. (from T-0908: sdlc session agents talk in the nonoun-author format, from one checked source (2026-12-02))

@@ -1206,3 +1206,8 @@
 - note: plugins/brand-design/skills/check-brand-council/SKILL.md is 18,087 bytes (`wc -c`), builder reports 17,899 characters; the packaging check passes, but headroom under the 18,000 limit is about 100 characters, so the next edit there needs trimming.
 - note: plugins/brand-design/skills/check-brand-council/SKILL.md description has one over-long line (the "NOT rubric scoring" line), cosmetic only.
 - note: the `--deliberate` refusal and unknown-handle paths are documented but not live-sampled (builder disclosed this); no criterion requires it.
+
+## T-0908: sdlc session agents talk in the nonoun-author format, from one checked source (2026-12-02)
+
+- decide: plugins/sdlc/scripts/reply_lint.py:48 keeps its own tuple of the 20 anchors, and line 17 names `docs/references/visual-anchors.md` as their home. The tuple equals the block's set today, and no check ties it to the block.
+- decide: plugins/sdlc/output-styles/sdlc-feed.md:20 is the nearest rule left for two lines the build dropped from the style and the agents: "Never narrate what you are about to do ... or what you are not doing" and "One status line per item". Rule 9 covers preamble only. `git grep` over all tracked files finds neither line any more.
