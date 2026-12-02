@@ -8,6 +8,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 - `brand-design`: `check-brand-council` runs one named critic. "What would Luke S think?" or `/check-brand-council luke-s <artifact>` sends one `brand-judge` with that persona and returns its findings labelled as one critic's read, not a council verdict; `--deliberate` is refused for a single seat (T-0910).
 
+### Changed
+
+- `sdlc`: the `factory`, `hybrid` and `live` session agents talk in one format: the answer first, status in one or two lines, one emoji anchor per line from a closed set of 20 (at most 8 per reply), decisions through AskUserQuestion, short sentences with ids in backticks, and exactly one next action after 👉. The rules live once in the `sdlc-feed` output style, are copied into each agent and the Codex agents, and `check.py` fails on any drift. The style does not use `force-for-plugin`, so a user's own output style still wins (T-0908).
+
 ### Fixed
 
 - `dev-tools`: `author-cross-harness-plugins` states what Codex 0.166.0 does with plugin hooks and paths: it discovers `hooks/hooks.json` (not a root `hooks.json`) and expands `${CLAUDE_PLUGIN_ROOT}` in hook commands, but not in MCP arguments, where a plugin-relative command with `cwd` works. `validate_cross_harness.py` reports a root `hooks.json` as an error (T-0907).
