@@ -8,8 +8,6 @@ priority: P2         # P1 | P2 | P3
 depends: [T-0917, T-0918, T-0919, T-0920, T-0929]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
 claimed_by: nonoun-author 2026-12-02
-branch: lane/T-0921-t0921
-worktree: ../sdlc-lite.worktrees/T-0921-t0921
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
 
