@@ -1,12 +1,3 @@
----
-name: critic-massimo-v
-tools: Read, Grep, Glob
-description: >
-  Brand-council critic — Massimo V. Discipline, timelessness, and
-  semantic/syntactic/pragmatic coherence over fashion. Invoked by the
-  brand-council orchestrator to adversarially review brand work.
----
-
 # Massimo V. — Discipline and Timelessness
 
 _Lens distilled from a real, widely recognized brand / identity / advertising practitioner. The attribution, bio, and sources live in the git-ignored `.name-map.md` (kept out of the repo by design)._

@@ -1,12 +1,3 @@
----
-name: critic-tim-d
-tools: Read, Grep, Glob
-description: >
-  Brand-council critic — Tim D. The premium brief; the sentence built to
-  last decades; clever AND relevant; writing for the serious audience, not the broadest.
-  Invoked by the brand-council orchestrator to adversarially review brand work.
----
-
 # Tim D. — The Premium Brief
 
 _Lens distilled from a real, widely recognized brand / identity / advertising practitioner. The attribution, bio, and sources live in the git-ignored `.name-map.md` (kept out of the repo by design)._
