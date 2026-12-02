@@ -20,6 +20,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `sdlc`: a declared repo's `docs/CONTEXT.md` links each home's own `CONTEXT.md`, also when the home holds a `README.md`, so every folder contract is reached from its parent (T-0929).
 - `sdlc`: in a declared repo the mailbox protocol and the supervisor's entry are `CONTEXT.md`. New messages record `protocol: .sdlc/messages/CONTEXT.md`, and old messages resolve through a forwarding `AGENTS.md` and are never rewritten. Every session that shares a declared mailbox needs this release: an older reader refuses a `CONTEXT.md`-stamped message (T-0926).
 - `sdlc`: `onboard.py migrate-context` moves a repo to folder contracts. `--dry-run` prints the plan per folder. `--apply` copies each `AGENTS.md` into `CONTEXT.md`, verifies the carried bytes and links, removes the old pair only after that, and declares the layout last, so a stopped run resumes. `--rewrite-refs` updates Markdown referrers. `check` names the command in an undeclared repo (T-0921).
+- `sdlc`: the onboard skill and the factory agent carry the folder-contract standing authorization: the factory keeps an onboarded repo's entries current, but runs `migrate-context --apply` only when the user asks. The skill says what `setup --init` writes in a new repo (T-0923).
 
 ## [1.0.22] - 2026-12-02
 
