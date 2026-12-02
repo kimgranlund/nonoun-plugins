@@ -7,6 +7,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 ### Fixed
 
 - `dev-tools`: `author-cross-harness-plugins` states what Codex 0.166.0 does with plugin hooks and paths: it discovers `hooks/hooks.json` (not a root `hooks.json`) and expands `${CLAUDE_PLUGIN_ROOT}` in hook commands, but not in MCP arguments, where a plugin-relative command with `cwd` works. `validate_cross_harness.py` reports a root `hooks.json` as an error (T-0907).
+- `brand-design`: the 14 critic persona files and `make-critic`'s persona template no longer carry agent front matter. Personas are data pasted into one `brand-judge` dispatch, so the old `name`, `tools` and orchestrator description lines did nothing (T-0909).
 
 ## [1.0.21] - 2026-12-02
 
