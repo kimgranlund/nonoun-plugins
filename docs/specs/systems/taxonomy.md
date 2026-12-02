@@ -40,6 +40,7 @@ An arrangement composes parts. It answers two questions, and the answers are ind
 
 - **Run records** are a kind of in-repo workspace with a stricter rule: write-once and dated. A workspace is edited in place; a run record is never rewritten, and a migration or cleanup leaves it alone. Examples: `.sdlc/` task folders, council run logs.
 - **An agentic repo has two faces.** The maintainer face operates the repository: a root entry, `CONTEXT.md` contracts, its own skills, agents and checks (what `brand-design`'s `file-brand` writes in its `project` form). The consumer face is what others install: a plugin, skill or MCP built from the repository, read-only for them and versioned by git tags (`file-brand`'s plugin, skill and MCP forms). Each face has its own reader and its own rules, the author and consumer modes `context:context-system` names.
+- **An agentic repo is self-contained.** It is a net-new system, not a copy of the kit that authored it. It records its provenance (the authoring plugin and version, and the skills that produced it) and carries only what it needs to operate itself: its content, its contracts, and the skills, agents and checks generated for it. It does not vendor the authoring plugin's machinery and needs no authoring plugin installed to run. A newer authoring kit reaches it only through an explicit re-stamp or upgrade, never on its own.
 - **Sharing is explicit.** An agentic repo may hold private material, such as client or unpublished brand content. Building or publishing its consumer face is a separate step someone asks for, never a default.
 
 Because the two questions are independent, a council may or may not produce a corpus, and a corpus may be built by one session, a pipeline or a council.
@@ -54,7 +55,7 @@ Because the two questions are independent, a council may or may not produce a co
 
 Most hard design calls sit on this line: keeping personas as data, upgrading repos already onboarded with an older layout, and `brand-design`'s `file-brand`, which stamps a finished corpus (an instance) into a new plugin, skill or MCP (a new kit). A kit never deletes or rewrites an instance's hand-written content without an explicit command.
 
-An agentic repo is the case where the line folds: it is an instance of the kit that created it, and its consumer face is a kit of its own. Version it like any kit, with git tags, and keep its maintainer face out of what consumers install.
+An agentic repo is the case where the line folds: the kit that created it is its provenance, not its runtime, and its consumer face is a kit of its own. Version it like any kit, with git tags, and keep its maintainer face out of what consumers install.
 
 ## 4. Authoring skills
 
