@@ -30,13 +30,17 @@ An arrangement composes parts. It answers two questions, and the answers are ind
 | Gated pipeline | Steps with acceptance criteria, built by one role and checked by another | `sdlc`'s plan, build and verify chain |
 | Council | Several seats judge or deliberate under a protocol: a roster, roles, rules for what each seat sees, convergence and dissent | critique: `brand-design`'s `check-brand-council`; deliberation: `rsi`'s Council |
 
-**Where do the results live?**
+**Where do the results live?** Three homes (maintainer decision, 2026-12-02).
 
 | Home | Shape | Example |
 |---|---|---|
-| Nowhere durable | A chat answer | a one-critic read |
-| Run records | Dated records of what ran and what it found | `.sdlc/` task folders, council run logs |
-| Workspace | A folder tree with an entry file and contracts an agent can walk | an ICM workspace (`context:icm-architect`); a layered brand corpus (`00-sources` to `08`, in load order) |
+| Chat session | Only in the conversation; nothing durable | a one-critic read, an answer |
+| In-repo workspace | Structured folders inside a repository that exists for something else, laid out with ICM contracts | `docs/*`; `.sdlc/` |
+| Agentic repo | Its own repository, structured with ICM, that operates itself in an agent session and ships as an installable kit | a brand corpus repository |
+
+- **Run records** are a kind of in-repo workspace with a stricter rule: write-once and dated. A workspace is edited in place; a run record is never rewritten, and a migration or cleanup leaves it alone. Examples: `.sdlc/` task folders, council run logs.
+- **An agentic repo has two faces.** The maintainer face operates the repository: a root entry, `CONTEXT.md` contracts, its own skills, agents and checks (what `brand-design`'s `file-brand` writes in its `project` form). The consumer face is what others install: a plugin, skill or MCP built from the repository, read-only for them and versioned by git tags (`file-brand`'s plugin, skill and MCP forms). Each face has its own reader and its own rules, the author and consumer modes `context:context-system` names.
+- **Sharing is explicit.** An agentic repo may hold private material, such as client or unpublished brand content. Building or publishing its consumer face is a separate step someone asks for, never a default.
 
 Because the two questions are independent, a council may or may not produce a corpus, and a corpus may be built by one session, a pipeline or a council.
 
@@ -50,6 +54,8 @@ Because the two questions are independent, a council may or may not produce a co
 
 Most hard design calls sit on this line: keeping personas as data, upgrading repos already onboarded with an older layout, and `brand-design`'s `file-brand`, which stamps a finished corpus (an instance) into a new plugin, skill or MCP (a new kit). A kit never deletes or rewrites an instance's hand-written content without an explicit command.
 
+An agentic repo is the case where the line folds: it is an instance of the kit that created it, and its consumer face is a kit of its own. Version it like any kit, with git tags, and keep its maintainer face out of what consumers install.
+
 ## 4. Authoring skills
 
 An authoring skill produces a system rather than an answer: `context:icm-architect` (workspaces), `context:context-system` (entry files, manifests, registries, route tests), `context:generative-systems`, the planned `context:council-system` (T-0912), and `brand-design:make-council` for critique councils. General authoring skills belong in `context`; a domain plugin keeps only the authoring that is specific to its own kit.
@@ -60,7 +66,7 @@ An authoring skill produces a system rather than an answer: `context:icm-archite
 |---|---|---|---|---|
 | `sdlc` | skills, session and role agents, scripts, hooks | gated pipeline | run records in `.sdlc/` | ships the kit; creates `.sdlc/` and `docs/` in the user's repo |
 | `design` | domain skills, director agents | one session | generated tokens and pages | ships the kit; creates design outputs |
-| `brand-design` | skills, agents, persona data, MCP, scripts | makers plus a critique council | a layered corpus | ships the kit; creates a corpus, which `file-brand` can stamp into a new kit |
+| `brand-design` | skills, agents, persona data, MCP, scripts | makers plus a critique council | a layered corpus, in-repo or as an agentic repo | ships the kit; creates a corpus, which `file-brand` can stamp into a new kit |
 | `rsi` | skills, agents, scripts, hooks | a deliberation council | run records and a Minority Report | ships the kit; creates council runs |
 | `context` | authoring skills | one session | whatever system it designs | ships the authoring skills |
 | `dev-tools` | maintenance skills, validators | one session | reports | ships the kit only |
