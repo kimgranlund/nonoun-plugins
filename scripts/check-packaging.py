@@ -76,14 +76,20 @@ def check(root):
 
 def check_plugin_hooks(plugin):
     """A plugin that ships Claude hooks (rsi, T-0898): the Claude manifest names a hooks file inside the plugin,
-    every command runs a file through ${CLAUDE_PLUGIN_ROOT} that exists inside the plugin, and the Codex manifest
-    names no hooks."""
+    every command runs a file through ${CLAUDE_PLUGIN_ROOT} that exists inside the plugin, the Codex manifest
+    names no hooks, and no hooks file sits where Codex discovers one (T-0904: Codex 0.166.0 lists a plugin's
+    hooks/hooks.json; root hooks.json is the documented Codex location)."""
     errors = []
     manifest = json.loads((plugin / '.claude-plugin/plugin.json').read_text())
     codex = json.loads((plugin / '.codex-plugin/plugin.json').read_text())
     if 'hooks' in codex:
         errors.append(f'{plugin.name}: Codex manifest names Claude hooks')
-    hooks = (plugin / manifest.get('hooks', 'hooks/hooks.json')).resolve()
+    for leak in ('hooks/hooks.json', 'hooks.json'):
+        if (plugin / leak).exists():
+            errors.append(f'{plugin.name}: Claude hooks leak into Codex discovery: {leak}')
+    if 'hooks' not in manifest:
+        return errors + [f'{plugin.name}: Claude manifest names no hooks file']
+    hooks = (plugin / manifest['hooks']).resolve()
     if not hooks.is_relative_to(plugin.resolve()) or not hooks.is_file():
         return errors + [f'{plugin.name}: hook configuration missing or outside the plugin']
     commands = [h.get('command', '') for routes in json.loads(hooks.read_text())['hooks'].values()
@@ -214,4 +220,4 @@ if __name__ == '__main__':
         print('FAIL:', error, file=sys.stderr)
     if errors:
         sys.exit(1)
-    print('PASS: catalog parity, identity, skill routes, sizes and descriptions, hook isolation (sdlc, rsi), context, brand-design, rsi and design links and CI triggers')
+    print('PASS: catalog parity, identity, skill routes, sizes and descriptions, Claude hooks outside Codex discovery (sdlc, rsi), context, brand-design, rsi and design links and CI triggers')
