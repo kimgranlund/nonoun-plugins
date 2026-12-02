@@ -31,6 +31,7 @@ Build row T8 of the Full ICM migration: Migrate this repo's `docs/`.
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
+- The diff changes no released `CHANGELOG.md` section (only `## Unreleased` may change) and no sentence in `docs/specs/repo-onboarding/design.md` or `icm-layout.md` that describes the 1.0.21 layout as history; revert any such hunk `--rewrite-refs` made (T-0921's trial rewrote both). List every non-Markdown referrer the command reports and fix each by hand.
 - The diff changes no closed `.NNNN-*` ticket folder and no report body under `docs/reports/` (only a home contract named with `--path`).
 - `docs_check.py` 0 errors, `onboard.py check` all current or present, `tickets.py check` clean. `git ls-files docs/AGENTS.md docs/CLAUDE.md 'docs/**/AGENTS.md' 'docs/**/CLAUDE.md'` prints only the two files in `docs/reports/supervisor-live-run/`
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
