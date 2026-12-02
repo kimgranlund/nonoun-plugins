@@ -12,7 +12,7 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
 
 ## Goal
-The `context` plugin ships `corpus-kit`, a kit-authoring skill (taxonomy level 2) that guides building a corpus kit: a plugin whose job is to build, evaluate and export a managed corpus, and to stamp it into a self-contained agentic repo or installable kit.
+The `context` plugin ships `corpus-kit`, a kit-authoring skill (taxonomy level 3) that guides building a corpus kit: a plugin whose job is to build, evaluate and export a managed corpus, and to stamp it into a self-contained agentic repo or installable kit.
 
 ## Intent
 - Do: add `plugins/context/skills/corpus-kit/SKILL.md` and only references with a distinct retrieval purpose, each linked with a loading condition. The skill owns these decisions, each with options, when to choose each, and the files it produces:
@@ -25,7 +25,7 @@ The `context` plugin ships `corpus-kit`, a kit-authoring skill (taxonomy level 2
   7. upgrades: a newer kit reaches an existing corpus only through an explicit command, and never rewrites hand-written content;
   8. a checklist that reviews an existing corpus kit against 1 to 7.
 - Cite by name, never restate: `context:icm-architect` (workspace layout), `context:context-system` (entry files, author and consumer modes, route tests), `context:council-system` (the evaluation council), `context:evaluation-system` (graders and gates), `dev-tools:author-cross-harness-plugins` (packaging the kit for both hosts).
-- Update records: the `plugins/context/AGENTS.md` skill table; `plugins/context/HARNESS-NOTES.md` (hand-written; its "Six skills" is stale, correct the count); the level-2 row of `docs/specs/systems/taxonomy.md` section 4 to name `context:corpus-kit`.
+- Update records: the `plugins/context/AGENTS.md` skill table; `plugins/context/HARNESS-NOTES.md` (hand-written; its "Six skills" is stale, correct the count); the kit-authoring row (level 3) of `docs/specs/systems/taxonomy.md` section 4 to name `context:corpus-kit` (replan 1, conductor, 2026-12-02: the maintainer renamed the levels to 1 Knowledge, 2 System, 3 Kit-authoring while this ticket ran; the conductor applied the rename in the lane).
 - Non-goals: scripts in the skill (it tells the kit author to write the kit's own checks); UI kits; editing any other plugin.
 - Done when: every criterion below holds.
 

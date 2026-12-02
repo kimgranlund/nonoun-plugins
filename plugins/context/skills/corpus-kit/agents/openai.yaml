@@ -1,0 +1,4 @@
+interface:
+  display_name: "Corpus Kit"
+  short_description: "Author or review a corpus kit: corpus model, jobs, result home, stamping with provenance, hosts and upgrades"
+  default_prompt: "Use $corpus-kit to settle this kit's intake, then plan its corpus model, jobs, result home, stamp forms, hosts and upgrade path in a kit file, and walk the review checklist over the result."
