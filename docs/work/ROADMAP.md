@@ -7,6 +7,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0907 | [0907-codex-md-plugin-root](0907-codex-md-plugin-root/handoff.md) | dev-tools: codex.md says Codex cannot expand CLAUDE_PLUGIN_ROOT and discovers only root hooks.json | bug | L1 | P2 | none | ⏳ proposed |
+| T-0908 | [0908-session-talk-format](0908-session-talk-format/handoff.md) | sdlc session agents talk in the nonoun-author format, from one checked source | feature | L3 | P2 | none | ⏳ proposed |
 
 Closed: 868 done, 30 dropped (git log or .NNNN-* folders)
 
