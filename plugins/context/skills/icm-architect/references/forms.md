@@ -52,13 +52,13 @@ workspace/
 ├─ CLAUDE.md               the map: what lives where, which pipeline for which job
 ├─ 01-pillars/             shared factory: positioning, pillars
 ├─ 02-brand-voice/         shared factory: voice, style
-├─ 03-video-production/    a full Pipeline workspace (own CLAUDE.md)
-├─ 04-scene-generation/    a full Pipeline workspace (own CLAUDE.md)
-└─ 05-animation-studio/    a full Pipeline workspace (own CLAUDE.md)
+├─ 03-video-production/    a full Pipeline workspace (own CONTEXT.md)
+├─ 04-scene-generation/    a full Pipeline workspace (own CONTEXT.md)
+└─ 05-animation-studio/    a full Pipeline workspace (own CONTEXT.md)
 ```
 
 **Defining moves:**
-- Each sub-pipeline is self-contained with its own entry file — "they don't share state" except through the root reference layers.
+- Each sub-pipeline is self-contained with its own `CONTEXT.md`, reached by a root route row, not an entry file of its own ([folder contracts](../../context-system/references/routing/entry-files.md#folder-contracts)) — "they don't share state" except through the root reference layers.
 - The root entry file routes by task ("making a talking-head video → 03; animating a diagram → 05") and holds nothing else.
 - A pipeline may host sibling *patterns* (two variants of the same line, e.g. record-then-cut vs animation-first) — the routing move recursing one level down.
 
@@ -148,10 +148,9 @@ The subject is a tree someone will change: a repository, a markdown vault, or bo
 
 ```
 subject/
-├─ CLAUDE.md                 existing entry — add one row pointing at map/
+├─ CLAUDE.md                 existing entry — add one row pointing at map/CONTEXT.md
 └─ map/
-   ├─ CLAUDE.md              catalog (generate AGENTS.md + routing.md)
-   ├─ CONTEXT.md             universes + name collisions
+   ├─ CONTEXT.md             catalog: universes + name collisions
    ├─ _meta/schema.md
    ├─ _templates/            object.md, process.md
    ├─ objects/               record library of nouns

@@ -28,14 +28,13 @@ Product language and file/type names often disagree. State both once in the cata
 
 Propose before writing. Prefer a `map/` shelf next to existing orientation (`developer-docs/`, `docs/`, vault root) so the subject’s entry file can add one routing row. Do not drop a map inside `src/` or scatter cards through the tree you are mapping.
 
-Entry files: edit `CLAUDE.md`. Generate `AGENTS.md` and `routing.md` as byte-identical twins in the same folder. Never hand-edit the twins. Tools that ignore `CLAUDE.md` still get the catalog.
+Catalog: `map/CONTEXT.md` is the map's only routing file, reached by one route row in the subject's root entry. Do not add `CLAUDE.md`, `AGENTS.md` or `routing.md` inside `map/`: no host loads them reliably there, and a route row reaches every host ([folder contracts](../../context-system/references/routing/entry-files.md#folder-contracts)).
 
 ## Target tree (smallest that carries the work)
 
 ```
 map/
-├─ CLAUDE.md              L0 catalog (twins: AGENTS.md, routing.md)
-├─ CONTEXT.md             how to walk; the universes; name collisions
+├─ CONTEXT.md             catalog: how to walk; the universes; name collisions
 ├─ _meta/schema.md        closed node types
 ├─ _templates/            object.md, process.md
 ├─ objects/
@@ -58,7 +57,7 @@ List the tree. Classify each area: catalog / contract / factory / product / dead
 
 ### 1 — Catalog
 
-Write `CLAUDE.md`, `CONTEXT.md`, schema, templates, `objects/_index.md` with **stub lines** for every noun you will not invent a body for. Wire one routing row from the subject’s existing entry file. Walk: “where do I go to understand X?” lands in two hops.
+Write `CONTEXT.md`, schema, templates, `objects/_index.md` with **stub lines** for every noun you will not invent a body for. Wire one routing row from the subject’s existing entry file. Walk: “where do I go to understand X?” lands in two hops.
 
 ### 2 — Nouns (objects)
 
@@ -106,7 +105,7 @@ After the first fill, rip the load-bearing claims again (especially Hits / Does 
 A cold agent, no memory of the subject:
 
 1. Open the subject’s entry file. Is the map one hop away?
-2. Open `map/CLAUDE.md`. Can it say what the colliding names mean without opening a card?
+2. Open `map/CONTEXT.md`. Can it say what the colliding names mean without opening a card?
 3. Open one object card. Does it cite source, state the why, and give a first-order waterfall?
 4. From `effects/CONTEXT.md`, can it name what a stated change hits and what it does not?
 5. Follow one `See` link. Does it land on source, not another essay?

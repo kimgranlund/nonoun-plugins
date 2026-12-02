@@ -24,7 +24,7 @@ an explicit unknown, rather than more generic methodology.
 | Does this rule or fact belong in the corpus, the entry, a skill or memory? | [Placement](entry-files.md#placement) |
 | Does unresolved domain meaning change which authority must be delivered, or its order? | [Semantic handoff](semantic-handoff.md) |
 | How should a route/delivery experiment be designed, or bundled replay results interpreted? | [Evaluation](evaluation.md) |
-| Did the host deliver what the corpus relies on it to load (entry, nested entry, import, skill listing, delegated agent)? | [Host adapter: Claude Code](hosts/claude-code.md) |
+| Did the host deliver what the corpus relies on it to load (entry, subdirectory entry, import, skill listing, delegated agent)? | [Host adapter: Claude Code](hosts/claude-code.md) |
 
 Keep the project's output format. If none fits a new artifact, the
 [gap analysis](../../templates/gap-analysis.md) and

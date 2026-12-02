@@ -2,7 +2,7 @@
 
 Load when writing, restructuring or reviewing a file an agent or person opens first: a repository's `AGENTS.md`, `CLAUDE.md` or `README.md`, a package's local entry, an `AUTHORING.md`, or a skill's `SKILL.md`. The principles behind it are in [the tier model](tier-model.md#entry-intent-and-ownership); the fill-in skeleton is [the local entry template](../../templates/local-entry.md).
 
-Contents: [Shape](#shape) · [Route table](#route-table) · [Contents line](#contents-line) · [Budgets](#budgets) · [Host and skill entries](#host-and-skill-entries) · [Placement](#placement) · [Anti-patterns](#anti-patterns) · [Enforcement ladder](#enforcement-ladder) · [Checks](#checks)
+Contents: [Shape](#shape) · [Route table](#route-table) · [Contents line](#contents-line) · [Budgets](#budgets) · [Host and skill entries](#host-and-skill-entries) · [Folder contracts](#folder-contracts) · [Placement](#placement) · [Anti-patterns](#anti-patterns) · [Enforcement ladder](#enforcement-ladder) · [Checks](#checks)
 
 ## Shape
 
@@ -42,8 +42,29 @@ A contents line lists the file's own sections as anchor links on one line (`Cont
 ## Host and skill entries
 
 - One canonical, tool-neutral entry (`AGENTS.md`); host files (`CLAUDE.md`, Codex instructions) import or point to it and add only host-specific facts.
-- A nested entry covers its own scope and links up to the root for shared rules; it never repeats them.
+- Only the root carries an entry file (plugin roots excepted); every other folder routes through its `CONTEXT.md` ([folder contracts](#folder-contracts)).
 - A skill's frontmatter `description` is its routing surface: what it does, when to use it, and the nearest cases it does not cover. Its body opens with purpose, contents and a route table, like any entry; trigger cases live in its eval suite.
+
+## Folder contracts
+
+This section is the one authority for where a folder's routing and rules live (the Full ICM rule). Other skills and
+templates link here instead of restating it.
+
+- **One root entry.** The repository or workspace root holds the canonical `AGENTS.md`; `CLAUDE.md` beside it imports
+  or points to it. No other folder has an entry file.
+- **A `CONTEXT.md` per working and hub folder.** It is that folder's contract: purpose, a route table, inputs, outputs
+  and the human check. A working folder holds two or more documents, directly or through subfolders it does not hand
+  to a child contract; a hub folder links the contracts of its child folders. A folder with one document gets no
+  contract: its parent links the document.
+- **No nested entry files, except plugin roots.** No nested `AGENTS.md` or `CLAUDE.md` below the root. A plugin root is
+  a package boundary that ships on its own, so it keeps its `AGENTS.md` (and a `CLAUDE.md` stub importing it).
+- **Every `CONTEXT.md` is reached by a route row**, in the root entry or in the parent folder's `CONTEXT.md`, with a
+  load condition. A contract no route names is never read.
+
+Why route rows and not host loading: Claude Code never loads a nested `CONTEXT.md` on its own, and it delivers a
+subdirectory `CLAUDE.md` only after a file there is read or written ([host adapter](hosts/claude-code.md)). Codex loads
+only the `AGENTS.md` chain from the root to the working directory and never reads `CLAUDE.md` or `CONTEXT.md` (observed
+live, 2026-12-02). A route row is the one path both hosts follow, before the first edit in the folder.
 
 ## Placement
 
@@ -54,7 +75,7 @@ decides. Take the first row that fits. The home is one place; every other surfac
 |---|---|---|
 | Must hold whatever the agent decides | A check that blocks or reports ([enforcement ladder](#enforcement-ladder)), with the rule stated once in its contract | Text is advisory on every host |
 | Applies to every task and every agent, delegated ones included | The root entry, or a file the host loads with it | Only the always-loaded set reaches every start |
-| Governs one scope or one kind of task | A contract in the corpus, reached by a route row with a load condition | A nested entry or a scoped rule may carry it too, but a host may deliver those only after the first read or write in the scope |
+| Governs one scope or one kind of task | A contract in the corpus (a folder's `CONTEXT.md`, [folder contracts](#folder-contracts)), reached by a route row with a load condition | No host loads a `CONTEXT.md` on its own, and a host delivers a scoped rule only after the first read or write in the scope |
 | Is a procedure used on some tasks, in more than one corpus | A skill; its description is its route | The body loads only on use |
 | Is about one person or one machine | The host's personal memory, or a local uncommitted file | It reaches no other person, machine or delegated agent |
 
