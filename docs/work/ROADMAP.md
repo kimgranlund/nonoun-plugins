@@ -9,6 +9,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | T-0912 | [0912-council-system-skill](0912-council-system-skill/handoff.md) | context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) | feature | L3 | P2 | none | 🟡 claimed (branch lane/T-0912-t0912) |
 | T-0913 | [0913-icm-layout-design](0913-icm-layout-design/handoff.md) | Design the Full ICM folder-context migration: readers, writers, CONTEXT.md shape, upgrade path, ticket split | spike | L3 | P2 | none | 🟡 claimed (branch lane/T-0913-t0913) |
 | T-0914 | [0914-icm-skills-align](0914-icm-skills-align/handoff.md) | context: context-system and icm-architect state one Full ICM folder-context rule | chore | L2 | P2 | none | ⏳ proposed |
+| T-0916 | [0916-corpus-kit-skill](0916-corpus-kit-skill/handoff.md) | context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus | feature | L3 | P2 | T-0912 | ⏳ proposed |
 
 Closed: 874 done, 30 dropped (git log or .NNNN-* folders)
 
