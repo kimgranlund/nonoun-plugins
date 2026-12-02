@@ -353,11 +353,16 @@ LINK = re.compile(r'\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)')
 IMPORT_LINE = re.compile(r'^@(\S+)\s*$')
 
 
-def _entry_paths(root):
+# A folder contract in the full ICM form (docs/specs/repo-onboarding/icm-layout.md). Read beside the legacy
+# AGENTS.md and CLAUDE.md pair; this release writes none.
+CONTRACT = 'CONTEXT.md'
+
+
+def _entry_paths(root, contracts=True):
     r = subprocess.run(['git', '-C', root, 'ls-files', '-z'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     paths = [p.decode('utf-8', 'surrogateescape') for p in r.stdout.split(b'\0')]
-    return sorted(p for p in paths if p.rsplit('/', 1)[-1] in ('AGENTS.md', 'CLAUDE.md')
-                  and os.path.isfile(os.path.join(root, p)))
+    names = ('AGENTS.md', 'CLAUDE.md') + ((CONTRACT,) if contracts else ())
+    return sorted(p for p in paths if p.rsplit('/', 1)[-1] in names and os.path.isfile(os.path.join(root, p)))
 
 
 def _targets(text, links=True):
@@ -372,15 +377,17 @@ def _targets(text, links=True):
                 yield m.group(1)
 
 
-def resolve_entries(root, check_import=True, check_links=True):
+def resolve_entries(root, check_import=True, check_links=True, contracts=True):
     """Problem lines for tracked entry files: an AGENTS.md without a CLAUDE.md importing it, and a link or
-    @import that names no file. The keyword switches exist only for the selftest's defective variants."""
+    @import that names no file. A CONTEXT.md needs no sibling, and an AGENTS.md beside one needs no CLAUDE.md
+    (setup plans no pair there). The keyword switches exist only for the selftest's defective variants."""
     problems = []
-    tracked = _entry_paths(root)
+    tracked = _entry_paths(root, contracts)
     for path in tracked:
         folder = path.rsplit('/', 1)[0] if '/' in path else ''
         name = path.rsplit('/', 1)[-1]
-        if name == 'AGENTS.md' and check_import:
+        beside = contracts and os.path.isfile(os.path.join(root, *(folder.split('/') if folder else []), CONTRACT))
+        if name == 'AGENTS.md' and check_import and not beside:
             sibling = (folder + '/' if folder else '') + 'CLAUDE.md'
             full = os.path.join(root, *sibling.split('/'))
             if not os.path.isfile(full) or not has_import(_read(full)):
@@ -583,7 +590,7 @@ PH_LOOSE = '<one link per loose document>'
 PH_TOPIC_DOCS = '<a link to README.md when it exists, then one link per document>'
 
 LAYOUT_PATH = 'docs/layout.md'
-NOT_DOCUMENTS = ('AGENTS.md', 'CLAUDE.md', 'README.md')
+NOT_DOCUMENTS = ('AGENTS.md', 'CLAUDE.md', 'README.md', CONTRACT)
 MARKDOWN = ('.md', '.markdown')
 ENTRY_THRESHOLD = 2
 ROOT_SIZE_TARGET = 60
@@ -593,9 +600,10 @@ Template = collections.namedtuple('Template', 'before block after')
 Template.__doc__ = 'One entry file: starter text before the block, the block text, starter text after it.'
 
 Model = collections.namedtuple('Model',
-                               'name topics homes loose readme nested roadmap notes archive tickets lanes work_home',
+                               'name topics homes loose readme nested roadmap notes archive tickets lanes work_home '
+                               'contracts',
                                defaults=((), '.sdlc/roadmap.md', '.sdlc/notes.md', '.sdlc/archive/', '.sdlc/',
-                                         '../<repo>.worktrees/', 'work/'))
+                                         '../<repo>.worktrees/', 'work/', frozenset()))
 Model.__doc__ = ('name: repository folder name. topics: list of Topic with one or more documents. '
                  'homes: list of Home that exist. loose: documents directly in docs/. '
                  'readme: docs/README.md exists. nested: list of Topic for a home, or a topic folder '
@@ -605,7 +613,9 @@ Model.__doc__ = ('name: repository folder name. topics: list of Topic with one o
                  'tickets: the ticket root, the same form, or None with no .sdlc/ folder (the block then '
                  'keeps no .sdlc/ line). lanes: the lane root as the block names it. work_home: the docs home '
                  'the docs/AGENTS.md table names for tickets: work/, or the layout\'s kind work home when the '
-                 'layout lists no work/ home (T-0857: tickets/ in a newly onboarded repo).')
+                 'layout lists no work/ home (T-0857: tickets/ in a newly onboarded repo). '
+                 'contracts: folders under docs/ (topic, home, or nested names) that hold a CONTEXT.md; a link to '
+                 'such a folder\'s entry names its CONTEXT.md.')
 NO_SDLC_LINE = 'SDLC tickets are not set up here: the repository has no `.sdlc/` folder.'
 Topic = collections.namedtuple('Topic', 'name docs readme')
 Home = collections.namedtuple('Home', 'path readme entry', defaults=(False,))
@@ -634,6 +644,11 @@ def _substitute(text, table):
         else:
             out.append(line)
     return ''.join(out)
+
+
+def _entry(model, folder):
+    """The entry file a link to folder (a name under docs/) names: CONTEXT.md when one exists there."""
+    return folder + '/' + (CONTRACT if folder.rstrip('/') in model.contracts else 'AGENTS.md')
 
 
 def _link(text, target):
@@ -688,14 +703,14 @@ def render_templates(model):
     topic_lines, home_lines, loose_lines = [], [], []
     for topic in model.topics:
         if len(topic.docs) >= ENTRY_THRESHOLD:
-            topic_lines.append(_link(topic.name + '/', topic.name + '/AGENTS.md'))
+            topic_lines.append(_link(topic.name + '/', _entry(model, topic.name)))
         else:
             topic_lines.append(_link(topic.name + '/' + topic.docs[0], topic.name + '/' + topic.docs[0]))
     for home in model.homes:
         if home.readme:
             home_lines.append(_link(home.path, home.path + 'README.md'))
         elif home.entry:
-            home_lines.append(_link(home.path, home.path + 'AGENTS.md'))
+            home_lines.append(_link(home.path, _entry(model, home.path.rstrip('/'))))
         else:
             home_lines.append('- `%s`' % home.path)
     for doc in model.loose:
@@ -720,7 +735,8 @@ def render_templates(model):
         links = [_link('README.md', 'README.md')] if topic.readme else []
         direct = [d for d in topic.docs if '/' not in d]
         subs = sorted({d.split('/', 1)[0] for d in topic.docs if '/' in d})
-        links.extend(_link(sub + '/', sub + '/AGENTS.md') for sub in subs if topic.name + '/' + sub in entries)
+        links.extend(_link(sub + '/', _entry(model, topic.name + '/' + sub)[len(topic.name) + 1:])
+                     for sub in subs if topic.name + '/' + sub in entries)
         loose_subs = [d for d in topic.docs if '/' in d and topic.name + '/' + d.split('/', 1)[0] not in entries]
         shown = (direct + loose_subs)[:NESTED_LINK_CAP]
         links.extend(_link(doc, doc) for doc in shown)
@@ -791,8 +807,10 @@ def build_model(root, layout, documents, sdlc_config=None):
                   for name in sorted(topics)]
     nested = _nested_topics(root, layout, documents)
     # plan never writes a frozen home's entry, so Contents links one only when it already exists.
+    contracts = frozenset(name for name in [t.name for t in topic_list] + [t.name for t in nested]
+                          if os.path.isfile(os.path.join(root, 'docs', *name.split('/'), CONTRACT)))
     entries = {t.name + '/' for t in nested if not _frozen(layout.frozen, 'docs/%s/AGENTS.md' % t.name)
-               or os.path.isfile(os.path.join(root, 'docs', t.name, 'AGENTS.md'))}
+               or t.name in contracts or os.path.isfile(os.path.join(root, 'docs', t.name, 'AGENTS.md'))}
     home_list = [Home(h, os.path.isfile(os.path.join(root, 'docs', h, 'README.md')), h in entries)
                  for h in homes if os.path.isdir(os.path.join(root, 'docs', h))]
     name = os.path.basename(os.path.normpath(root))
@@ -800,7 +818,7 @@ def build_model(root, layout, documents, sdlc_config=None):
         (h for h in layout.homes if (layout.kinds.get(h) or {}).get('kind') == 'work'), 'work/')
     return Model(name, topic_list, home_list, sorted(loose),
                  os.path.isfile(os.path.join(root, 'docs', 'README.md')), nested, *_sdlc_paths(root, sdlc_config),
-                 _lane_root(root), work_home)
+                 _lane_root(root), work_home, contracts)
 
 
 def _sdlc_paths(root, config_text=None):
@@ -1051,7 +1069,8 @@ def ticket_root_change(root):
     return Change(SDLC_CONFIG_PATH, None, 'create', 'missing', None, ONBOARD_CONFIG_LINE + '\n', [])
 
 
-Impl = collections.namedtuple('Impl', 'render wrap rows find_block labels preflight refresh settings ticket_root')
+Impl = collections.namedtuple('Impl', 'render wrap rows find_block labels preflight refresh settings ticket_root '
+                              'contracts', defaults=(True,))
 REAL = Impl(render_templates, wrap_block, ROWS, find_block, LABELS, True, is_refresh, settings_change,
             ticket_root_change)
 
@@ -1148,6 +1167,14 @@ def _entry_change(root, path, tmpl, impl, force):
     return Change(path, row, action, impl.labels[row], text, new, notes)
 
 
+def _contract_for(root, path):
+    """<folder>/CONTEXT.md when path is an AGENTS.md or CLAUDE.md under docs/ whose folder holds a CONTEXT.md."""
+    folder, _, name = path.rpartition('/')
+    if not (folder == 'docs' or folder.startswith('docs/')) or name not in ('AGENTS.md', 'CLAUDE.md'):
+        return None
+    return folder + '/' + CONTRACT if os.path.isfile(os.path.join(root, *folder.split('/'), CONTRACT)) else None
+
+
 def plan(root, impl=None, force=False, sdlc_config=None):
     """Every managed file's Change, computed before anything is written. sdlc_config: see build_model.
 
@@ -1165,11 +1192,19 @@ def plan(root, impl=None, force=False, sdlc_config=None):
         layout = _parse_layout_text(layout_text, LAYOUT_PATH)
     model = build_model(root, layout, list_documents(root), sdlc_config)
     targets = [(p, t) for p, t in impl.render(model).items() if not _frozen(layout.frozen, p)]
+    present = []
+    if impl.contracts:  # dual-read: a docs/ folder holding a CONTEXT.md plans no pair and is present
+        for p, _ in targets:
+            c = _contract_for(root, p)
+            if c and c not in present:
+                present.append(c)
+        targets = [(p, t) for p, t in targets if not _contract_for(root, p)]
     with_layout = not _frozen(layout.frozen, LAYOUT_PATH)
     if impl.preflight:
         for path in [p for p, _ in targets] + ([LAYOUT_PATH] if with_layout else []):
             _preflight(root, path)
     changes = [_entry_change(root, p, t, impl, force) for p, t in targets]
+    changes.extend(Change(p, None, 'none', 'present', None, None, []) for p in present)
     if with_layout:
         if os.path.lexists(layout_full):
             changes.append(Change(LAYOUT_PATH, None, 'none', 'present', None, None, []))
@@ -1705,6 +1740,41 @@ def gate_nested_entries(impl):
         expect(rc == 0, 'nested fixture: check after setup exited %d: %s %s' % (rc, out.strip(), err.strip()))
 
 
+def _render_ignoring_contracts(model):
+    """Defect variant: links every folder's AGENTS.md even where a CONTEXT.md is the entry."""
+    return render_templates(model._replace(contracts=frozenset()))
+
+
+def gate_context_contract(impl):
+    """T-0918 dual-read: a docs/ folder holding a CONTEXT.md plans no AGENTS.md or CLAUDE.md, check labels it
+    present, its parent links it, and nothing is written to it. Negative control: the same folder with neither
+    file is missing."""
+    contract = '# setup\n\nHand-written contract.\n\n- [one.md](one.md)\n'
+    files = dict(NESTED_DOCS, **{'docs/guides/setup/CONTEXT.md': contract, 'docs/reports/CONTEXT.md': '# reports\n'})
+    with _fixture(files, track=sorted(files)) as root:
+        expect('docs/guides/setup/CONTEXT.md' not in list_documents(root), 'CONTEXT.md counted as a document')
+        rc, out, err = _call(run_setup, root, impl, init=True)
+        expect(rc == 0, 'contract fixture: setup exited %d: %s' % (rc, err.strip()))
+        created = _files(root)
+        for gone in ('docs/guides/setup/AGENTS.md', 'docs/guides/setup/CLAUDE.md'):
+            expect(gone not in created, 'contract fixture: setup created %s beside a CONTEXT.md' % gone)
+        expect(_text(root, 'docs/guides/setup/CONTEXT.md') == contract, 'contract fixture: setup wrote to CONTEXT.md')
+        _, block, _ = _parts(_text(root, 'docs/guides/AGENTS.md'), 'docs/guides/AGENTS.md')
+        expect('- [setup/](setup/CONTEXT.md)' in block.text, 'contract fixture: the home block is %r' % block.text)
+        _, block, _ = _parts(_text(root, 'docs/AGENTS.md'), 'docs/AGENTS.md')
+        expect('- [reports/](reports/CONTEXT.md)' in block.text,
+               'contract fixture: docs/AGENTS.md does not link the frozen home\'s CONTEXT.md: %r' % block.text)
+        rc, out, err = _call(run_check, root, impl)
+        expect(rc == 0, 'contract fixture: check exited %d:\n%s%s' % (rc, out, err))
+        expect('present docs/guides/setup/CONTEXT.md' in out.splitlines(), 'contract fixture: check printed %r' % out)
+        expect('docs/guides/setup/AGENTS.md' not in out, 'contract fixture: check planned the pair: %r' % out)
+        os.remove(os.path.join(root, 'docs', 'guides', 'setup', 'CONTEXT.md'))
+        rc, out, err = _call(run_check, root, impl)
+        lines = out.splitlines()
+        expect(rc != 0 and all('missing docs/guides/setup/' + n in lines for n in ('AGENTS.md', 'CLAUDE.md')),
+               'negative control: a folder with neither file checked %d:\n%s' % (rc, out))
+
+
 def gate_preserve(impl):
     older = _region(TEMPLATE_VERSION, 'an older stub\n')
     user = {
@@ -1860,14 +1930,16 @@ def gate_malformed_markers(impl):
 
 def gate_entry_resolver(resolve):
     good = {'AGENTS.md': '# A\n[sub](sub/AGENTS.md)\n[web](https://x.y/z) [anchor](#top)\n```\n[fenced](nope.md)\n```\n',
-            'CLAUDE.md': '@AGENTS.md\n', 'sub/AGENTS.md': '# S\n[up](../AGENTS.md#a)\n', 'sub/CLAUDE.md': '@AGENTS.md\n'}
+            'CLAUDE.md': '@AGENTS.md\n', 'sub/AGENTS.md': '# S\n[up](../AGENTS.md#a)\n',
+            'sub/CLAUDE.md': '@AGENTS.md\n', 'ctx/CONTEXT.md': '# C\n[up](../AGENTS.md)\n', 'mixed/CONTEXT.md': '# M\n', 'mixed/AGENTS.md': '# M\n'}
     tracked = tuple(good)
     with _fixture(good, tracked) as root:
         expect(resolve(root) == [], 'positive fixture reported %r' % resolve(root))
     bad = [('no CLAUDE.md', {'sub/CLAUDE.md': None}, 'no-import sub/CLAUDE.md'),
            ('CLAUDE.md without the import', {'sub/CLAUDE.md': '# mine\n'}, 'no-import sub/CLAUDE.md'),
            ('broken link', {'AGENTS.md': '[gone](missing.md)\n'}, 'broken-link AGENTS.md: missing.md'),
-           ('broken import', {'CLAUDE.md': '@AGENTS.md\n@nope.md\n'}, 'broken-link CLAUDE.md: nope.md')]
+           ('broken import', {'CLAUDE.md': '@AGENTS.md\n@nope.md\n'}, 'broken-link CLAUDE.md: nope.md'),
+           ('broken CONTEXT.md link', {'ctx/CONTEXT.md': '[gone](gone.md)\n'}, 'broken-link ctx/CONTEXT.md: gone.md')]
     for label, change, want in bad:
         files = dict(good)
         for k, v in change.items():
@@ -2327,6 +2399,7 @@ GATES = [
     ('entry-resolver', gate_entry_resolver, resolve_entries, [
         ('skips the CLAUDE.md import rule', functools.partial(resolve_entries, check_import=False)),
         ('skips the link rule', functools.partial(resolve_entries, check_links=False)),
+        ('ignores CONTEXT.md', functools.partial(resolve_entries, contracts=False)),
     ]),
     ('layout-parsing', gate_layout_parsing, parse_layout, [
         ('skips the list-line form rule', functools.partial(_parse_layout, skip=frozenset({'form'}))),
@@ -2362,6 +2435,10 @@ GATES = [
         ('creates no entry for a home or a topic under a home', REAL._replace(render=_render_without_nested)),
         ('creates an entry for a home with one document', REAL._replace(render=_render_nested_for_every_home)),
         ('links the entry of a frozen home', REAL._replace(render=_render_linking_frozen_entries)),
+    ]),
+    ('context-contract', gate_context_contract, REAL, [
+        ('plans the pair beside a CONTEXT.md', REAL._replace(contracts=False)),
+        ('links AGENTS.md where a CONTEXT.md is the entry', REAL._replace(render=_render_ignoring_contracts)),
     ]),
     ('preserve', gate_preserve, REAL, [
         ('template variant writes outside the markers', REAL._replace(wrap=_wrap_writing_outside)),
