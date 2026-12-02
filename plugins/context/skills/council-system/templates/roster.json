@@ -1,0 +1,70 @@
+{
+  "council": "api-design-review",
+  "version": 1,
+  "seats": [
+    {
+      "id": "consumer-ergonomics",
+      "name": "Consumer ergonomics",
+      "kind": "lens",
+      "focus": "Whether a first-time client developer can call the API correctly from the docs alone.",
+      "persona": "seats/consumer-ergonomics.md",
+      "status": "active",
+      "since": "YYYY-MM-DD"
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "kind": "lens",
+      "focus": "Authentication, authorization and data exposure in every endpoint and error.",
+      "persona": "seats/security.md",
+      "status": "active",
+      "since": "YYYY-MM-DD"
+    },
+    {
+      "id": "evolution",
+      "name": "Evolution",
+      "kind": "lens",
+      "focus": "Whether the design can change without breaking existing clients.",
+      "persona": "seats/evolution.md",
+      "status": "active",
+      "since": "YYYY-MM-DD"
+    },
+    {
+      "id": "operability",
+      "name": "Operability",
+      "kind": "lens",
+      "focus": "Rate limits, idempotency, observability and failure modes under load.",
+      "persona": "seats/operability.md",
+      "status": "active",
+      "since": "YYYY-MM-DD"
+    },
+    {
+      "id": "data-modeling",
+      "name": "Data modeling",
+      "kind": "lens",
+      "focus": "Resource boundaries, naming and consistency of types across endpoints.",
+      "persona": null,
+      "status": "vacant",
+      "since": "YYYY-MM-DD"
+    }
+  ],
+  "subcouncils": [
+    {
+      "id": "client-facing",
+      "lead": "consumer-ergonomics",
+      "seats": ["consumer-ergonomics", "evolution"]
+    },
+    {
+      "id": "platform",
+      "lead": "operability",
+      "seats": ["security", "operability"]
+    }
+  ],
+  "groups": [
+    {
+      "id": "pre-release",
+      "purpose": "Every lens that can block a public release.",
+      "seats": ["security", "evolution", "consumer-ergonomics"]
+    }
+  ]
+}
