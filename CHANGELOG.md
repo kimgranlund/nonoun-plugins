@@ -10,6 +10,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `context`: new `council-system` skill for authoring a council system: intake, seats, the roster as data, protocols, convergence, dissent, the trust boundary, enforcement, calibration, hosts and workflows, with roster and council templates (T-0912).
 - Design: `docs/specs/repo-onboarding/icm-layout.md` plans the move to Full ICM folder contracts (one root entry, `CONTEXT.md` per hub and working folder, plugin roots excepted) without breaking repos onboarded with 1.0.21 (T-0913).
 - `context`: new `corpus-kit` kit-authoring skill for plugins that build, evaluate and export a managed corpus: intake, the corpus model, the kit's jobs, the result home, stamping with provenance, hosts, upgrades and a review checklist. Run over `brand-design` at `v1.0.20`, the checklist flags the four defects found by hand in T-0900, T-0903, T-0910 and T-0915 (T-0916).
+- `context`: `context-system`'s `entry-files.md` states the Full ICM folder-contract rule once: one root entry, a `CONTEXT.md` per working and hub folder, no nested entry files except plugin roots, and a route row to every `CONTEXT.md`, since neither Claude Code nor Codex loads one on its own. `icm-architect` cites it (T-0914).
 
 ## [1.0.22] - 2026-12-02
 
