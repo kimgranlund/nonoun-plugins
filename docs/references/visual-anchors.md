@@ -1,6 +1,6 @@
 # Visual anchors
 
-The closed emoji set for chat replies of the author agent and the session `report`. One anchor per line, first character of the line, followed by the item and the reason. The set carries meaning only. It is not used in code, commit messages, tickets or documents. `rag-board` uses the same four state glyphs. Source of the rule: `.claude/agents/nonoun-author.md` (Output, line 3) and `docs/planning/author-output-block-draft.md`.
+This file is the repository's examples table for the closed emoji set; it does not define the set. The authority is the shipped talk block of [`plugins/sdlc/output-styles/sdlc-feed.md`](../../plugins/sdlc/output-styles/sdlc-feed.md), the lines between `<!-- sdlc:talk:start -->` and `<!-- sdlc:talk:end -->` (rule 3 holds the set). The sdlc `factory`, `hybrid` and `live` agents and `.claude/agents/nonoun-author.md` carry that block byte for byte, and `plugins/sdlc/scripts/check.py` item 62 fails on any difference. A change to the set is made in the block first, then here. One anchor per line, first character of the line, followed by the item and the reason. The set carries meaning only. It is not used in code, commit messages, tickets or documents. `rag-board` uses the same four state glyphs. The rule's history is `docs/planning/author-output-block-draft.md`.
 
 | Group | Anchor | Means | Example line |
 |---|---|---|---|

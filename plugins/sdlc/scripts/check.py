@@ -262,6 +262,11 @@
    lets the generate mode edit and the other denies it. No hook holds the rule that plan and review never edit: the role
    contract does, which is why the phrase is required here. Negative controls: each phrase removed, the role removed from
    WRITERS, the role added to the SDLC_READONLY_ROLES line, and a _role.sh with no such line must each be flagged.
+62. Session talk block (T-0908): output-styles/sdlc-feed.md holds exactly one non-empty block between the `<!-- sdlc:talk:start -->` and
+   `<!-- sdlc:talk:end -->` marker lines; agents/factory.md, agents/hybrid.md and agents/live.md hold the same block byte for byte inside `## How you talk`,
+   (from the repository root) .claude/agents/nonoun-author.md holds it inside `## Output`, and the generated sdlc-factory-l1, sdlc-hybrid-l1 and
+   sdlc-live-l1 Codex agents carry it in developer_instructions. Negative controls: one changed character in each copy, the source's start marker
+   removed, an empty source block, a second block in a copy, the block moved out of its section, and the block removed from one Codex agent must each be flagged.
 """
 import os, re, sys, json, pathlib, subprocess, tempfile, shutil
 
@@ -1676,6 +1681,53 @@ if not _hint_new('handoff', 'H-6', _hk.replace('## Arguments', '## Other')): err
 if not _hint_new('handoff', 'H-6', _hk + _HT): errors.append('check.py: argument hints negative control not flagged for H-6: a reader with two headings')
 if not _hint_new('handoff', 'H-6', _hk.replace(HINT_TABLE, '| Argument | Meaning |')): errors.append('check.py: argument hints negative control not flagged for H-6: a table with another header row')
 if not _hint_new('checking-rules', 'H-7', _hs['checking-rules'].replace('---\n', '---\nargument-hint: "<x>"\n', 1)): errors.append('check.py: argument hints negative control not flagged for H-7: a reference skill with a hint')
+# Session talk block (docstring item 62, T-0908): the session agents' talk rules live once in the sdlc-feed style and are copied byte for byte.
+TALK_START, TALK_END, TALK_SRC = '<!-- sdlc:talk:start -->', '<!-- sdlc:talk:end -->', 'output-styles/sdlc-feed.md'
+TALK_COPIES = (('agents/factory.md', '## How you talk'), ('agents/hybrid.md', '## How you talk'), ('agents/live.md', '## How you talk'),
+               ('.claude/agents/nonoun-author.md', '## Output'))
+TALK_CODEX = tuple(f'adapters/codex/agents/sdlc-{s}-l1.toml' for s in ('factory', 'hybrid', 'live'))
+def talk_block(text):
+    """The block, both marker lines included, or None unless each marker line occurs once, start before end, with text between."""
+    lines = text.splitlines(keepends=True)
+    s = [i for i, l in enumerate(lines) if l.rstrip('\n') == TALK_START]
+    e = [i for i, l in enumerate(lines) if l.rstrip('\n') == TALK_END]
+    if len(s) != 1 or len(e) != 1 or e[0] - s[0] < 2: return None
+    return ''.join(lines[s[0]:e[0] + 1])
+def _talk_section(text, head):
+    m = re.search(r'(?ms)^%s\n(.*?)(?=^## |\Z)' % re.escape(head), text)
+    return m.group(1) if m else ''
+def _toml_instructions(text):
+    m = re.search(r'(?m)^developer_instructions = (".*")$', text)
+    try: return json.loads(m.group(1)) if m else ''
+    except ValueError: return ''
+def talk_bad(texts):
+    src = talk_block(texts.get(TALK_SRC, ''))
+    if src is None: return [f'{TALK_SRC}: no single non-empty {TALK_START} to {TALK_END} block']
+    out = []
+    for rel, head in TALK_COPIES:
+        got = talk_block(texts.get(rel, ''))
+        if got is None: out.append(f'{rel}: no single talk block')
+        elif got != src: out.append(f'{rel}: talk block differs from {TALK_SRC}; copy it byte for byte')
+        elif src not in _talk_section(texts[rel], head): out.append(f'{rel}: talk block is not inside its {head} section')
+    out += [f'{rel}: developer_instructions lack the talk block; run codex_roles.py generate' for rel in TALK_CODEX
+            if src.rstrip('\n') not in _toml_instructions(texts.get(rel, ''))]
+    return out
+_tk = {rel: _rd(root.resolve().parent.parent/rel) if rel.startswith('.claude/') else _rd(root/rel) for rel in (TALK_SRC,) + tuple(r for r, _ in TALK_COPIES) + TALK_CODEX}
+errors.extend(f'check.py: session talk block: {m}' for m in talk_bad(_tk))
+_tb = talk_block(_tk[TALK_SRC]) or ''
+def _talk_flip(text):
+    """One character of the block changed, in the middle of its first rule line."""
+    k = text.index(_tb) + len(TALK_START) + 10
+    return text[:k] + chr(ord(text[k]) ^ 1) + text[k + 1:]
+if _tb and not talk_bad(_tk):
+    for _rel, _head in TALK_COPIES:
+        if not talk_bad(dict(_tk, **{_rel: _talk_flip(_tk[_rel])})): errors.append(f'check.py: session talk block negative control not flagged for one changed character in {_rel}')
+    if not talk_bad(dict(_tk, **{TALK_SRC: _tk[TALK_SRC].replace(TALK_START + '\n', '')})): errors.append('check.py: session talk block negative control not flagged for a missing source start marker')
+    if not talk_bad({r: v.replace(_tb, TALK_START + '\n' + TALK_END + '\n') for r, v in _tk.items()}): errors.append('check.py: session talk block negative control not flagged for an empty block')
+    if not talk_bad(dict(_tk, **{'agents/live.md': _tk['agents/live.md'] + '\n' + _tb})): errors.append('check.py: session talk block negative control not flagged for a second block in a copy')
+    _fm = _tk['agents/factory.md'].replace(_tb, '')
+    if not talk_bad(dict(_tk, **{'agents/factory.md': _fm.replace('\n## ', '\n' + _tb + '\n## ', 1)})): errors.append('check.py: session talk block negative control not flagged for the block outside its section')
+    if not talk_bad(dict(_tk, **{TALK_CODEX[2]: _tk[TALK_CODEX[2]].replace(json.dumps(_tb.rstrip('\n'), ensure_ascii=False)[1:-1], '')})): errors.append('check.py: session talk block negative control not flagged for a Codex agent without the block')
 for e in errors: print('FAIL', e)
 print(f'{"FAIL" if errors else "ok"}: {len(run)} role levels, {len(agents)} agents, {len(GENERATED)} generated definitions checked')
 sys.exit(1 if errors else 0)
