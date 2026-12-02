@@ -4,7 +4,18 @@ The `docs/` tree moves from a nested `AGENTS.md` plus `CLAUDE.md` stub per folde
 
 Status: design for review (T-0913, 2026-12-02). No code changes with it. It amends [the onboarding design](design.md) once its tickets land.
 
-Contents: [Terms](#terms) · [Readers and writers](#readers-and-writers) · [CONTEXT.md shapes](#contextmd-shapes) · [What stops loading](#what-stops-loading) · [Upgrade path](#upgrade-path) · [Standing authorization](#standing-authorization) · [Ticket split](#ticket-split) · [Open questions](#open-questions)
+Contents: [Decisions](#decisions-2026-12-02) · [Terms](#terms) · [Readers and writers](#readers-and-writers) · [CONTEXT.md shapes](#contextmd-shapes) · [What stops loading](#what-stops-loading) · [Upgrade path](#upgrade-path) · [Standing authorization](#standing-authorization) · [Ticket split](#ticket-split) · [Open questions](#open-questions)
+
+## Decisions (2026-12-02)
+
+The maintainer's answers to the open questions, which override any text below that disagrees:
+
+1. Plugin entries: keep `plugins/*/AGENTS.md` and their stubs as the one exception. Plugin roots are package boundaries, so the rule is "no nested `AGENTS.md` except plugin roots", and the line `onboard.py:433` ships to consumers stays valid.
+2. `.sdlc/AGENTS.md`: rename to `.sdlc/CONTEXT.md` (ticket T9 below), with a permanent forwarding `AGENTS.md` for the write-once handoffs that cite `router: .sdlc/AGENTS.md`.
+3. Mailbox and supervisor: move `.sdlc/messages/AGENTS.md` and `.sdlc/supervisor/`'s pair to `CONTEXT.md` (ticket T10), with a forwarding file for old messages, which are run records and are never rewritten.
+4. Skill-internal entries: rename `context-fog-of-war`'s `AGENTS.md` and `updates-log/AGENTS.md`, and `closed-loop-run`'s `updates-log/AGENTS.md`, to `CONTEXT.md` (ticket T11), recording each against its upstream source notes.
+
+Added tickets: T9 (L3, after T6), T10 (L3, after T6), T11 (L1, any time; not in parallel with another `plugins/context` lane).
 
 ## Terms
 
