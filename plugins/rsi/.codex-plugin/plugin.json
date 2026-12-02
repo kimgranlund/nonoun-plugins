@@ -12,7 +12,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Adia RSI",
+    "displayName": "RSI",
     "shortDescription": "RSI framework for reflective, verified, multi-agent deliberation on problems with no cheap formal verifier."
   }
 }
