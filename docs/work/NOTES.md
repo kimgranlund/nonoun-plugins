@@ -1291,3 +1291,11 @@
 ## T-0929: onboard: a declared docs/CONTEXT.md links each home's CONTEXT.md, not its README (2026-12-02)
 
 - note: red-checkpoint deviation check printed no `process deviation:` lines; no `(red)` criteria in the handoff.
+
+## T-0926: ICM T10: Move the mailbox protocol and the supervisor pair to CONTEXT.md with a forwarder (2026-12-02)
+
+- decide: plugins/sdlc/scripts/messages.py:876 `protocol_of` follows the declaration, not the files on disk. In a repo declared after its mailbox exists, an `expire` no-reply notice (`messages.py:1366`) is stamped `.sdlc/messages/CONTEXT.md` before any send, reply or roadmap has written that file. Observed: the notice in `new/alice/` held `protocol: .sdlc/messages/CONTEXT.md` while `ls .sdlc/messages/CONTEXT.md` said no such file. By code, not by a watcher run, the wake prompt at `plugins/sdlc/scripts/supervisor.py:1110` names the same missing file in that window. The next send or reply closes it.
+- decide: plugins/sdlc/scripts/messages.py:621 a reader one release back refuses a `CONTEXT.md`-stamped message, and its `list` then fails for the whole mailbox (observed: pre-build `messages.py list` on the declared mailbox printed `protocol is not .sdlc/messages/AGENTS.md`). The design's skew rule (docs/specs/repo-onboarding/icm-layout.md:173) asks only for the dual-read release (T1 to T3), which does not read the new value, so a shared mailbox needs every host on this release before the repo is declared.
+- note: plugins/sdlc/skills/agent/SKILL.md:31 and plugins/sdlc/scripts/tickets.py:2933 still name `messages/AGENTS.md`; in a declared repo that path is the forwarder, so both resolve (tickets.py belongs to T-0930).
+- note: plugins/sdlc/scripts/supervisor.py:384 a legacy `.sdlc/supervisor/` pair in a repo that becomes declared is kept and no longer refreshed, with no forwarder (the design names a forwarder for the mailbox only), so the old `AGENTS.md` goes stale beside `CONTEXT.md`.
+- note: .sdlc/runtime/tasks/0926-icm-t10-move-the-mailbox-protocol-and-the-superv/0926-solo-L3.dispatch.json:1 the artifacts dir held no builder or solo result file, so this verdict rests on the diff against base 249242a1 and the runs above; `redck.py deviations` printed nothing.
