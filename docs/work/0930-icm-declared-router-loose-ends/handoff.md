@@ -29,6 +29,8 @@ From `.sdlc/runtime/tasks/0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m/v
 - `docs/references/sdlc-internals.md:196` and `wtroot.py:331` say roles read `.sdlc/AGENTS.md`.
 
 - From T-0926's report (mailbox, lane T-0926): `tickets.py:2933` (router Mailbox line) and `:376` (docstring), `skills/agent/SKILL.md:31` and `docs/planning/watcher-design.md` D4 still name `.sdlc/messages/AGENTS.md`; after a switch the legacy mailbox stage pairs and the supervisor pair stay on disk unmanaged.
+- From T-0926's verifier (`verifier-L3.md` § Notes, lane T-0926): `messages.py:876` `protocol_of` follows the declaration, not the files on disk, so in a repo declared after its mailbox exists an `expire` notice (`:1366`) is stamped `CONTEXT.md` before that file exists.
+
 ## Context
 - Design and decisions: `docs/specs/repo-onboarding/icm-layout.md` § Decisions 2. Old handoffs and messages are never rewritten.
 
