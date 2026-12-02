@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+## [1.0.20] - 2026-12-02
+
+Report: [docs/reports/2026-12-02-release-1-0-20.md](docs/reports/2026-12-02-release-1-0-20.md). Marketplace release: two new plugins, `brand-design` 0.11.9 and `rsi` 0.2.8; `sdlc` 1.1.2, `context` 0.8.1, `design` 0.10.2 and `dev-tools` 0.1.1 are unchanged. Three tickets (T-0897, T-0898, T-0899).
+
 ### Added
 
 - `brand-design` 0.11.9 joins the marketplace as its fifth plugin, imported from `kimgranlund/claude-plugins@5f9819b8` with skills, agents, scripts and the `brand-corpus` MCP unchanged: a Muse, a maker and a 14-critic named council (`check-brand-council`, `council-rules`, `make-council`, `make-critic`). The agents and the MCP are Claude Code only (T-0897).
