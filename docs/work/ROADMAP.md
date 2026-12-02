@@ -7,7 +7,6 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0914 | [0914-icm-skills-align](0914-icm-skills-align/handoff.md) | context: context-system and icm-architect state one Full ICM folder-context rule | chore | L2 | P2 | none | ⏳ proposed |
-| T-0916 | [0916-corpus-kit-skill](0916-corpus-kit-skill/handoff.md) | context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus | feature | L3 | P2 | T-0912 | 🟡 claimed (branch lane/T-0916-t0916) |
 | T-0917 | [0917-icm-t1-docs-check-and-entry-tuples-dual-read-co](0917-icm-t1-docs-check-and-entry-tuples-dual-read-co/handoff.md) | ICM T1: docs_check and entry tuples dual-read CONTEXT.md | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0917-t0917) |
 | T-0918 | [0918-icm-t2-onboard-check-reads-context-md](0918-icm-t2-onboard-check-reads-context-md/handoff.md) | ICM T2: onboard check reads CONTEXT.md | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0918-t0918) |
 | T-0919 | [0919-icm-t3-skill-routes-lane-owners-read-first-and](0919-icm-t3-skill-routes-lane-owners-read-first-and/handoff.md) | ICM T3: Skill routes, lane owners, Read first and lane guidance accept CONTEXT.md | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0919-t0919) |
@@ -20,7 +19,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | T-0927 | [0927-icm-t11-rename-skill-internal-agents-md-notes-to](0927-icm-t11-rename-skill-internal-agents-md-notes-to/handoff.md) | ICM T11: Rename skill-internal AGENTS.md notes to CONTEXT.md | feature | L1 | P2 | none | ⏳ proposed |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914 | ⏳ proposed |
 
-Closed: 876 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 877 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
@@ -168,3 +167,5 @@ Closed: 876 done, 30 dropped (git log or .NNNN-* folders)
 - decide: plugins/sdlc/output-styles/sdlc-feed.md:20 is the nearest rule left for two lines the build dropped from the style and the agents: "Never narrate what you are about to do ... or what you are not doing" and "One status line per item". Rule 9 covers preamble only. `git grep` over all tracked files finds neither line any more. (from T-0908: sdlc session agents talk in the nonoun-author format, from one checked source (2026-12-02))
 - decide: plugins/context/skills/council-system/SKILL.md:185 to 188 (Workflows) gives no condition for having or skipping an entry point, and "when to choose" coverage is uneven elsewhere (the three moderator forms at L85, validator and tool denial at L141-142). The Intent asks for it per option; the criterion does not. (from T-0912: context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) (2026-12-02))
 - decide: plugins/context/AGENTS.md:14 says "names no other council plugin"; it names neither plugin, but the user decision was that the two councils are never referenced. (from T-0912: context: council-system skill for authoring council systems (roles, rules, protocols, workflows, rosters) (2026-12-02))
+- decide: plugins/context/skills/corpus-kit/SKILL.md:82 asks for the kit's authorship line ("authored with `context:corpus-kit`"), as do :39 and :54, yet both live plans on the final text (`behave-2.result.md` and my rerun) omit it; the handoff Context wants a guided kit to record which skill authored it. (from T-0916: context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus (2026-12-02))
+- decide: docs/specs/systems/taxonomy.md:84 the `context` row still says "authoring skills" and :81 says "domain skills", the level names section 4 replaced with System and Knowledge; `docs/README.md:12` also says "authoring skills". (from T-0916: context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus (2026-12-02))

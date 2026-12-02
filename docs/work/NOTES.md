@@ -1237,3 +1237,9 @@
 - note: `docs/specs/repo-onboarding/icm-layout.md:203` says `.sdlc/messages/` has 10 tracked files, but `git ls-files .sdlc/messages` lists 9.
 - note: `docs/specs/repo-onboarding/icm-layout.md:202` says 725 tracked handoffs carry `router: .sdlc/AGENTS.md`. `git grep -l` over `*.md` finds 722, or 714 outside `docs/reports`. The "10 open" figure was not re-derived. These are approximate and do not change the cost conclusion.
 - note: The probe fixture sits in the main checkout's git-ignored runtime folder, and the logged paths point there. The files are present under the lane tree's task folder, so the doc's relative citations resolve.
+
+## T-0916: context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus (2026-12-02)
+
+- decide: plugins/context/skills/corpus-kit/SKILL.md:82 asks for the kit's authorship line ("authored with `context:corpus-kit`"), as do :39 and :54, yet both live plans on the final text (`behave-2.result.md` and my rerun) omit it; the handoff Context wants a guided kit to record which skill authored it.
+- decide: docs/specs/systems/taxonomy.md:84 the `context` row still says "authoring skills" and :81 says "domain skills", the level names section 4 replaced with System and Knowledge; `docs/README.md:12` also says "authoring skills".
+- note: plugins/context/skills/corpus-kit/SKILL.md:3 the description is 1021 of 1024 characters, so the next wording change can trip check-packaging.

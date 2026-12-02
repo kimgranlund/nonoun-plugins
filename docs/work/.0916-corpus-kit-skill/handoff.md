@@ -2,7 +2,7 @@
 id: T-0916
 title: "context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0912]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -49,3 +49,17 @@ The `context` plugin ships `corpus-kit`, a kit-authoring skill (taxonomy level 3
 - Behavioural run: one live `claude -p` session with `--plugin-dir plugins/context`, `--setting-sources project`, a non-brand subject (for example "plan a kit that builds and exports a product research corpus as an installable plugin"), capped at `--max-turns 12` so it reaches a plan; record the transcript path and whether the plan covers areas 1 to 7.
 - Routing: that session's first skill call is `corpus-kit`; plus three near-miss asks (an ICM workspace for one folder, a review council, and a UI component kit with `--plugin-dir plugins/design` also loaded) that must not pick `corpus-kit`; record each pick.
 - `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L3 · verdict: closed by reason (delivered by the solo agent (level L3); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L3 (fable) · base: 31405009a82f
+- Changed: see commits
+- Commits: ba1aed3 T-0916: context: corpus-kit, a kit-authoring skill for plugins that build and manage a corpus; 2962da0 T-0916: record lane T-0916-t0916
+- Check: 1 `plugins/context/skills/corpus-kit/SKILL.md` covers the eight areas with decisions, options and p...: pass
+- Check: 2 Retrospective over `plugins/brand-design` at tag `v1.0.20`, recording which checklist items flag ...: pass
+- Check: 3 Behavioural run: one live `claude -p` session with `--plugin-dir plugins/context`, `--setting-sou...: pass
+- Check: 4 Routing: that session's first skill call is `corpus-kit`; three near-miss asks must not pick it; ...: pass
+- Check: 5 `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` report...: pass
+- Follow-up: decide: plugins/context/skills/corpus-kit/SKILL.md:82 asks for the kit's... -> notes.md
+- Follow-up: decide: docs/specs/systems/taxonomy.md:84 the context row still says... -> notes.md
+- Follow-up: note: plugins/context/skills/corpus-kit/SKILL.md:3 the description is... -> notes.md
