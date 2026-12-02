@@ -7,6 +7,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 ### Fixed
 
 - `brand-design`: `make-council` and `make-critic` keep an independent check without the `harness` plugin. When `harness:skill-checker`, `agent-checker` or `wording-checker` is missing, the step sends the files to a fresh sub-agent that did not write them; a self-review remains only in Project single-context mode (T-0900).
+- `brand-design`: the `brand-corpus` MCP starts under Codex. Codex gets its own `.codex-mcp.json` (a plugin-relative command, `BRAND_CORPUS_DIR` passed through); Claude Code keeps `.mcp.json` unchanged. Codex evidence for both new plugins is in `docs/references/plugin-compatibility.md` (T-0901, T-0903).
 
 ## [1.0.20] - 2026-12-02
 
