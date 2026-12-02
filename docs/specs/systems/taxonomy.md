@@ -59,7 +59,19 @@ An agentic repo is the case where the line folds: the kit that created it is its
 
 ## 4. Authoring skills
 
-An authoring skill produces a system rather than an answer: `context:icm-architect` (workspaces), `context:context-system` (entry files, manifests, registries, route tests), `context:generative-systems`, the planned `context:council-system` (T-0912), and `brand-design:make-council` for critique councils. General authoring skills belong in `context`; a domain plugin keeps only the authoring that is specific to its own kit.
+Skills sit at three levels, by what they produce.
+
+| Level | Name | Produces | Examples |
+|---|---|---|---|
+| 0 | Domain skill | An answer or an artifact | `design:ui-colors`, `brand-design:brand-methodology-rules` |
+| 1 | Authoring skill | A system instance: a workspace, a council, a corpus | `context:icm-architect` (workspaces), `context:context-system` (entry files, manifests, registries, route tests), `context:generative-systems`, `context:council-system` (T-0912), `brand-design:make-council` (critique councils) |
+| 2 | Kit-authoring skill | A kit that produces instances, such as a plugin that builds and manages a corpus | none for corpus kits yet; `brand-design` is a corpus kit built by hand, and `dev-tools:author-cross-harness-plugins` covers packaging only |
+
+General authoring and kit-authoring skills belong in `context`; a domain plugin keeps only the authoring that is specific to its own kit.
+
+**Stamping** is an operation, not a level: it turns a finished instance into a kit of its own, the consumer face of an agentic repo, and records its provenance. `brand-design:file-brand` stamps a corpus into a plugin, skill, MCP or a self-operating project and writes `PROVENANCE.json` (T-0915). A kit-authoring skill usually includes a stamp step.
+
+Names to avoid for these: "factory" (it already means `sdlc:factory` and the `nonoun-factory` marketplace), "meta-skill" (it says nothing about the output), and "generator" (`context:generative-systems` uses it for kit-grounded generation, a level-1 concern).
 
 ## 5. The six plugins in this frame
 
