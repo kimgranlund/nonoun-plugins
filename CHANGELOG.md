@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+### Fixed
+
+- `dev-tools`: `author-cross-harness-plugins` states what Codex 0.166.0 does with plugin hooks and paths: it discovers `hooks/hooks.json` (not a root `hooks.json`) and expands `${CLAUDE_PLUGIN_ROOT}` in hook commands, but not in MCP arguments, where a plugin-relative command with `cwd` works. `validate_cross_harness.py` reports a root `hooks.json` as an error (T-0907).
+
 ## [1.0.21] - 2026-12-02
 
 Report: [docs/reports/2026-12-02-release-1-0-21.md](docs/reports/2026-12-02-release-1-0-21.md). Marketplace release: `brand-design` 0.12.0 and `rsi` 0.2.9; `sdlc` 1.1.2, `context` 0.8.1, `design` 0.10.2 and `dev-tools` 0.1.1 are unchanged. Seven tickets (T-0900 to T-0906).
