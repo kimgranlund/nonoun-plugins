@@ -1,0 +1,20 @@
+{
+  "initial_thesis": "A thesis.",
+  "final_thesis": "A thesis.",
+  "concessions": [
+    {
+      "prior_claim": "C-1",
+      "changed_by": "V-1",
+      "because": "A non-author verification refuted it by execution at round 1."
+    }
+  ],
+  "survivals": [
+    {
+      "claim": "C-2",
+      "tested_by": "V-1",
+      "why_it_held": "A non-author verification confirmed it by execution at round 1."
+    }
+  ],
+  "why_final_superior": "The final thesis rests on a claim that survived verification rather than one that was refuted.",
+  "residual_risks_accepted": ["The surviving claim has not been tested past round 1."]
+}

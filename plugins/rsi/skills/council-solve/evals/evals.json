@@ -1,0 +1,51 @@
+{
+  "skill": "council-solve",
+  "note": "Runs Council's Solving phase alone from an already-approved, frozen Brief to a committed Report; refuses without one. Negatives: council-frame/council-convene (own producing the Brief, ticket #323), council-review (audits a finished run, never runs one), council-protocol/stance-catalog (participant/conductor references, not a command to run a phase).",
+  "cases": [
+    {
+      "id": "t01",
+      "prompt": "I already have an approved brief, run the debate rounds and solve it",
+      "expect": "trigger"
+    },
+    {
+      "id": "t02",
+      "prompt": "deliberate this approved brief with a fresh team and give me a solution or a minority report",
+      "expect": "trigger"
+    },
+    {
+      "id": "t03",
+      "prompt": "run the solving phase on this brief.json and produce the final report",
+      "expect": "trigger"
+    },
+    {
+      "id": "n01",
+      "prompt": "convene a full council on this problem and give me a final report",
+      "expect": "no-trigger",
+      "comment": "owner: council-convene (frame + solve end to end)"
+    },
+    {
+      "id": "n02",
+      "prompt": "frame a brief for this problem so we can start deliberating",
+      "expect": "no-trigger",
+      "comment": "owner: council-frame"
+    },
+    {
+      "id": "n03",
+      "prompt": "audit this finished council run and tell me if the report is trustworthy",
+      "expect": "no-trigger",
+      "comment": "owner: council-review"
+    },
+    {
+      "id": "n04",
+      "prompt": "what must a Position record contain and what happens to prose outside it",
+      "expect": "no-trigger",
+      "comment": "owner: council-protocol"
+    },
+    {
+      "id": "n05",
+      "prompt": "what are the eight council postures and which one is guaranteed on every team",
+      "expect": "no-trigger",
+      "comment": "owner: stance-catalog"
+    }
+  ]
+}

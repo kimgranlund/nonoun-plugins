@@ -1,0 +1,27 @@
+{
+  "round": 0,
+  "thesis": "A thesis.",
+  "claims": [
+    {
+      "id": "local-1",
+      "statement": "Option Alpha is the right architecture",
+      "confidence": 0.7,
+      "evidence": [
+        {
+          "kind": "derivation",
+          "ref": "reasoning",
+          "captured_at": "2026-09-03"
+        }
+      ],
+      "falsifier": "A falsifier.",
+      "load_bearing": true
+    }
+  ],
+  "agreement_vector": {},
+  "abstain_reasons": {},
+  "objections": [],
+  "verifications": [],
+  "concessions": [],
+  "what_would_change_my_mind": [],
+  "open_questions": []
+}

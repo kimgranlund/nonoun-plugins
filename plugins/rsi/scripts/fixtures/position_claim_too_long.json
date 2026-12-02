@@ -1,0 +1,23 @@
+{
+  "round": 1,
+  "thesis": "Redis with AOF persistence meets the latency and durability bars. It needs no new datastore. The remaining risk is memory headroom.",
+  "claims": [
+    {
+      "id": "local-1",
+      "statement": "Redis configured with append only file persistence set to fsync every second will recover essentially all acknowledged writes after an unexpected process restart or a full machine power loss event in nearly every realistic production deployment scenario we have looked at so far",
+      "confidence": 0.8,
+      "evidence": [
+        { "kind": "url", "ref": "https://redis.io/docs/management/persistence/", "captured_at": "2026-09-01" }
+      ],
+      "falsifier": "A kill -9 during an AOF fsync window loses an acknowledged write",
+      "load_bearing": true
+    }
+  ],
+  "agreement_vector": { "C-1": "agree" },
+  "abstain_reasons": {},
+  "objections": [],
+  "verifications": [],
+  "concessions": [],
+  "what_would_change_my_mind": ["A measured fsync loss under kill -9 in a repro"],
+  "open_questions": []
+}

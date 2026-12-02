@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "thesis": "A thesis.",
+  "claims": [],
+  "agreement_vector": {
+    "C-1": "agree",
+    "C-3": "agree"
+  },
+  "abstain_reasons": {},
+  "objections": [
+    {
+      "target": "C-1",
+      "statement": "Scaling claim has no load test evidence yet",
+      "evidence": [
+        {
+          "kind": "observation",
+          "ref": "review-note",
+          "captured_at": "2026-09-03"
+        }
+      ],
+      "severity": "high"
+    }
+  ],
+  "verifications": [],
+  "concessions": [],
+  "what_would_change_my_mind": [],
+  "open_questions": []
+}

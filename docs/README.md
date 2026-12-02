@@ -3,9 +3,10 @@
 - [Progressive Context specifications](specs/generative-constructs/README.md): lifecycle, context architecture and browser/A2UI proposals.
 - [Progressive Context plugin specification](specs/generative-constructs/progressive-context-plugin.md): scope and packaging decisions.
 - [Progressive Context gap analysis](specs/generative-constructs/progressive-context-gap-analysis.md): tier-by-tier gaps, ranked improvements, what not to build, and how the pattern applies to `docs/` and `.sdlc/`.
-- [Plugin compatibility and validation](references/plugin-compatibility.md): shipped behavior of the five plugins, dependencies and test boundaries.
+- [Plugin compatibility and validation](references/plugin-compatibility.md): shipped behavior of the six plugins, dependencies and test boundaries.
 - [Design plugin guidance](../plugins/design/AGENTS.md): the design skills, how they depend on each other, and their checks.
 - [Brand-design plugin guidance](../plugins/brand-design/AGENTS.md): the fifth plugin, imported from `kimgranlund/claude-plugins`: its source SHA, what differs from source, host scope, known limitation and checks.
+- [RSI plugin guidance](../plugins/rsi/AGENTS.md): the sixth plugin (Council), imported from `adiahealth/adia-harness`: its source SHA, what differs from source, host scope, hooks and checks.
 
 - [Native Codex role execution](references/codex-role-execution.md): predefined agents, pipeline backend, setup and validation.
 - [Repository onboarding](specs/repo-onboarding/README.md): proposed entry files, default docs layout, document reorganization, and a reference on host loading.

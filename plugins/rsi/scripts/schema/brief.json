@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adia-rsi:schema:brief:v1",
+  "title": "Brief",
+  "description": "The framing-phase artifact (requirements corpus section 7.2, normative), frozen by hash on principal approval and delivered verbatim to every Solving-phase packet (INV-O-4). success_criteria[].check carries both observable and procedure, REQUIRED (FR-FRM-2, AC-C1-13): a criterion missing either field fails this schema and is rendered to the principal as a questions_for_user entry instead of being approved. Free-text word/sentence caps (str(n)/sent(n)) are enforced by validate.py, not expressible in JSON Schema alone.",
+  "type": "object",
+  "$defs": {
+    "textList": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "properties": {
+    "version": {
+      "description": "Framing iteration number, v0.json .. vN.json.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "problem_statement": {
+      "description": "sent(5), capped by validate.py.",
+      "type": "string",
+      "minLength": 1
+    },
+    "goals": { "$ref": "#/$defs/textList" },
+    "non_goals": { "$ref": "#/$defs/textList" },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "statement": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["hard", "soft"] },
+          "source": { "type": "string", "enum": ["user", "inferred"] }
+        },
+        "required": ["statement", "kind", "source"],
+        "additionalProperties": false
+      }
+    },
+    "success_criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "statement": { "type": "string", "minLength": 1 },
+          "check": {
+            "description": "Both fields REQUIRED (FR-FRM-2); a criterion with either missing is not schema-valid and is not presented for Brief approval (AC-C1-13).",
+            "type": "object",
+            "properties": {
+              "observable": { "type": "string", "minLength": 1 },
+              "procedure": { "type": "string", "minLength": 1 }
+            },
+            "required": ["observable", "procedure"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["statement", "check"],
+        "additionalProperties": false
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "statement": { "type": "string", "minLength": 1 },
+          "provenance": {
+            "type": "string",
+            "enum": ["user-confirmed", "inferred", "contested"]
+          }
+        },
+        "required": ["statement", "provenance"],
+        "additionalProperties": false
+      }
+    },
+    "unknowns": { "$ref": "#/$defs/textList" },
+    "stakeholders": { "$ref": "#/$defs/textList" },
+    "questions_for_user": {
+      "description": "Residual disagreements framed as choices (FR-FRM-3); never silently resolved.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string", "minLength": 1 },
+          "options": { "$ref": "#/$defs/textList" },
+          "positions": { "$ref": "#/$defs/textList" }
+        },
+        "required": ["question", "options", "positions"],
+        "additionalProperties": false
+      }
+    },
+    "hash": {
+      "description": "sha256, set on approval; absent before (INV-O-4).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "problem_statement",
+    "goals",
+    "non_goals",
+    "constraints",
+    "success_criteria",
+    "assumptions",
+    "unknowns",
+    "stakeholders",
+    "questions_for_user"
+  ],
+  "additionalProperties": false
+}

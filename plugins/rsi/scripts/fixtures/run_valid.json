@@ -1,0 +1,23 @@
+{
+  "run_id": "run-2026-09-03-council-01",
+  "config": {
+    "n": 5,
+    "r_max": { "framing": 3, "solving": 5 },
+    "theta": 0.9,
+    "k": 2,
+    "model_split": { "deep": 3, "fast": 2 },
+    "turns_per_round": { "research": 40, "debate": 30, "framing": 20 },
+    "phase_split": { "framing": 30, "solving": 70 },
+    "dedupe_threshold": 0.92,
+    "diversity_min": 0.6,
+    "stance_attempts": 5,
+    "web_access": { "researchers": true, "framers": false },
+    "project_read": "read-only",
+    "reframe_fresh_team": false,
+    "retention_days": 30
+  },
+  "seed": 42,
+  "status": "INIT",
+  "created_at": "2026-09-03T12:00:00Z",
+  "cost": { "turns_spent": 0 }
+}

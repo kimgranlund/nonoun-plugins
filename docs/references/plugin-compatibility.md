@@ -1,6 +1,6 @@
 # Plugin compatibility and validation
 
-Updated: 2026-12-02. Marketplace `nonoun` ships five plugins: `sdlc`, `context`, `design`, `dev-tools`, and `brand-design`; each plugin's manifest holds its version. The standard these follow is [the plugin card](../specs/doc-standards/plugins.md).
+Updated: 2026-12-02. Marketplace `nonoun` ships six plugins: `sdlc`, `context`, `design`, `dev-tools`, `brand-design`, and `rsi`; each plugin's manifest holds its version. The standard these follow is [the plugin card](../specs/doc-standards/plugins.md).
 
 ## Shipped scope
 
@@ -9,8 +9,17 @@ Updated: 2026-12-02. Marketplace `nonoun` ships five plugins: `sdlc`, `context`,
 - `design` holds UI construction, geometry, palette, inspector, wireframe, and critique skills.
 - `dev-tools` holds machine, repo, and harness care skills, including `author-cross-harness-plugins`.
 - `brand-design` holds brand strategy, identity and voice skills and a named-critic council; its eight agents and its `brand-corpus` MCP are Claude Code only, and Codex MCP behaviour is unverified. See [its guidance](../../plugins/brand-design/AGENTS.md).
+- `rsi` holds Council, verified multi-agent deliberation; its four agents and its hooks are Claude Code only. See [its guidance](../../plugins/rsi/AGENTS.md).
 
-Both catalogs point to the same five roots under `./plugins/`. Every plugin has two manifests with the same identity, and each Codex manifest reads `./skills/`. Every SDLC skill routes Codex through the adapter before Claude-specific tool syntax. Claude hooks are selected from `plugins/sdlc/adapters/claude/hooks.json`, outside Codex's hook discovery location. Host-only gaps are in `plugins/sdlc/HARNESS-NOTES.md` and `plugins/context/HARNESS-NOTES.md`, and for `brand-design` in its `AGENTS.md`.
+Both catalogs point to the same six roots under `./plugins/`. Every plugin has two manifests with the same identity, and each Codex manifest reads `./skills/`. Every SDLC skill routes Codex through the adapter before Claude-specific tool syntax. SDLC's Claude hooks are selected from `plugins/sdlc/adapters/claude/hooks.json`, outside Codex's hook discovery location. `rsi` keeps its Claude hooks at `plugins/rsi/hooks/hooks.json`, as in its source; its Codex manifest names no hooks, and whether Codex loads that file is unverified. Host-only gaps are in `plugins/sdlc/HARNESS-NOTES.md` and `plugins/context/HARNESS-NOTES.md`, and for `brand-design` and `rsi` in their `AGENTS.md`.
+
+## Validation evidence (2026-12-02, rsi import, T-0898)
+
+- [V] `python3 scripts/check-packaging.py`: exit 0 with `rsi` in both catalogs, in the link scan (no rsi skill has a relative link today; a broken link added to `council-review` gave exit 1) and in the hook isolation check. Negative controls on a copied tree (`--root`): exit 1 with `rsi` removed from the Codex catalog, exit 1 with one hook command pointed outside the plugin root, exit 1 with `hooks` added to the Codex manifest.
+- [V] The 12 `selftest` runs in `plugins/rsi` (8 scripts, 4 hooks): exit 0.
+- [V] `validate_cross_harness.py plugins/rsi`: exit 1, one error (hooks configured for Claude only) and two warnings (model-only `council-protocol` and `stance-catalog`).
+- [V] Live hook check, Claude Code `claude -p` in a throwaway project with only `rsi` and `sdlc` loaded: `SendMessage` and an `Agent` spawn from the main session were allowed (`deny_lateral.py` fails open outside a council run), and `spawn_log.py` fired on `SubagentStart`. The same run showed the `SubagentStop` hook blocking a non-council sub-agent's return 21 times (12 on the spawn, 9 after a `SendMessage` resume) until it returned a Position record; see the known limitation in [rsi guidance](../../plugins/rsi/AGENTS.md).
+- [U] Codex discovery of `rsi` skills and of `hooks/hooks.json` was not run.
 
 ## Validation evidence (2026-12-02, brand-design import, T-0897)
 

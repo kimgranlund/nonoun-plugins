@@ -1,0 +1,14 @@
+{
+  "initial_thesis": "A thesis.",
+  "final_thesis": "A thesis.",
+  "concessions": [
+    {
+      "prior_claim": "C-3",
+      "changed_by": "V-1",
+      "because": "Claiming C-3 was refuted when it was confirmed."
+    }
+  ],
+  "survivals": [],
+  "why_final_superior": "Not superior; held.",
+  "residual_risks_accepted": []
+}

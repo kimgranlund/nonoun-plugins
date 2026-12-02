@@ -1,0 +1,66 @@
+{
+  "skill": "council-review",
+  "note": "Audits a FINISHED council run by composing ledger.py audit's own typed findings table; never runs a council and never edits the committed Report. Negatives: council-convene/council-frame/council-solve (running a council, ticket #323), council-protocol/stance-catalog (participant/conductor references, not an audit).",
+  "cases": [
+    {
+      "id": "t01",
+      "prompt": "can you review this council run and tell me if any concessions were unlinked",
+      "expect": "trigger"
+    },
+    {
+      "id": "t02",
+      "prompt": "audit the finished council run at this path and grade whether the report is trustworthy",
+      "expect": "trigger"
+    },
+    {
+      "id": "t03",
+      "prompt": "why did this council converge, was it premature",
+      "expect": "trigger"
+    },
+    {
+      "id": "t04",
+      "prompt": "did this budget_exhausted council run actually produce a minority report or does it just read as consensus",
+      "expect": "trigger"
+    },
+    {
+      "id": "t05",
+      "prompt": "is this committed council report still in sync with its own run directory or is it stale",
+      "expect": "trigger"
+    },
+    {
+      "id": "t06",
+      "prompt": "which participant got flagged role_play in this council run",
+      "expect": "trigger"
+    },
+    {
+      "id": "n01",
+      "prompt": "convene a council on this design decision",
+      "expect": "no-trigger",
+      "comment": "owner: council-convene (ticket #323)"
+    },
+    {
+      "id": "n02",
+      "prompt": "frame a brief for this problem so we can start deliberating",
+      "expect": "no-trigger",
+      "comment": "owner: council-frame (ticket #323)"
+    },
+    {
+      "id": "n03",
+      "prompt": "what must a Position record contain and what happens to prose outside it",
+      "expect": "no-trigger",
+      "comment": "owner: council-protocol"
+    },
+    {
+      "id": "n04",
+      "prompt": "what are the eight Council postures and which one is guaranteed on every team",
+      "expect": "no-trigger",
+      "comment": "owner: stance-catalog"
+    },
+    {
+      "id": "n05",
+      "prompt": "rewrite this council report to add a section the run didn't produce",
+      "expect": "no-trigger",
+      "comment": "council-review reads only; it never edits a committed Report"
+    }
+  ]
+}

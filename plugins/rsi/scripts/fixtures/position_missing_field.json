@@ -1,0 +1,49 @@
+{
+  "round": 1,
+  "claims": [
+    {
+      "id": "local-1",
+      "statement": "Redis AOF persistence recovers all acknowledged writes after a restart",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "kind": "url",
+          "ref": "https://redis.io/docs/management/persistence/",
+          "captured_at": "2026-09-01"
+        }
+      ],
+      "falsifier": "A kill -9 during an AOF fsync window loses an acknowledged write",
+      "load_bearing": true
+    }
+  ],
+  "agreement_vector": {
+    "C-1": "agree",
+    "C-2": "abstain"
+  },
+  "abstain_reasons": {
+    "C-2": "Have not verified the memory claim yet"
+  },
+  "objections": [
+    {
+      "target": "C-2",
+      "statement": "Memory headroom has not been measured on the current cluster",
+      "evidence": [],
+      "severity": "medium"
+    }
+  ],
+  "verifications": [
+    {
+      "target": "C-1",
+      "method": "primary_source",
+      "result": "confirmed",
+      "artifact": "Redis persistence docs, fsync-everysec section"
+    }
+  ],
+  "concessions": [],
+  "what_would_change_my_mind": [
+    "A measured fsync loss under kill -9 in a repro"
+  ],
+  "open_questions": [
+    "What is current free memory on the Redis cluster?"
+  ]
+}

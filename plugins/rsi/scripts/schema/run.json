@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adia-rsi:schema:run:v1",
+  "title": "Run configuration",
+  "description": "run.json (requirements corpus section 7.7, normative, config shape per section 11): persisted before any spawn; immutable after INIT except status, cost, and pause markers (paused_at). Ships beyond the five schemas ticket #316 reserved, added per ratified-design-rsi C12: carries a `cost` field, deliberately permissive (additionalProperties true within cost only) and unread in wave 1, so a later wave can wire real dollar accounting without a schema break. cost_cap and phase_split live under config and are optional in wave 1 since CFG-7/FR-BUD-1/6/7 dollar accounting is DEFERRED, not designed away (ratified-design-rsi C12). `teams` (post-#323-open bugfix, PR #452 review) is the ONE place both phases' rosters survive `phase1/`'s own archival move at brief-freeze, since `run.json` itself is never touched by that `rename()`: REQ-C1-08's zero-overlap id offset is computed from `teams.framing` (never a re-read of the archived `phase1/participants.json`), and the committed Report's own Run metadata renders both `teams.framing` and `teams.solving` (never the single, last-write-wins file this field replaces).",
+  "$defs": {
+    "roster": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "stance_id": { "type": "string" },
+          "model": { "type": "string" },
+          "posture": { "type": "string" }
+        },
+        "required": ["stance_id", "model", "posture"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "config": {
+      "description": "Configuration surface, requirements corpus section 11 (CFG-1..CFG-14; CFG-15 seed is a sibling top-level field per the Run entity catalog's own split of config vs. seed).",
+      "type": "object",
+      "properties": {
+        "n": {
+          "description": "CFG-1: participant count. Default 5, bounds [3,9], odd preferred (not schema-enforced).",
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 9
+        },
+        "r_max": {
+          "description": "CFG-2: rounds per phase, plus one closing round (not counted here). Bounds [1,8].",
+          "type": "object",
+          "properties": {
+            "framing": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "solving": { "type": "integer", "minimum": 1, "maximum": 8 }
+          },
+          "required": ["framing", "solving"],
+          "additionalProperties": false
+        },
+        "theta": {
+          "description": "CFG-3: agreement threshold. Default 0.90, bounds [0.75, 1.0].",
+          "type": "number",
+          "minimum": 0.75,
+          "maximum": 1.0
+        },
+        "k": {
+          "description": "CFG-4: stable rounds. Default 2, bounds [1,3].",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "model_split": {
+          "description": "CFG-5: model tier counts, at least two tiers present (not schema-enforced, see stances.py FR-STG-2).",
+          "type": "object",
+          "properties": {
+            "deep": { "type": "integer", "minimum": 0 },
+            "fast": { "type": "integer", "minimum": 0 }
+          },
+          "required": ["deep", "fast"],
+          "additionalProperties": false
+        },
+        "turns_per_round": {
+          "description": "CFG-6: per-round turn caps. Bounds [10,80].",
+          "type": "object",
+          "properties": {
+            "research": { "type": "integer", "minimum": 10, "maximum": 80 },
+            "debate": { "type": "integer", "minimum": 10, "maximum": 80 },
+            "framing": { "type": "integer", "minimum": 10, "maximum": 80 }
+          },
+          "required": ["research", "debate", "framing"],
+          "additionalProperties": false
+        },
+        "cost_cap": {
+          "description": "CFG-7: dollar cost cap. Optional/nullable in wave 1 (ratified-design-rsi C12: dollar accounting is deferred, not enforced); reserved for a later wave.",
+          "type": ["number", "null"]
+        },
+        "phase_split": {
+          "description": "CFG-7: budget split across phases, percent. Default 30/70.",
+          "type": "object",
+          "properties": {
+            "framing": { "type": "number", "minimum": 0, "maximum": 100 },
+            "solving": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "required": ["framing", "solving"],
+          "additionalProperties": false
+        },
+        "dedupe_threshold": {
+          "description": "CFG-8: cosine similarity merge threshold. Default 0.92, bounds [0.85, 0.98]; falls back to normalized-text equality when no deterministic embedder is available (ratified-design-rsi OPEN row).",
+          "type": "number",
+          "minimum": 0.85,
+          "maximum": 0.98
+        },
+        "diversity_min": {
+          "description": "CFG-9: pairwise categorical distance floor. Default 0.60, bounds [0.4, 0.8].",
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 0.8
+        },
+        "stance_attempts": {
+          "description": "CFG-10: sampling attempts before failing loudly. Default 5, bounds [1,20].",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "web_access": {
+          "description": "CFG-11: web access per role. Default researchers=true, framers=false.",
+          "type": "object",
+          "properties": {
+            "researchers": { "type": "boolean" },
+            "framers": { "type": "boolean" }
+          },
+          "required": ["researchers", "framers"],
+          "additionalProperties": false
+        },
+        "project_read": {
+          "description": "CFG-12: project read access. Default read-only; write is never granted (FR-BUD-3).",
+          "type": "string",
+          "enum": ["none", "read-only"]
+        },
+        "reframe_fresh_team": {
+          "description": "CFG-13: on principal Brief rejection, reframe with a fresh Team instead of the same one. Default false.",
+          "type": "boolean"
+        },
+        "retention_days": {
+          "description": "CFG-14: retention window; deletion removes attribution mappings first (FR-PER-5). Default 30.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "n",
+        "r_max",
+        "theta",
+        "k",
+        "model_split",
+        "turns_per_round",
+        "phase_split",
+        "dedupe_threshold",
+        "diversity_min",
+        "stance_attempts",
+        "web_access",
+        "project_read",
+        "reframe_fresh_team",
+        "retention_days"
+      ],
+      "additionalProperties": false
+    },
+    "seed": {
+      "description": "CFG-15: required for determinism (INV-O-10, FR-REL-9, FR-CNV-5).",
+      "type": "integer"
+    },
+    "status": {
+      "description": "Run state machine status (requirements corpus section 5.1). PAUSED is not a state, it is the paused_at marker on the current state (PROC-7).",
+      "type": "string",
+      "enum": [
+        "INIT",
+        "FRAMING_ROUND",
+        "FRAMING_PERTURB",
+        "FRAMING_FREEZE",
+        "BRIEF_REVIEW",
+        "BRIEF_FROZEN",
+        "SOLVING_R0",
+        "SOLVING_ROUND",
+        "SOLVING_PERTURB",
+        "SOLVING_FREEZE",
+        "CLOSING",
+        "REPORT",
+        "DONE",
+        "ABORTED"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cost": {
+      "description": "Unread in wave 1 (ratified-design-rsi C12); the field exists so a later wave can wire real dollar accounting without a schema break. Deliberately permissive (additionalProperties true), the one intentional exception to this schema's own additionalProperties: false discipline.",
+      "type": "object",
+      "properties": {
+        "turns_spent": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["turns_spent"],
+      "additionalProperties": true
+    },
+    "paused_at": {
+      "description": "The persisted pause marker (PROC-7); absent or null when not paused.",
+      "type": ["string", "null"]
+    },
+    "allowed_urls": {
+      "description": "Ticket #323 follow-on (owner decision): every URL the Problem text names verbatim, extracted at `init` time (`conductor.py`'s own `_extract_urls`), never recomputed downstream. The allowlist `hooks/deny_framer_fetch.py`'s PreToolUse guard checks a framer's WebFetch call against (design section 11: framers get WebFetch only on a URL the Problem text itself names). Optional and defaults to an empty list, never required, so a run.json predating this field still validates.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "teams": {
+      "description": "Both phases' rosters, written incrementally by `stances` (one key per phase, never overwriting the other phase's own key), the ONE place `phase1`'s roster survives brief-freeze's archival move (PR #452 review bugfix: REQ-C1-08's continuation offset previously re-read the now-archived `phase1/participants.json` and always got {}, so every real run's Solving ids collided with Framing's). Optional and defaults to absent, never required, so a run.json predating this field still validates (a run this old has no id-continuation guarantee to check either).",
+      "type": "object",
+      "properties": {
+        "framing": { "$ref": "#/$defs/roster" },
+        "solving": { "$ref": "#/$defs/roster" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["run_id", "config", "seed", "status", "created_at", "cost"],
+  "additionalProperties": false
+}

@@ -28,6 +28,11 @@
       "name": "brand-design",
       "source": "./plugins/brand-design",
       "description": "Brand strategy, identity and voice: a Muse, a maker and a named-critic council (council-rules, check-brand-council), brand guidelines, corpus tools, eight agents and a brand-corpus MCP (Claude Code only)."
+    },
+    {
+      "name": "rsi",
+      "source": "./plugins/rsi",
+      "description": "Council: verified multi-agent deliberation for problems with no cheap verifier. Blind relay among stance-diverse agents, convergence computed by script, dissent kept as a Minority Report; four framer and researcher agents and its hooks (both Claude Code only)."
     }
   ],
   "metadata": {

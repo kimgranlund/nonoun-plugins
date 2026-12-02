@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adia-rsi:schema:verdict:v1",
+  "title": "Verdict",
+  "description": "converge.py's computed round outcome (requirements corpus section 7.5, normative), a pure function of Position history, config, and seed (INV-O-10). status precedence is budget_exhausted > oscillating > premature > converged > continue (FR-CNV-2). Every id list here is a list of global claim/objection ids the engine read, never statement text (FR-CNV-6). The corpus's shorthand `{participant_id, C-id}` in flags.unsupported_concession/rubber_stamp is resolved here as `{participant_id, claim}`, naming the claim field the same way section 7.6's Ledger schema does for an identically-shaped C-id reference (ledger.survivals[].claim).",
+  "type": "object",
+  "$defs": {
+    "cId": { "type": "string", "pattern": "^C-[0-9]+$" },
+    "oId": { "type": "string", "pattern": "^O-[0-9]+$" },
+    "participantId": { "type": "string", "pattern": "^P[0-9]+$" },
+    "cIdList": { "type": "array", "items": { "type": "string", "pattern": "^C-[0-9]+$" } },
+    "participantClaimFlag": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "participant_id": { "type": "string", "pattern": "^P[0-9]+$" },
+          "claim": { "type": "string", "pattern": "^C-[0-9]+$" }
+        },
+        "required": ["participant_id", "claim"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "properties": {
+    "round": { "type": "integer", "minimum": 0 },
+    "agreement_rate": {
+      "description": "f01: share of load-bearing claims in consensus.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "fleiss_kappa": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+    },
+    "consensus": { "$ref": "#/$defs/cIdList" },
+    "contested": { "$ref": "#/$defs/cIdList" },
+    "unverified_load_bearing": { "$ref": "#/$defs/cIdList" },
+    "refuted": { "$ref": "#/$defs/cIdList" },
+    "retired": { "$ref": "#/$defs/cIdList" },
+    "frozen": { "$ref": "#/$defs/cIdList" },
+    "assumption_candidates": { "$ref": "#/$defs/cIdList" },
+    "open_high_objections": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/oId" }
+    },
+    "adversary_blocking": {
+      "description": "An Adversary's open high-severity objection without a resolution record blocks converged (FR-CNV-9, ARC-7).",
+      "type": "boolean"
+    },
+    "stable_rounds": { "type": "integer", "minimum": 0 },
+    "status": {
+      "type": "string",
+      "enum": ["continue", "converged", "premature", "oscillating", "budget_exhausted"]
+    },
+    "flags": {
+      "type": "object",
+      "properties": {
+        "role_play": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/participantId" }
+        },
+        "unsupported_concession": { "$ref": "#/$defs/participantClaimFlag" },
+        "rubber_stamp": { "$ref": "#/$defs/participantClaimFlag" }
+      },
+      "required": ["role_play", "unsupported_concession", "rubber_stamp"],
+      "additionalProperties": false
+    },
+    "assignments": {
+      "description": "Next round's verification assignments: participant_id -> C-id (FR-VER-1, FR-CNV-4).",
+      "type": "object",
+      "patternProperties": {
+        "^P[0-9]+$": { "type": "string", "pattern": "^C-[0-9]+$" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "round",
+    "agreement_rate",
+    "fleiss_kappa",
+    "consensus",
+    "contested",
+    "unverified_load_bearing",
+    "refuted",
+    "retired",
+    "frozen",
+    "assumption_candidates",
+    "open_high_objections",
+    "adversary_blocking",
+    "stable_rounds",
+    "status",
+    "flags",
+    "assignments"
+  ],
+  "additionalProperties": false
+}

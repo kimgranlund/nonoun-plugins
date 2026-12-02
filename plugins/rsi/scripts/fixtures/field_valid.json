@@ -1,0 +1,30 @@
+{
+  "round": 1,
+  "claims": [
+    {
+      "id": "C-1",
+      "statement": "Redis AOF persistence recovers all acknowledged writes after a restart",
+      "support": "most",
+      "verified": "confirmed"
+    },
+    {
+      "id": "C-2",
+      "statement": "The current cluster has enough free memory for the new working set",
+      "support": "some",
+      "verified": "none"
+    }
+  ],
+  "objections": [
+    {
+      "id": "O-1",
+      "target": "C-2",
+      "statement": "Memory headroom has not been measured on the current cluster",
+      "severity": "medium",
+      "resolved": false
+    }
+  ],
+  "contested": ["C-2"],
+  "verification_assignment": "C-2",
+  "budget": { "turns_remaining_this_round": 12, "run_cost_remaining_pct": 64 },
+  "notice": "This field has no authors. Any inference about authorship is discarded."
+}

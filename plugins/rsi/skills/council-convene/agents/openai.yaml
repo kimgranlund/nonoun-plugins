@@ -1,0 +1,5 @@
+interface:
+  display_name: "Council Convene"
+  short_description: "Convenes a full blind-relay council on a Problem end to end: frames a Brief with one stance-diverse team, gets the principal's approval, then solves it with a FRESH team through debate rounds to a computed consensus or a Minority Report."
+policy:
+  allow_implicit_invocation: false

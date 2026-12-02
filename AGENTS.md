@@ -1,6 +1,6 @@
 # Repository guidance
 
-This repository maintains five peer plugins for Claude Code and Codex: SDLC, Context (formerly Progressive Context), design, dev-tools, and brand-design.
+This repository maintains six peer plugins for Claude Code and Codex: SDLC, Context (formerly Progressive Context), design, dev-tools, brand-design, and rsi.
 `CLAUDE.md` imports this file for Claude Code. Read the scoped guidance linked below before editing that plugin; do not assume the host loaded it automatically.
 All paths and shell commands in this file are relative to the repository root.
 
@@ -11,6 +11,7 @@ All paths and shell commands in this file are relative to the repository root.
 - **design** owns UI construction, geometry, palettes, and design review.
 - **dev-tools** owns machine, repo, and harness care.
 - **brand-design** owns brand strategy, identity and voice work, and its named-critic council (`council-rules`, `check-brand-council`).
+- **rsi** owns verified multi-agent deliberation for problems with no cheap verifier (Council: blind relay, scripted convergence, Minority Report).
 - Integrate through links to authoritative records. Keep execution status and capability qualification distinct.
 - Repository maintenance instructions are not automatically shipped as consumer skill context.
 
@@ -32,6 +33,7 @@ All paths and shell commands in this file are relative to the repository root.
 | design skills (UI, geometry, palettes, inspectors, wireframes, critique) | [Plugin guidance](plugins/design/AGENTS.md) |
 | dev-tools skills or references | [Plugin guidance](plugins/dev-tools/AGENTS.md) |
 | brand-design skills, agents, scripts or the `brand-corpus` MCP | [Plugin guidance](plugins/brand-design/AGENTS.md) |
+| rsi (Council) skills, agents, scripts or hooks | [Plugin guidance](plugins/rsi/AGENTS.md) |
 | Codex execution or generated agents | [Codex execution guide](docs/references/codex-role-execution.md) |
 | Claude hook behavior | [Hook maintenance](docs/references/claude-hooks.md) |
 | Marketplace or host packaging | [Compatibility report](docs/references/plugin-compatibility.md) and `scripts/check-packaging.py` |

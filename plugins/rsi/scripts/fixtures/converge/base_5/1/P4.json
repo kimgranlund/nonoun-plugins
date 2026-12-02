@@ -1,0 +1,24 @@
+{
+  "round": 1,
+  "thesis": "A thesis.",
+  "claims": [],
+  "agreement_vector": {
+    "C-1": "agree",
+    "C-2": "agree",
+    "C-3": "agree",
+    "C-4": "agree"
+  },
+  "abstain_reasons": {},
+  "objections": [],
+  "verifications": [
+    {
+      "target": "C-1",
+      "method": "execution",
+      "result": "confirmed",
+      "artifact": "a run log"
+    }
+  ],
+  "concessions": [],
+  "what_would_change_my_mind": [],
+  "open_questions": []
+}

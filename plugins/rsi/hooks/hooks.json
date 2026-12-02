@@ -1,0 +1,64 @@
+{
+  "hooks": {
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/validate.py\" hook",
+            "timeout": 15,
+            "statusMessage": "council-validate"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "SendMessage|TeamCreate",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/deny_lateral.py\" --hook",
+            "timeout": 10,
+            "statusMessage": "council-deny-lateral"
+          }
+        ]
+      },
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/deny_framer_fetch.py\" --hook",
+            "timeout": 10,
+            "statusMessage": "council-deny-framer-fetch"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/checkpoint.py\" --hook",
+            "timeout": 15,
+            "statusMessage": "council-checkpoint"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/spawn_log.py\" --hook",
+            "timeout": 10,
+            "statusMessage": "council-spawn-log"
+          }
+        ]
+      }
+    ]
+  }
+}

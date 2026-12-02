@@ -1,0 +1,3 @@
+interface:
+  display_name: "Council Review"
+  short_description: "Audits a FINISHED council run: unlinked concessions, unverified load-bearing claims in the Solution, premature-consensus rounds, role-play flags, whether a Minority Report was warranted and present."
