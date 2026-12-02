@@ -1249,3 +1249,8 @@
 - note: `redck.py deviations` printed no process deviation lines.
 - note: The Full ICM text covers all required points: one root entry, a `CONTEXT.md` per working and hub folder, no nested entry files, the plugin-root exception, and why route rows are needed (Claude Code never loads a nested `CONTEXT.md`; Codex loads only the `AGENTS.md` chain), entry-files.md:48-67.
 - note: The em dashes in the diff's added lines (icm-architect SKILL.md principle 2, core.md:68, forms.md Defining moves, forms.md tree comment) are carried over from upstream lines. The new entry-files.md text adds none.
+
+## T-0927: ICM T11: Rename skill-internal AGENTS.md notes to CONTEXT.md (2026-12-02)
+
+- note: plugins/sdlc/scripts/check.sh --changed printed "nothing to check (base HEAD)" because the build is staged, not committed, so that gate selected no checks for this diff.
+- note: plugins/context/skills/context-fog-of-war/updates-log/20261016-open-items/changelog.md:10 still names updates-log/AGENTS.md; it is a write-once past record, left as is.

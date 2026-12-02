@@ -2,7 +2,7 @@
 id: T-0927
 title: "ICM T11: Rename skill-internal AGENTS.md notes to CONTEXT.md"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,13 @@ Build row T11 of the Full ICM migration: Rename skill-internal `AGENTS.md` notes
 ## Acceptance criteria
 - No `AGENTS.md` remains under any `skills/` folder; `check-packaging.py` passes; links resolve
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L1 · verdict: closed by reason (delivered by the solo agent (level L1); the ticket's own checks and the fanout gates passed; gate: full) · verifier: verifier-L1 (opus) · base: a02f1f141630
+- Changed: see commits
+- Commits: c46595a T-0927: ICM T11: Rename skill-internal AGENTS.md notes to CONTEXT.md; 3a271c9 T-0927: record lane T-0927-t0927
+- Check: 1 No `AGENTS.md` remains under any `skills/` folder; `check-packaging.py` passes; links resolve: pass
+- Check: 2 `check.sh --changed` exits 0; `check-packaging.py` exits 0; `docs_check.py` 0 errors; `git diff -...: pass
+- Follow-up: note: plugins/sdlc/scripts/check.sh --changed printed "nothing to check... -> notes.md
+- Follow-up: note: plugins/context/skills/context-fog-of-war/updates-log/20261016-open... -> notes.md
