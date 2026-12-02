@@ -23,7 +23,7 @@ DISCOVERY = [
     ('catalog', ['**/catalog*.json', '**/registry*.json']),
     ('skill', ['**/SKILL.md', '**/skills/**/*.md']),
     ('prompt', ['**/prompts/**/*.md', '**/*prompt*.md', '**/*persona*.md', '**/*system*.md']),
-    ('guide', ['**/AGENTS.md', '**/CLAUDE.md']),
+    ('guide', ['**/AGENTS.md', '**/CLAUDE.md', '**/CONTEXT.md']),
     ('exemplar', ['**/examples/**/*.json', '**/exemplars/**/*.json', '**/corpus/**/*.jsonl']),
     ('generated', ['**/*.gen.*', '**/*.generated.*']),
     ('oracle', ['**/evals/**/*.json', '**/scenarios/**/*', '**/*oracle*']),
