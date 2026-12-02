@@ -74,6 +74,17 @@ class Audit(unittest.TestCase):
   r2=audit.scan(FIXTURE,None)
   self.assertIn('skill',[s['kind'] for s in r2['inventory']]);self.assertTrue(all(s['load']=='unknown' for s in r2['inventory']))
   self.assertEqual({c['detector']:c['state'] for c in r2['coverage']}['index-only-rule'],'abstained')
+ def test_discovery_guide_context_md(self):
+  with tempfile.TemporaryDirectory() as t:
+   (Path(t)/'pkg').mkdir();(Path(t)/'pkg'/'CONTEXT.md').write_text('# Folder contract\n')
+   guides=[s['path'] for s in audit.scan(t,None)['inventory'] if s['kind']=='guide']
+   self.assertEqual(guides,['pkg/CONTEXT.md'])
+   # negative control: the pre-T-0928 tuple does not discover CONTEXT.md
+   old=audit.DISCOVERY
+   try:
+    audit.DISCOVERY=[(k,[g for g in gl if g!='**/CONTEXT.md']) for k,gl in old]
+    self.assertEqual([s['path'] for s in audit.scan(t,None)['inventory'] if s['kind']=='guide'],[])
+   finally:audit.DISCOVERY=old
  def test_link(self):
   m=json.loads((FIXTURE/'mapping.json').read_text());r=audit.scan(FIXTURE,m)
   got=audit.link(r,'The model drew an InfoTile for priced menu items to order and the oracle failed')

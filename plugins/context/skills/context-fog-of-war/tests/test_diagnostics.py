@@ -14,7 +14,22 @@ def fixture(command, output, exit_code=1):
     return {'events': [call, result], 'sources': [], 'links': [{'from': 'e0', 'to': 'e1'}]}
 
 
+def guidance_trace(guide):
+    src=[{'id':'s0','path':'pkg/mod.py'},{'id':'s1','path':guide}]
+    ev=lambda i,sid,state:{'id':'e%d'%i,'seq':i,'kind':'call','exposures':[{'sourceId':sid,'state':state}],'evidence':{'traceLine':i+1,'text':'x'}}
+    return {'events':[ev(0,'s0','edited'),ev(1,'s1','read')],'sources':src,'links':[]}
+
+
 class Diagnostics(unittest.TestCase):
+    def test_context_md_is_guidance_read(self):
+        def late(guide):
+            data=diagnose(guidance_trace(guide));validate_diagnostics(data)
+            return [f['detector'] for f in data['diagnostics']['findings']]
+        self.assertEqual(late('pkg/CONTEXT.md'),['late-guidance'])
+        self.assertEqual(late('pkg/AGENTS.md'),['late-guidance'])
+        # negative control: a name outside the guidance tuple is not a guidance read
+        self.assertEqual(late('pkg/NOTES.md'),[])
+
     def findings(self, command, output, exit_code=1):
         data = diagnose(fixture(command, output, exit_code))
         validate_diagnostics(data)

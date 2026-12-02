@@ -4,6 +4,7 @@ Newest first. Each row links to its change set's folder; the folder's `changelog
 
 | Date | Change set | Verification |
 |---|---|---|
+| 2026-12-02 | [CONTEXT.md as guidance](20261202-context-md-guidance/changelog.md) | 74 unittest methods pass; both new cases fail with the change reverted |
 | 2026-11-12 | [retired kit references](20261112-retired-kit-references/changelog.md) | 72 tests |
 | 2026-10-29 | [explicit source delivery diagnostics](20261029-explicit-delivery-diagnostics/changelog.md) | 72 tests; independent authored oracle; actual task-packet positive/negative controls; retained compound-read replay |
 | 2026-10-26 | [persisted-output preview detection](20261026-persisted-output-preview/changelog.md) | 53 tests; frozen Claude replay 1/0/1; old-owner and non-preview negative controls |
