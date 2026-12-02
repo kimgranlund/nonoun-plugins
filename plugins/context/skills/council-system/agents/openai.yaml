@@ -1,0 +1,4 @@
+interface:
+  display_name: "Council System"
+  short_description: "Author council systems: roster, seats, protocol, convergence, dissent, enforcement and calibration"
+  default_prompt: "Use $council-system to settle this council's question and mode, then write its council file, roster, checks and calibration fixtures, naming which guarantees each run mode loses."
