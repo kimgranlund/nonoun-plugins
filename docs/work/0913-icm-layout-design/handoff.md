@@ -2,11 +2,12 @@
 id: T-0913
 title: "Design the Full ICM folder-context migration: readers, writers, CONTEXT.md shape, upgrade path, ticket split"
 type: spike           # feature | bug | chore | spike | idea
-status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
+claimed_by: nonoun-author 2026-12-02
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
 
