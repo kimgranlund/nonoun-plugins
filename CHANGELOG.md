@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+### Fixed
+
+- `brand-design`: `make-council` and `make-critic` keep an independent check without the `harness` plugin. When `harness:skill-checker`, `agent-checker` or `wording-checker` is missing, the step sends the files to a fresh sub-agent that did not write them; a self-review remains only in Project single-context mode (T-0900).
+
 ## [1.0.20] - 2026-12-02
 
 Report: [docs/reports/2026-12-02-release-1-0-20.md](docs/reports/2026-12-02-release-1-0-20.md). Marketplace release: two new plugins, `brand-design` 0.11.9 and `rsi` 0.2.8; `sdlc` 1.1.2, `context` 0.8.1, `design` 0.10.2 and `dev-tools` 0.1.1 are unchanged. Three tickets (T-0897, T-0898, T-0899).
