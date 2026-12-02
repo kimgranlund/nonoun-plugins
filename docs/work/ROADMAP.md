@@ -7,6 +7,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0897 | [0897-brand-design-plugin](0897-brand-design-plugin/handoff.md) | Import brand-design 0.11.9 as the fifth plugin | feature | L3 | P2 | none | 🟡 claimed (branch lane/T-0897-t0897) |
+| T-0898 | [0898-rsi-plugin](0898-rsi-plugin/handoff.md) | Import rsi 0.2.8 from adia-harness as the sixth plugin | feature | L3 | P2 | T-0897 | ⏳ proposed |
 
 Closed: 858 done, 30 dropped (git log or .NNNN-* folders)
 
