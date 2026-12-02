@@ -9,6 +9,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `brand-design` 0.11.9 joins the marketplace as its fifth plugin, imported from `kimgranlund/claude-plugins@5f9819b8` with skills, agents, scripts and the `brand-corpus` MCP unchanged: a Muse, a maker and a 14-critic named council (`check-brand-council`, `council-rules`, `make-council`, `make-critic`). The agents and the MCP are Claude Code only (T-0897).
 - `rsi` 0.2.8 joins the marketplace as its sixth plugin, imported from `adia-harness@d837f682` with skills, agents, prompts, scripts and hooks unchanged: Council, blind-relay deliberation among stance-diverse agents with convergence computed by script and dissent kept as a Minority Report. `check-packaging.py` now holds every plugin's hooks inside its own root (T-0898).
 
+### Fixed
+
+- `rsi`: the `SubagentStop` validate hook checks only council participants during a council run, reusing `deny_lateral.py`'s caller attribution and failing open, so sdlc roles and plain sub-agents return normally (21 blocked returns in the T-0898 live check, 0 after). The manifests show `RSI` and point at this repository (T-0899).
+
 ## [1.0.19] - 2026-11-28
 
 Report: [docs/reports/2026-11-28-release-1-0-19.md](docs/reports/2026-11-28-release-1-0-19.md). Marketplace release: `design` 0.10.2; `sdlc` 1.1.2, `context` 0.8.1 and `dev-tools` 0.1.1 are unchanged. One ticket (T-0896).
