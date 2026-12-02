@@ -10,8 +10,9 @@ All paths and shell commands in this file are relative to the repository root.
 - **SDLC** owns work execution: tickets, plans, roles, runs, verification, escalation, and closure.
 - **design** owns UI construction, geometry, palettes, and design review.
 - **dev-tools** owns machine, repo, and harness care.
-- **brand-design** owns brand strategy, identity and voice work, and its named-critic council (`council-rules`, `check-brand-council`).
-- **rsi** owns verified multi-agent deliberation for problems with no cheap verifier (Council: blind relay, scripted convergence, Minority Report).
+- **brand-design** owns brand strategy, identity and voice work, and its named-critic council (`council-rules`, `check-brand-council`), which critiques an artifact that already exists.
+- **rsi** owns verified multi-agent deliberation for problems with no cheap verifier (Council: blind relay, scripted convergence, Minority Report), which deliberates an open problem.
+- The brand-design council and rsi Council are two separate engines. They stay strictly separate and never reference each other: no shared code, no handoff, no name or link of one in the other's shipped files. Which ask goes where: [councils](docs/references/councils.md).
 - Integrate through links to authoritative records. Keep execution status and capability qualification distinct.
 - Repository maintenance instructions are not automatically shipped as consumer skill context.
 
