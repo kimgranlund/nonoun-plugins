@@ -7,7 +7,9 @@ Usage: roots.py paths [--root DIR]   print `key<TAB>path` for each Roots field (
 
 The state root (<top>/.sdlc) holds `config`. Its opt-in `work_root: <path>` line moves the tracked work records
 (ticket and task folders, ROADMAP.md, NOTES.md, archive/, evals/, proposals/, fleet.json) to <top>/<path>;
-config, _templates, runtime, messages and the router stay in the state root. Blank and # comment lines are
+config, _templates, runtime, messages and the router stay in the state root. The router is <state>/AGENTS.md, or
+<state>/CONTEXT.md when <top>/docs/layout.md declares `## Folder contracts` with `- CONTEXT.md` (T-0925; AGENTS.md
+then forwards to it). Blank and # comment lines are
 ignored and a missing config is no line. With no work_root line every path is the one tickets.layout_paths
 gave before T-0621 (flat, `ticket_root: tickets`, and `layout: topics`), plus evals/, proposals/ and
 fleet.json under the state root.
@@ -32,6 +34,9 @@ LAYOUT_RE = re.compile(r'\s*layout\s*:\s*(\S+)\s*(?:#.*)?')
 WORK_ROOT_RE = re.compile(r'\s*work_root\s*:\s*([^#]*?)\s*(?:#.*)?')
 ROADMAP = 'ROADMAP.md'  # the work-root singletons (T-0620): UPPERCASE, ticket folders are the children
 NOTES = 'NOTES.md'
+LAYOUT_PATH = 'docs/layout.md'  # onboard.LAYOUT_PATH: the file that declares folder contracts
+CONTRACT = 'CONTEXT.md'  # onboard.CONTRACT: the full ICM folder contract
+FOLDER_CONTRACTS_RE = re.compile(r'^##[ \t]+Folder contracts[ \t]*$')
 
 Config = collections.namedtuple('Config', 'work_root ticket_root layout')  # each a tuple of (value, line)
 Roots = collections.namedtuple('Roots', 'top state config templates runtime messages router work layout tickets '
@@ -54,6 +59,22 @@ def parse(config_text):
             if m:
                 out.append((m.group(1), line.strip()))
     return Config(tuple(work), tuple(troot), tuple(layout))
+
+
+def contracts_declared(top):
+    """True when <top>/docs/layout.md declares the full ICM form (T-0922, T-0925): a `## Folder contracts` section
+    listing `- CONTEXT.md` (backticks allowed). False when the file or the line is missing, so an undeclared repo
+    keeps the legacy AGENTS.md and CLAUDE.md pair. tickets.folder_contracts_declared reads through this."""
+    path = pathlib.Path(top) / LAYOUT_PATH
+    if not path.is_file():
+        return False
+    section = False
+    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+        if line.startswith('#'):
+            section = bool(FOLDER_CONTRACTS_RE.fullmatch(line.rstrip()))
+        elif section and line.strip().strip('-* \t').strip('`') == CONTRACT and line.lstrip()[:1] in '-*':
+            return True
+    return False
 
 
 def read_config(state):
@@ -155,7 +176,8 @@ def _resolve(top, state, config_text):
     work = _work_root(cfg, label, os.path.relpath(state, top) if state.is_absolute() == top.is_absolute()
                       else state.name)
     common = dict(top=top, state=state, config=label, templates=state / '_templates', runtime=state / 'runtime',
-                  messages=state / 'messages', router=state / 'AGENTS.md')
+                  messages=state / 'messages',
+                  router=state / (CONTRACT if contracts_declared(top) else 'AGENTS.md'))
     if work is not None:
         if layout == 'topics':
             raise Fail(f'{label}: work_root: {work} cannot sit beside layout: topics; the work root is flat, so '
@@ -241,6 +263,17 @@ def selftest():
         need((r.config, r.templates, r.messages, r.router)
              == (state / 'config', state / '_templates', state / 'messages', state / 'AGENTS.md'), f'state {r}')
         need(r.layout == 'flat' and r.nested and r.work == w, f'work_root layout {r}')
+        # T-0925: a declared docs/layout.md moves the router to CONTEXT.md; the section or item must match
+        (top / 'docs').mkdir()
+        for layout, want in (('## Folder contracts\n\n- CONTEXT.md\n', 'CONTEXT.md'),
+                             ('## Folder contracts\n- `CONTEXT.md`\n', 'CONTEXT.md'),
+                             ('## Homes\n\n- CONTEXT.md\n\n## Folder contracts\n', 'AGENTS.md'),
+                             ('## Folder contracts\n\n- AGENTS.md\n', 'AGENTS.md')):
+            (top / LAYOUT_PATH).write_text(layout, encoding='utf-8')
+            got = resolve(state, 'work_root: docs/work\n').router
+            need(got == state / want, f'router {got} for layout {layout!r}')
+        (top / LAYOUT_PATH).unlink()
+        need(resolve(state, 'work_root: docs/work\n').router == state / 'AGENTS.md', 'no docs/layout.md: AGENTS.md')
         need(resolve(state, 'work_root: docs/work/  # moved\nlayout: flat\n') == r, 'trailing slash, comment, flat')
         need(resolve(state, '# work_root: docs/work\n').tickets == state, 'a commented work_root line is no line')
 
