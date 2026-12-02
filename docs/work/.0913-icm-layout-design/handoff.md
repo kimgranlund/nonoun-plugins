@@ -2,7 +2,7 @@
 id: T-0913
 title: "Design the Full ICM folder-context migration: readers, writers, CONTEXT.md shape, upgrade path, ticket split"
 type: spike           # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,16 @@ User decisions, 2026-12-02: rule "Full ICM" (root `CLAUDE.md`/`AGENTS.md` only; 
 - The doc opens with a one-paragraph answer, then has: a table of every reader and writer of nested `AGENTS.md`/`CLAUDE.md` with file:line citations; the `CONTEXT.md` shape for a hub folder and for a working folder (sections, where the generated Contents list goes, how a hand-written line survives regeneration); what stops loading automatically on Claude Code and on Codex once nested entries go (each claim marked [V] with a live probe log path under `.sdlc/runtime/tasks/0913-icm-layout-design/`, or [U]); the upgrade path for an already-onboarded repo (dual-read in `docs_check.py` or one migrate line, a migrate command that copies, verifies, then removes and keeps hand-written text, never deleting a consumer's entry file without an explicit command); the rewritten standing authorization for `factory.md` and the onboard skill; and a ticket split of L3 or smaller tickets in order, with dual-read scripts first and this repo's own `docs/` migration last.
 - An open-questions section costs each unnamed nested entry above.
 - `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean; a sample of three file:line citations checks out.
+
+## Outcome
+
+2026-12-02 · lane: solo L3 · verdict: closed by reason (delivered by the solo agent (level L3); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: ea7b82e7c752
+- Changed: see commits
+- Commits: b9ce7c1 T-0913: Design the Full ICM folder-context migration: readers, writers, CONTEXT.md shape, upgrade path, ticket split; d24fae2 T-0913: record lane T-0913-t0913
+- Check: 1 Doc `docs/specs/repo-onboarding/icm-layout.md` opens with a one-paragraph answer, then has the re...: pass
+- Check: 2 Open-questions section costs each unnamed nested entry: pass
+- Check: 3 `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` clean: pass
+- Check: 4 A sample of three file:line citations checks out: pass
+- Follow-up: note: docs/specs/repo-onboarding/icm-layout.md:203 says .sdlc/messages/... -> notes.md
+- Follow-up: note: docs/specs/repo-onboarding/icm-layout.md:202 says 725 tracked... -> notes.md
+- Follow-up: note: The probe fixture sits in the main checkout's git-ignored runtime... -> notes.md

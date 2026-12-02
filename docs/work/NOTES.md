@@ -1231,3 +1231,9 @@
 - decide: plugins/context/AGENTS.md:14 says "names no other council plugin"; it names neither plugin, but the user decision was that the two councils are never referenced.
 - note: .sdlc/runtime/tasks/0912-council-system-skill/0912-solo-L3.md:14 gives the transcript path under the main checkout; that file is byte-identical to the artifacts-dir copy, and both predate the final SKILL.md edit.
 - note: `redck.py deviations` printed no line and the handoff has no `(red)` criterion, so no process deviation applies.
+
+## T-0913: Design the Full ICM folder-context migration: readers, writers, CONTEXT.md shape, upgrade path, ticket split (2026-12-02)
+
+- note: `docs/specs/repo-onboarding/icm-layout.md:203` says `.sdlc/messages/` has 10 tracked files, but `git ls-files .sdlc/messages` lists 9.
+- note: `docs/specs/repo-onboarding/icm-layout.md:202` says 725 tracked handoffs carry `router: .sdlc/AGENTS.md`. `git grep -l` over `*.md` finds 722, or 714 outside `docs/reports`. The "10 open" figure was not re-derived. These are approximate and do not change the cost conclusion.
+- note: The probe fixture sits in the main checkout's git-ignored runtime folder, and the logged paths point there. The files are present under the lane tree's task folder, so the doc's relative citations resolve.
