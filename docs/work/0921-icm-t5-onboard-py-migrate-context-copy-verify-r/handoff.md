@@ -31,5 +31,7 @@ Build row T5 of the Full ICM migration: `onboard.py migrate-context` (copy, veri
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
+- After `migrate-context --apply` completes, the repo is declared (`## Folder contracts` / `- CONTEXT.md` in `docs/layout.md`), the root block is the v2 set, and `onboard.py check` exits 0. A rerun after an interrupted run resumes to that state. A selftest stops the run after the `docs/` folder is removed and before the declaration is written, then shows that the rerun reaches the declared, `check`-clean state (found by T-0920's verifier: an undeclared root block links a removed `docs/AGENTS.md`).
+- In an undeclared repo, `onboard.py check` prints one line `legacy layout: onboard.py migrate-context --dry-run shows the move` (design § Upgrade path), and a declared repo prints none. The hint ships with its command.
 - A selftest covering each step of § Upgrade path item 4 (`migrate-context --apply`) in `docs/specs/repo-onboarding/icm-layout.md`. A hand-written line and an `sdlc-lite` block survive. A tampered copy stops with both files kept. Without `--apply` nothing is written
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
