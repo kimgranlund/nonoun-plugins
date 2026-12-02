@@ -806,7 +806,9 @@ def render_templates(model):
         else:
             topic_lines.append(_link(topic.name + '/' + topic.docs[0], topic.name + '/' + topic.docs[0]))
     for home in model.homes:
-        if home.readme:
+        # A declared repo links a home's own CONTEXT.md even beside a README.md: a contract loads on neither host,
+        # so its parent link is its only route. An undeclared repo keeps the 1.0.21 README link.
+        if home.readme and not (v2 and home.entry):
             home_lines.append(_link(home.path, home.path + 'README.md'))
         elif home.entry:
             home_lines.append(_link(home.path, _entry(model, home.path.rstrip('/'))))
@@ -2026,11 +2028,27 @@ def _render_agents_links(model):
     return render_templates(model._replace(kept=model.kept | names))
 
 
+def _render_home_readme_links(model):
+    """Defect variant: a declared repo's docs/CONTEXT.md links a home's README.md in place of its CONTEXT.md."""
+    out = render_templates(model)
+    if not model.declared:
+        return out
+    t = out['docs/' + CONTRACT]
+    text = t.block
+    for home in model.homes:
+        if home.readme and home.entry:
+            text = text.replace(_link(home.path, _entry(model, home.path.rstrip('/'))),
+                                _link(home.path, home.path + 'README.md'))
+    out['docs/' + CONTRACT] = t._replace(block=text)
+    return out
+
+
 def gate_folder_contracts(impl):
     """A declared repo renders both CONTEXT.md shapes and no stub: docs/CONTEXT.md (the docs block, v2), a hub
     CONTEXT.md for a folder that links a child contract, a working one (Reads, Writes, Check) for the rest, each
     with its block last and no @ import; the root block (v2) links docs/CONTEXT.md and the root stub stays v1. A
-    frozen home's existing v1 pair is kept and linked as it is. check is clean and docs_check raises nothing on a
+    frozen home's existing v1 pair is kept and linked as it is, and a home with a README.md is linked by its own
+    CONTEXT.md, not the README. check is clean and docs_check raises nothing on a
     CONTEXT.md."""
     kept = {'docs/reports/AGENTS.md': '# reports\n\n- [2026-09-29.md](2026-09-29.md)\n', 'docs/reports/CLAUDE.md': STUB}
     files = dict(LEGACY_DOCS, **kept)
@@ -2065,7 +2083,8 @@ def gate_folder_contracts(impl):
         expect('- [setup/](setup/%s)' % CONTRACT in block.text, 'declared fixture: the hub block is %r' % block.text)
         _, block, _ = _parts(_text(root, 'docs/' + CONTRACT), 'docs/' + CONTRACT)
         expect(CONTRACT_STEP3 in block.text and '- [alpha/](alpha/%s)' % CONTRACT in block.text
-               and '- [guides/](guides/README.md)' in block.text and '- [reports/](reports/AGENTS.md)' in block.text,
+               and '- [guides/](guides/%s)' % CONTRACT in block.text and '- [reports/](reports/AGENTS.md)' in block.text
+               and 'guides/README.md' not in block.text,
                'declared fixture: docs/CONTEXT.md block is %r' % block.text[block.text.find('3. '):])
         rc, out, err = _call(run_check, root, impl)
         expect(rc == 0, 'declared fixture: check exited %d:\n%s%s' % (rc, out, err))
@@ -2796,6 +2815,7 @@ GATES = [
         ('writes a stub beside each CONTEXT.md', REAL._replace(render=_render_stub_beside_contracts)),
         ('gives a hub folder the working shape', REAL._replace(render=_render_working_everywhere)),
         ('links folder entries as AGENTS.md', REAL._replace(render=_render_agents_links)),
+        ('links a home\'s README.md in place of its CONTEXT.md', REAL._replace(render=_render_home_readme_links)),
         ('links a frozen home\'s CONTEXT.md that setup never writes',
          REAL._replace(render=lambda model: render_templates(model._replace(kept=frozenset())))),
     ]),
