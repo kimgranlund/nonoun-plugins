@@ -15,7 +15,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | T-0923 | [0923-icm-t7-standing-authorization-and-onboard-skill](0923-icm-t7-standing-authorization-and-onboard-skill/handoff.md) | ICM T7: Standing authorization and onboard skill text | feature | L1 | P2 | T-0919, T-0920 | ⏳ proposed |
 | T-0925 | [0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m](0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m/handoff.md) | ICM T9: Rename the .sdlc router to .sdlc/CONTEXT.md with a forwarding AGENTS.md | feature | L3 | P2 | T-0922 | ⏳ proposed |
 | T-0926 | [0926-icm-t10-move-the-mailbox-protocol-and-the-superv](0926-icm-t10-move-the-mailbox-protocol-and-the-superv/handoff.md) | ICM T10: Move the mailbox protocol and the supervisor pair to CONTEXT.md with a forwarder | feature | L3 | P2 | T-0919, T-0922, T-0925 | ⏳ proposed |
-| T-0927 | [0927-icm-t11-rename-skill-internal-agents-md-notes-to](0927-icm-t11-rename-skill-internal-agents-md-notes-to/handoff.md) | ICM T11: Rename skill-internal AGENTS.md notes to CONTEXT.md | feature | L1 | P2 | none | 🟡 claimed |
+| T-0927 | [0927-icm-t11-rename-skill-internal-agents-md-notes-to](0927-icm-t11-rename-skill-internal-agents-md-notes-to/handoff.md) | ICM T11: Rename skill-internal AGENTS.md notes to CONTEXT.md | feature | L1 | P2 | none | 🟡 claimed (branch lane/T-0927-t0927) |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914 | ⏳ proposed |
 
 Closed: 878 done, 30 dropped (git log or .NNNN-* folders)
