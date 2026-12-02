@@ -2,7 +2,7 @@
 id: T-0929
 title: "onboard: a declared docs/CONTEXT.md links each home's CONTEXT.md, not its README"
 type: bug             # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0920]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,13 @@ On T-0920's code, run `onboard.py setup --init` in a declared fixture whose `doc
 - `onboard.py selftest` has a gate where a declared fixture with a `README.md` home links that home's `CONTEXT.md` from `docs/CONTEXT.md`, with a negative control (the old README link is rejected), and the `legacy-bytes` gate still passes.
 - `docs/references/layered-context-pattern.md` states the new behaviour.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 03a36cb47f20
+- Changed: see commits
+- Commits: a3009bb T-0929: onboard: a declared docs/CONTEXT.md links each home's CONTEXT.md, not its README; 34e477c T-0929: record lane T-0929-t0929
+- Check: 1 selftest gate for a declared README home linked by its CONTEXT.md, negative control, legacy-bytes...: pass
+- Check: 2 docs/references/layered-context-pattern.md states the new behaviour: pass
+- Check: 3 `check.sh --changed`, `check-packaging.py`, `git diff --check`: pass
+- Follow-up: note: red-checkpoint deviation check printed no process deviation: lines... -> notes.md

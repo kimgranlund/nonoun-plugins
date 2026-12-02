@@ -1287,3 +1287,7 @@
 - decide: plugins/sdlc/scripts/tickets.py:3086 under `layout: topics` in a declared repo the legacy `.sdlc/work/` and `.sdlc/notes/` `AGENTS.md` and `CLAUDE.md` pairs stay on disk with their old managed blocks and are no longer checked (observed: both forms present, `check` rc 0). Nothing removes them, since `migrate-context` covers `docs/`.
 - note: plugins/sdlc/scripts/tickets.py:964 `CONTEXT.md` is now allowed at the top of `.sdlc` in an undeclared repo too (`ROOT_ALLOWED`, `TOP_ALLOWED`, `SDLC_LOOSE_MD`), while the undeclared router text does not list it.
 - note: docs/references/sdlc-internals.md:196 and plugins/sdlc/scripts/wtroot.py:331 still say roles read `.sdlc/AGENTS.md`; true for an undeclared repo, and through the forwarder for a declared one.
+
+## T-0929: onboard: a declared docs/CONTEXT.md links each home's CONTEXT.md, not its README (2026-12-02)
+
+- note: red-checkpoint deviation check printed no `process deviation:` lines; no `(red)` criteria in the handoff.
