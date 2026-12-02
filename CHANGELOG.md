@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- `brand-design`: `check-brand-council` runs one named critic. "What would Luke S think?" or `/check-brand-council luke-s <artifact>` sends one `brand-judge` with that persona and returns its findings labelled as one critic's read, not a council verdict; `--deliberate` is refused for a single seat (T-0910).
+
 ### Fixed
 
 - `dev-tools`: `author-cross-harness-plugins` states what Codex 0.166.0 does with plugin hooks and paths: it discovers `hooks/hooks.json` (not a root `hooks.json`) and expands `${CLAUDE_PLUGIN_ROOT}` in hook commands, but not in MCP arguments, where a plugin-relative command with `cwd` works. `validate_cross_harness.py` reports a root `hooks.json` as an error (T-0907).
