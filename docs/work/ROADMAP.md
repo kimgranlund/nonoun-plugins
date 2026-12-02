@@ -6,7 +6,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0923 | [0923-icm-t7-standing-authorization-and-onboard-skill](0923-icm-t7-standing-authorization-and-onboard-skill/handoff.md) | ICM T7: Standing authorization and onboard skill text | feature | L1 | P2 | T-0919, T-0920 | 🟡 claimed |
+| T-0923 | [0923-icm-t7-standing-authorization-and-onboard-skill](0923-icm-t7-standing-authorization-and-onboard-skill/handoff.md) | ICM T7: Standing authorization and onboard skill text | feature | L1 | P2 | T-0919, T-0920 | 🟡 claimed (branch lane/T-0923-t0923) |
 | T-0925 | [0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m](0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m/handoff.md) | ICM T9: Rename the .sdlc router to .sdlc/CONTEXT.md with a forwarding AGENTS.md | feature | L3 | P2 | T-0922 | 🟡 claimed (branch lane/T-0925-t0925) |
 | T-0926 | [0926-icm-t10-move-the-mailbox-protocol-and-the-superv](0926-icm-t10-move-the-mailbox-protocol-and-the-superv/handoff.md) | ICM T10: Move the mailbox protocol and the supervisor pair to CONTEXT.md with a forwarder | feature | L3 | P2 | T-0919, T-0922, T-0925 | ⏳ proposed |
 | T-0929 | [0929-icm-hub-links-contract](0929-icm-hub-links-contract/handoff.md) | onboard: a declared docs/CONTEXT.md links each home's CONTEXT.md, not its README | bug | L2 | P2 | T-0920 | 🟡 claimed (branch lane/T-0929-t0929) |
