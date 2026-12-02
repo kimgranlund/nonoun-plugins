@@ -28,7 +28,7 @@ Product language and file/type names often disagree. State both once in the cata
 
 Propose before writing. Prefer a `map/` shelf next to existing orientation (`developer-docs/`, `docs/`, vault root) so the subject’s entry file can add one routing row. Do not drop a map inside `src/` or scatter cards through the tree you are mapping.
 
-Catalog: `map/CONTEXT.md` is the map's only routing file, reached by one route row in the subject's root entry. Do not add `CLAUDE.md`, `AGENTS.md` or `routing.md` inside `map/`: no host loads them reliably there, and a route row reaches every host ([folder contracts](../../context-system/references/routing/entry-files.md#folder-contracts)).
+Catalog: `map/CONTEXT.md` is the map's only routing file, reached by one route row in the subject's root entry. Do not add `CLAUDE.md`, `AGENTS.md` or `routing.md` inside `map/`: no host loads them reliably there, and a route row reaches every host (folder contracts (`context-system` skill, `references/routing/entry-files.md` § Folder contracts)).
 
 ## Target tree (smallest that carries the work)
 

@@ -58,7 +58,7 @@ workspace/
 ```
 
 **Defining moves:**
-- Each sub-pipeline is self-contained with its own `CONTEXT.md`, reached by a root route row, not an entry file of its own ([folder contracts](../../context-system/references/routing/entry-files.md#folder-contracts)) — "they don't share state" except through the root reference layers.
+- Each sub-pipeline is self-contained with its own `CONTEXT.md`, reached by a root route row, not an entry file of its own (folder contracts (`context-system` skill, `references/routing/entry-files.md` § Folder contracts)) — "they don't share state" except through the root reference layers.
 - The root entry file routes by task ("making a talking-head video → 03; animating a diagram → 05") and holds nothing else.
 - A pipeline may host sibling *patterns* (two variants of the same line, e.g. record-then-cut vs animation-first) — the routing move recursing one level down.
 

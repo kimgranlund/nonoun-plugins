@@ -65,7 +65,7 @@ Rules: inputs are exact paths, split working vs reference. The process is number
 - Meta/system folders get an underscore prefix and sort to the top: `_meta/`, `_system/`, `_shared/`, `_config/`, `_templates/`, `_index/`, `_archive/`. Underscore = "about the workspace, not of the work."
 - Records and nodes: kebab-case slugs for machine-facing files, or human-readable Title Case where a person browses daily (an Obsidian vault). Pick one per workspace and write the choice into the schema — drift between schema and files is the most common decay.
 - Typed content files may prefix their type: `data-customer-list.md`.
-- Entry file, at the root only: `CLAUDE.md` for Claude Code, `AGENTS.md` for other agents; every other folder routes through its `CONTEXT.md` ([folder contracts](../../context-system/references/routing/entry-files.md#folder-contracts)). If both exist, one is generated from the other or is a one-line pointer — never two hand-maintained copies.
+- Entry file, at the root only: `CLAUDE.md` for Claude Code, `AGENTS.md` for other agents; every other folder routes through its `CONTEXT.md` (folder contracts (`context-system` skill, `references/routing/entry-files.md` § Folder contracts)). If both exist, one is generated from the other or is a one-line pointer — never two hand-maintained copies.
 - Templates are blank, named for what they produce, and live together: `_templates/pilot-brief.md`.
 
 ## Library rules

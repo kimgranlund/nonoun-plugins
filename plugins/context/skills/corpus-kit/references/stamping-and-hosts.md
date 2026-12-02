@@ -68,7 +68,7 @@ Claude Code reads `.mcp.json` and expands `${CLAUDE_PLUGIN_ROOT}` and `${user_co
 ```json
 {"mcpServers": {"corpus": {
   "command": "python3",
-  "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/corpus_mcp.py"],
+  "args": ["${CLAUDE_PLUGIN_ROOT}/<scripts>/<your_mcp_server>.py"],
   "env": {"CORPUS_DIR": "${user_config.corpus_dir}"}}}}
 ```
 
