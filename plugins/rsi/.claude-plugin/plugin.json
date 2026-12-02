@@ -13,5 +13,5 @@
     "deliberation"
   ],
   "skills": "./skills/",
-  "hooks": "./hooks/hooks.json"
+  "hooks": "./adapters/claude/hooks.json"
 }
