@@ -1,0 +1,31 @@
+---
+id: T-0911
+title: "sdlc: reply_lint.py reads the anchor set from the shipped talk block"
+type: chore           # feature | bug | chore | spike | idea
+status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
+priority: P2         # P1 | P2 | P3
+depends: [T-0908]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
+created: 2026-12-02
+router: .sdlc/AGENTS.md  # how to claim and close this ticket
+---
+
+## Goal
+`plugins/sdlc/scripts/reply_lint.py` takes its anchor set from the talk block in `plugins/sdlc/output-styles/sdlc-feed.md` (T-0908), so the anchor list has one authority.
+
+## Intent
+- Do: replace the hard-coded `ANCHORS` tuple (line ~48) with a parse of the anchor list inside the `<!-- sdlc:talk:start -->` / `<!-- sdlc:talk:end -->` block of `sdlc-feed.md`, resolved relative to the script; fail with a clear error if the block or the list is missing; point the docstring (line ~17) at the shipped block instead of `docs/references/visual-anchors.md`. Keep `WORK_ANCHORS` as the script's own subset, and add a selftest case that every `WORK_ANCHORS` entry is in the parsed set.
+- Non-goals: changing the scoring rules, the anchor set itself, or the talk block.
+- Done when: every criterion below holds.
+
+## Context
+- T-0908 made the `sdlc-feed.md` block the single source of the talk rules and anchor set, copied into the factory, hybrid and live agents and checked by `check.py` (`talk_bad`). `reply_lint.py` still keeps its own 20-anchor tuple, a second authority.
+- `check.sh` runs `reply_lint.py selftest` as a fast job (line ~100); `plugins/sdlc/AGENTS.md` line ~63 documents `reply_lint.py score`.
+
+## Constraints
+- Stdlib only. No CHANGELOG edits, no version bumps.
+
+## Acceptance criteria
+- `grep -n "ANCHORS = ('" plugins/sdlc/scripts/reply_lint.py` prints nothing, and `python3 -I plugins/sdlc/scripts/reply_lint.py selftest` exits 0.
+- A negative control: with one anchor removed from the block in a scratch copy of `sdlc-feed.md` (passed through a path override or a temp copy of the plugin), the new selftest case or the parse fails.
+- `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
