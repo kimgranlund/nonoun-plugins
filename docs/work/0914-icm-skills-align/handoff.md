@@ -22,6 +22,7 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - User decision, 2026-12-02: "Full ICM" (root `CLAUDE.md`/`AGENTS.md` only; every working and hub folder gets a `CONTEXT.md`; no nested `AGENTS.md` anywhere).
 - `icm-architect/SKILL.md` principles 1, 2 and 4 already describe root entry plus per-folder `CONTEXT.md`; `context-system`'s `entry-files.md` line ~45 ("A nested entry covers its own scope and links up to the root") is the conflicting text.
 - Do not run in parallel with T-0912, which also edits `plugins/context`.
+- Design and decisions: `docs/specs/repo-onboarding/icm-layout.md` (T-0913) § Decisions: plugin roots keep `AGENTS.md` as the one exception to "no nested `AGENTS.md`"; state that exception in the rule. Host loading facts (live, 2026-12-02): Claude Code never loads a nested `CONTEXT.md` on its own; Codex loads only the root-to-cwd `AGENTS.md` chain and never reads `CLAUDE.md` or `CONTEXT.md`; so every `CONTEXT.md` must be reached by a route row.
 
 ## Constraints
 - Domain-neutral text; no CHANGELOG edits, no version bumps.
