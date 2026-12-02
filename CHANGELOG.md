@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+## [1.0.22] - 2026-12-02
+
+Report: [docs/reports/2026-12-02-release-1-0-22.md](docs/reports/2026-12-02-release-1-0-22.md). Marketplace release: `sdlc` 1.2.0, `dev-tools` 0.1.2 and `brand-design` 0.13.0; `context` 0.8.1, `design` 0.10.2 and `rsi` 0.2.9 are unchanged. Five tickets (T-0907 to T-0911).
+
 ### Added
 
 - `brand-design`: `check-brand-council` runs one named critic. "What would Luke S think?" or `/check-brand-council luke-s <artifact>` sends one `brand-judge` with that persona and returns its findings labelled as one critic's read, not a council verdict; `--deliberate` is refused for a single seat (T-0910).
@@ -11,6 +15,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 ### Changed
 
 - `sdlc`: the `factory`, `hybrid` and `live` session agents talk in one format: the answer first, status in one or two lines, one emoji anchor per line from a closed set of 20 (at most 8 per reply), decisions through AskUserQuestion, short sentences with ids in backticks, and exactly one next action after 👉. The rules live once in the `sdlc-feed` output style, are copied into each agent and the Codex agents, and `check.py` fails on any drift. The style does not use `force-for-plugin`, so a user's own output style still wins (T-0908).
+- `sdlc`: the talk block keeps "One status line per item" and "Never narrate what you are about to do, what you wait on beyond one line, or what you are not doing", which T-0908 had dropped; `reply_lint.py` reads its anchor set from the block, so the set has one authority (T-0911).
 
 ### Fixed
 
