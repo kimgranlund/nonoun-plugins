@@ -320,7 +320,8 @@ close procedures) and
 <root>/CLAUDE.md, and with `ticket_root: tickets` also <root>/tickets/AGENTS.md (the same procedures) and
 <root>/tickets/CLAUDE.md, and with `layout: topics` also work/AGENTS.md, work/CLAUDE.md, notes/AGENTS.md and
 notes/CLAUDE.md (short entry blocks), and with `work_root: W` also W/AGENTS.md and W/CLAUDE.md (the work root's
-entry block, linking <root>/AGENTS.md for the procedures), and always <root>/by-hand.md (T-0641: BY_HAND_TEMPLATE,
+entry block, linking <root>/AGENTS.md for the procedures; W/CONTEXT.md alone, no stub, when docs/layout.md declares
+`## Folder contracts` with `- CONTEXT.md`, T-0922), and always <root>/by-hand.md (T-0641: BY_HAND_TEMPLATE,
 how to create, claim, release and close a ticket with git alone when the plugin is not installed, adapted to the
 ticket dir and folder mode; every router links it in one line); the topics router opens with a topic-folder paragraph and both procedures
 send notes to `<R>/notes/notes.md`. Every command that regenerates the roadmap (new, close, roadmap, archive, number)
@@ -2899,7 +2900,7 @@ git update-ref -d refs/sdlc/claims/T-NNNN
 
 ## Documents and rules
 
-- Adding a document: follow `docs/AGENTS.md` "## Adding a document".
+- Adding a document: follow `docs/<DOCS_ENTRY>` "## Adding a document".
 - Never push, tag or publish without the user.
 - Make worktrees only under `../<repo>.worktrees/`.
 - Format only the files you changed, never the whole repository.
@@ -3009,16 +3010,45 @@ def router_paths(root):
     return rel, (pathlib.PurePosixPath(rel) / 'tickets').as_posix()
 
 
+FOLDER_CONTRACTS_RE = re.compile(r'^##[ \t]+Folder contracts[ \t]*$')
+
+
+def folder_contracts_declared(root):
+    """True when the repo's docs/layout.md (under file_base(root)) declares the full ICM form (T-0922): a
+    `## Folder contracts` section listing `- CONTEXT.md` (backticks allowed). False when the file or the line is
+    missing, so an undeclared repo keeps the legacy AGENTS.md and CLAUDE.md pair."""
+    path = file_base(root) / onboard.LAYOUT_PATH
+    if not path.is_file():
+        return False
+    section = False
+    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+        if line.startswith('#'):
+            section = bool(FOLDER_CONTRACTS_RE.fullmatch(line.rstrip()))
+        elif section and line.strip().strip('-* \t').strip('`') == onboard.CONTRACT and line.lstrip()[:1] in '-*':
+            return True
+    return False
+
+
+def work_entry_name(root):
+    """The work root's entry file: onboard.CONTRACT (CONTEXT.md, no CLAUDE.md stub) in a declared repo
+    (folder_contracts_declared), else AGENTS.md beside a CLAUDE.md stub."""
+    return onboard.CONTRACT if folder_contracts_declared(root) else 'AGENTS.md'
+
+
 def router_files(root):
     """[(label, path, kind)] for the managed router files: AGENTS.md and CLAUDE.md at <root>, with
     `ticket_root: tickets` also tickets/AGENTS.md and tickets/CLAUDE.md, and with `layout: topics` also
     work/AGENTS.md, work/CLAUDE.md, notes/AGENTS.md and notes/CLAUDE.md, and with `work_root: W` also W/AGENTS.md
-    and W/CLAUDE.md, labelled by their path relative to file_base(root) (T-0625). kind is 'agents' or 'claude'."""
+    and W/CLAUDE.md, labelled by their path relative to file_base(root) (T-0625). kind is 'agents' or 'claude'.
+    In a repo whose docs/layout.md declares folder contracts the work root's entry is W/CONTEXT.md alone (T-0922);
+    a legacy W/AGENTS.md or W/CLAUDE.md is then no longer managed and is never deleted or rewritten here."""
     out = [('AGENTS.md', root / 'AGENTS.md', 'agents'), ('CLAUDE.md', root / 'CLAUDE.md', 'claude')]
     wd = work_dir(root)
     if wd is not None:
-        t = router_paths(root)[1]
-        out += [(f'{t}/AGENTS.md', wd / 'AGENTS.md', 'agents'), (f'{t}/CLAUDE.md', wd / 'CLAUDE.md', 'claude')]
+        t, name = router_paths(root)[1], work_entry_name(root)
+        out.append((f'{t}/{name}', wd / name, 'agents'))
+        if name == 'AGENTS.md':
+            out.append((f'{t}/CLAUDE.md', wd / 'CLAUDE.md', 'claude'))
     if ticket_dir(root) != root and wd is None:
         out += [('tickets/AGENTS.md', root / 'tickets' / 'AGENTS.md', 'agents'),
                 ('tickets/CLAUDE.md', root / 'tickets' / 'CLAUDE.md', 'claude')]
@@ -3078,7 +3108,8 @@ def by_hand_body(root, ts):
         note = ' The last command marks the folder closed: fix any link that cites the old path.'
     return (BY_HAND_TEMPLATE.replace('<HAND_ROADMAP>', roadmap).replace('<HAND_FOLDER>', folder)
             .replace('<HAND_ROUTER>', f'{r if work_dir(root) is not None else t}/AGENTS.md')
-            .replace('<HAND_RENAME>', rename).replace('<HAND_CLOSE_NOTE>', note).replace('<T>', t))
+            .replace('<HAND_RENAME>', rename).replace('<HAND_CLOSE_NOTE>', note).replace('<T>', t)
+            .replace('<DOCS_ENTRY>', onboard.CONTRACT if folder_contracts_declared(root) else 'AGENTS.md'))
 
 
 def router_bodies(root, ts):
@@ -3088,7 +3119,8 @@ def router_bodies(root, ts):
     work/AGENTS.md and notes/AGENTS.md get WORK_TEMPLATE and NOTES_TEMPLATE; the flat text is unchanged. Each
     procedure command starts with <CMD>: the `tickets_cmd:` value of <root>/config, else ROUTER_CMD. Under
     `work_root: W` (T-0625) the router names W's paths (ROUTER_WORK_INTRO, ROUTER_WORK_ALLOWED, `(W/<folder>)` stage
-    lines, notes to W/NOTES.md) and W/AGENTS.md gets WORK_ROOT_TEMPLATE, an entry pointing to the router."""
+    lines, notes to W/NOTES.md) and W/AGENTS.md (W/CONTEXT.md in a declared repo, T-0922) gets WORK_ROOT_TEMPLATE,
+    an entry pointing to the router."""
     r, t = router_paths(root)
     wd = work_dir(root)
     nested = ticket_dir(root) != root and wd is None
@@ -3115,7 +3147,7 @@ def router_bodies(root, ts):
         out['tickets/AGENTS.md'] = tickets_body.replace('<CMD>', cmd).replace('<R>', r).replace('<T>', t)
     if wd is not None:
         up = pathlib.Path(os.path.relpath(root.resolve(), wd.resolve())).as_posix()
-        out[f'{t}/AGENTS.md'] = (WORK_ROOT_TEMPLATE.replace('<ROADMAP>', layout_paths(root).roadmap.name)
+        out[f'{t}/{work_entry_name(root)}'] = (WORK_ROOT_TEMPLATE.replace('<ROADMAP>', layout_paths(root).roadmap.name)
                                  .replace('<NOTES>', layout_paths(root).notes.name).replace('<UP>', up)
                                  .replace('<R>', r).replace('<stage counts>', stage_count_line(ts)))
     if topics:
@@ -3174,7 +3206,7 @@ def write_router(root, ts):
 def router_problems(root, ts):
     """One line per router problem, for check: a managed AGENTS.md whose file or block is missing, whose block
     is stale (text, digest or version differs from onboard.wrap_block of the expected body) or malformed, and a
-    managed CLAUDE.md with no @AGENTS.md import. [] when ts is empty and <root>/AGENTS.md does not exist."""
+    managed CLAUDE.md with no @AGENTS.md import (a declared work root has none, T-0922). [] when ts is empty and <root>/AGENTS.md does not exist."""
     if not ts and not (root / 'AGENTS.md').exists():
         return []
     bodies = router_bodies(root, ts)
@@ -6914,6 +6946,60 @@ def selftest():
         expect(f'work_root entry: docs/work/AGENTS.md holds the router link and a stage-count line matching the '
                f'router: {rcounts!r} {eb!r}',
                bool(rcounts) and f'Stages: {rcounts}.\n' in eb and '](../../.sdlc/AGENTS.md)' in eb)
+        expect('work_root legacy: no docs/layout.md writes no docs/work/CONTEXT.md, and by-hand.md names docs/AGENTS.md',
+               not (ww / 'CONTEXT.md').exists() and 'follow `docs/AGENTS.md`' in tr_text(wr / BY_HAND))
+
+        # ---- T-0922: a declared repo (docs/layout.md `## Folder contracts` / `- CONTEXT.md`) gets docs/work/CONTEXT.md
+        # alone; a legacy pair already there is kept byte for byte and no longer managed ----
+        def declared_root(name, layout):
+            r = pathlib.Path(tmp) / name / '.sdlc'
+            r.mkdir(parents=True)
+            (r / 'config').write_text('work_root: docs/work\nticket_folders: numbered\n', encoding='utf-8')
+            (r.parent / 'docs').mkdir()
+            (r.parent / 'docs' / 'layout.md').write_text(layout, encoding='utf-8')
+            return r, r.parent / 'docs' / 'work'
+
+        declared = '## Homes\n\n## Folder contracts\n\n- CONTEXT.md\n'
+        dr, dw = declared_root('wr-declared', declared)
+        dw.mkdir(parents=True)
+        legacy = {'AGENTS.md': '# Old work entry\n\nHand text.\n', 'CLAUDE.md': '@AGENTS.md\n'}
+        for n, body in legacy.items():
+            (dw / n).write_text(body, encoding='utf-8')
+        rc, out, err = run(dr, 'new', ('chore', 'a'))
+        cf = onboard.find_block(tr_text(dw / 'CONTEXT.md')) if (dw / 'CONTEXT.md').is_file() else None
+        cb = cf.block.text if cf and cf.status == 'block' else ''
+        expect(f'work_root declared: new writes docs/work/CONTEXT.md with the entry block, keeps the legacy pair byte '
+               f'for byte and writes no stub: rc={rc} {err!r} {cb!r}',
+               rc == 0 and '](../../.sdlc/AGENTS.md)' in cb and 'Stages: proposed 1,' in cb
+               and all(tr_text(dw / n) == body for n, body in legacy.items())
+               and not any(n.endswith('CLAUDE.md') and p.parent == dw for n, p, _ in router_files(dr))
+               and 'follow `docs/CONTEXT.md`' in tr_text(dr / BY_HAND))
+        rc, out, err = run(dr, 'check')
+        expect(f'work_root declared: check passes and raises no no @AGENTS.md import: rc={rc} {err!r}',
+               rc == 0 and 'no @AGENTS.md import' not in err and router_problems(dr, load(dw)) == [])
+        for n in legacy:
+            (dw / n).unlink()
+        rc, out, err = run(dr, 'check')
+        expect(f'work_root declared: with no legacy pair at all check still raises no import problem: rc={rc} {err!r}',
+               rc == 0 and 'no @AGENTS.md import' not in err)
+        (dw / 'CONTEXT.md').unlink(missing_ok=True)  # negative control: the declared entry is still checked
+        rc, out, err = run(dr, 'check')
+        expect(f'work_root declared: a missing docs/work/CONTEXT.md fails check: rc={rc} {err!r}',
+               rc == 1 and 'docs/work/CONTEXT.md: router block missing' in err)
+        run(dr, 'roadmap')
+        expect('work_root declared: roadmap recreates docs/work/CONTEXT.md and writes no pair',
+               run(dr, 'check')[0] == 0 and (dw / 'CONTEXT.md').is_file()
+               and not (dw / 'AGENTS.md').exists() and not (dw / 'CLAUDE.md').exists())
+        # negative controls for the declaration: the line under another section, or another item, is undeclared
+        for name, layout in (('wr-undecl-section', '## Homes\n\n- CONTEXT.md\n\n## Folder contracts\n\n'),
+                             ('wr-undecl-item', '## Folder contracts\n\n- AGENTS.md\n')):
+            ur, uw = declared_root(name, layout)
+            rc, out, err = run(ur, 'new', ('chore', 'a'))
+            expect(f'work_root undeclared ({name}): legacy pair written, no CONTEXT.md: rc={rc} {err!r}',
+                   rc == 0 and (uw / 'AGENTS.md').is_file() and tr_text(uw / 'CLAUDE.md') == '@AGENTS.md\n'
+                   and not (uw / 'CONTEXT.md').exists() and 'follow `docs/AGENTS.md`' in tr_text(ur / BY_HAND))
+        expect('work_root declared: backticked `- `CONTEXT.md`` also declares',
+               folder_contracts_declared(declared_root('wr-decl-tick', '## Folder contracts\n- `CONTEXT.md`\n')[0]))
         (ww / 'ROADMAP.md').unlink()
         rc, out, err = run(wr, 'roadmap')
         names = sorted(os.listdir(ww)) if ww.is_dir() else []
