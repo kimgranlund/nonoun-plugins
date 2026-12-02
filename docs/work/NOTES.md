@@ -1188,3 +1188,7 @@
 
 - decide: plugins/brand-design/README.md:97: version-history line still says "brand-judge -> sonnet+high"; it is dated history in a verbatim file and the handoff bars the edit, so leave it, or record it with `decide:` if a reader could take it as current.
 - decide: No `(red)` criteria in the handoff; `redck.py deviations` printed no process deviation.
+
+## T-0906: Live routing probe: which council skill Claude Code picks for council-shaped asks (2026-12-02)
+
+- note: the report says the logs are "in the main checkout", but they sit in this lane's artifacts dir; same relative path, harmless.
