@@ -2,7 +2,7 @@
 id: T-0899
 title: "rsi: SubagentStop validate hook blocks every sub-agent outside a council run"
 type: bug             # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P1         # P1 | P2 | P3
 depends: [T-0898]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -42,3 +42,15 @@ With `rsi` enabled, a sub-agent that is not a council participant (an sdlc role,
 - All 12 rsi selftests exit 0 (`python3 -I <file> selftest` for each script and hook that has one).
 - A live check in a throwaway project with `rsi` and `sdlc` enabled: a plain sub-agent's `SubagentStop` produces no block line in the debug log (give the log path), or the result marks it unverified with the reason.
 - Neither rsi manifest contains "Adia" or `adiahealth`; `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 68d6359d9ad7
+- Changed: see commits
+- Commits: 1c5a623 T-0899: rsi: SubagentStop validate hook blocks every sub-agent outside a council run; f4964b9 T-0899: record lane T-0899-t0899
+- Check: 1 selftest exits 0 with new cases: pass
+- Check: 2 negative control: pass
+- Check: 3 all 12 rsi selftests exit 0: pass
+- Check: 4 live check: pass
+- Check: 5 manifests, packaging, diff check: pass
+- Follow-up: note: plugins/rsi/scripts/validate.py:556-563 attribution via the... -> notes.md

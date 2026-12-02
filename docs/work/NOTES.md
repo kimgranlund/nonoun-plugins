@@ -1152,3 +1152,7 @@
 
 - note: `plugins/rsi/.claude-plugin/plugin.json:3` and `plugins/rsi/.codex-plugin/plugin.json` `interface.displayName` still say "Adia RSI", and the Claude manifest `repository` still points at `adiahealth/adia-harness`. Neither is excluded by criterion 2 and both are recorded in `plugins/rsi/AGENTS.md`; the owner may want to decide whether to rename.
 - decide: the `SubagentStop` hook (`plugins/rsi/scripts/validate.py hook`) blocks every non-council sub-agent return once rsi is enabled (reproduced: 17 blocks in my run), which will disturb sdlc roles in any session with rsi installed. The import keeps source verbatim and documents it; a follow-up ticket to scope it as `deny_lateral.py` is (source `#529`) is worth filing.
+
+## T-0899: rsi: SubagentStop validate hook blocks every sub-agent outside a council run (2026-12-02)
+
+- note: plugins/rsi/scripts/validate.py:556-563 attribution via the `phase2/spawns` marker stays true for the rest of a run (documented limitation in deny_lateral.py), so a non-participant that stops during a live council run with no `agent_type` field would still be validated; council behavior is otherwise unchanged as the ticket requires.
