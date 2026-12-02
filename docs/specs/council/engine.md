@@ -1,6 +1,16 @@
 # One council engine? brand-design council-rules and rsi Council
 
-Design, ticket T-0902, 2026-12-02. Not built. No plugin file changed. The maintainer decides the open questions at the end before any migration ticket starts.
+Design, ticket T-0902, 2026-12-02. The maintainer answered the open questions the same day; see [Decisions (2026-12-02)](#decisions-2026-12-02), which overrides any text below that disagrees with it.
+
+## Decisions (2026-12-02)
+
+The maintainer's answers to section 8, recorded in T-0905:
+
+- Accepted: two engines, no merge. Tickets A to C run: A and B in T-0905, C (the routing probe) in T-0906.
+- Ticket D is dropped. It would add cross-references between the plugins.
+- No handoff of any kind. brand-design and rsi are strictly separate and never reference each other; the manual handoff in section 5 is struck. The boundary lives only in root `AGENTS.md` and [councils](../../references/councils.md).
+- This repository is canonical for both plugins. The upstream copies are frozen at their import SHAs and edits land here only, so open question 1 no longer applies.
+- `brand-judge` runs on `fable` and `medium`, as its body says. The frontmatter changed here and is recorded in brand-design's "Differs from source" list.
 
 ## 1. Answer in one paragraph
 
@@ -41,10 +51,10 @@ The two engines use the same words for different things. Read the table in secti
 | Run state | Nothing on disk; the procedure collects returns in its own context and writes no run file (`plugins/brand-design/skills/council-rules/references/blind-fanout-mechanics.md:39-45`, `plugins/brand-design/skills/check-brand-council/SKILL.md:203-212`) | One run directory under `${CLAUDE_PLUGIN_DATA}/runs/<run-id>/`, resumable with `conductor.py resume` (`plugins/rsi/scripts/conductor.py:9-15`, `plugins/rsi/skills/council-frame/SKILL.md:29-42`) |
 | Principal | The user names the artifact and supplies corpus context (`plugins/brand-design/skills/check-brand-council/SKILL.md:77-82`) | The user approves the Brief and decides frozen claims through `AskUserQuestion` (`plugins/rsi/skills/council-frame/SKILL.md:108-130`) |
 | Run modes | Full mode with Agent fan-out, or a Project single-context mode where the model plays each persona in turn and the Chair is an in-context role (`plugins/brand-design/skills/check-brand-council/SKILL.md:190-201`) | Parallel agents on Claude Code; on a host without the agents, each participant is played serially, in a fresh sub-context when one exists (`plugins/rsi/skills/council-frame/SKILL.md:70-81`). Every step is a `python3 conductor.py` call over a run directory, so it needs a filesystem and Python (`plugins/rsi/skills/council-frame/SKILL.md:19-22`, `plugins/rsi/scripts/conductor.py:9-15`). |
-| Hosts | Claude Code for agents; Codex gets the skills and no agents (`plugins/brand-design/AGENTS.md:32`) | Claude Code for agents and hooks; Codex gets skills only, no agents, no hooks (`plugins/rsi/AGENTS.md:35`) |
+| Hosts | Claude Code for agents; Codex gets the skills and no agents (`plugins/brand-design/AGENTS.md:35`) | Claude Code for agents and hooks; Codex gets skills only, no agents, no hooks (`plugins/rsi/AGENTS.md:35`) |
 | Scripts and checks | `roster_check.py`; five `calibration_check_*.py` scorers with planted-defect fixtures and reverse and negative controls (`plugins/brand-design/skills/council-rules/references/calibration-discipline.md:22-42`), one for the deliberation round (`plugins/brand-design/scripts/calibration_check_deliberation.py:1-17`) | `conductor.py`, `relay.py`, `converge.py`, `stances.py`, `ledger.py`, `validate.py`, `run_dir.py` and four hooks, 12 files with a `selftest` (`plugins/rsi/AGENTS.md`, "Checks"); `council-review` audits a finished run with `ledger.py audit` (`plugins/rsi/skills/council-review/SKILL.md:24-58`) |
-| Models | `brand-judge` frontmatter says `sonnet` and `high` (`plugins/brand-design/agents/brand-judge.md:4-5`), while its body says fable and medium (`:21-24`); the Chair is `sonnet` and `medium` (`plugins/brand-design/agents/council-chair-agent.md:4-5`) | Framers and researchers in an `opus` tier and a `sonnet` tier (`plugins/rsi/agents/framer-deep.md:10`, `plugins/rsi/agents/researcher-fast.md:11`) |
-| Sync rule | Verbatim import, no content edits outside a sync (`plugins/brand-design/AGENTS.md:7`, `:44`) | Verbatim import, no content edits outside a sync (`plugins/rsi/AGENTS.md:7`, `:39`) |
+| Models | `brand-judge` runs on `fable` and `medium` (`plugins/brand-design/agents/brand-judge.md:4-5`), as its body says (`:21-24`); the frontmatter said `sonnet` and `high` until 2026-12-02 (Decisions); the Chair is `sonnet` and `medium` (`plugins/brand-design/agents/council-chair-agent.md:4-5`) | Framers and researchers in an `opus` tier and a `sonnet` tier (`plugins/rsi/agents/framer-deep.md:10`, `plugins/rsi/agents/researcher-fast.md:11`) |
+| Sync rule | ~~Verbatim import, no content edits outside a sync~~ Canonical here since 2026-12-02, upstream frozen, edits land here only (`plugins/brand-design/AGENTS.md:7`, `:47`) | ~~Verbatim import, no content edits outside a sync~~ Canonical here since 2026-12-02, upstream frozen, edits land here only (`plugins/rsi/AGENTS.md:7`, `:39`) |
 
 What they share is principle, not machinery. Both read blind before any exchange, both keep the moderator out of the judging, both retry once and then drop, and both treat disagreement as a result. In brand-design these are instructions to a model. In rsi most of them are code that refuses bad input.
 
@@ -62,10 +72,10 @@ Two owners, as root `AGENTS.md:13-14` already says. brand-design owns the critiq
 Nothing moves between plugins. Three things are added outside `plugins/`:
 
 1. The two ownership lines in root `AGENTS.md` gain the boundary above and a link to this file.
-2. A repo reference, `docs/references/councils.md`, holds the ask-to-council table, the false friends from section 3, and the manual handoff in "Interface" below.
+2. A repo reference, `docs/references/councils.md`, holds the ask-to-council table and the false friends from section 3~~, and the manual handoff in "Interface" below~~ (no handoff, see Decisions).
 3. A dated routing probe in `docs/reports/` records which skill a live session picks for council-shaped asks with both plugins enabled.
 
-Description cross-references inside the plugins come only if the probe shows a wrong pick and the maintainer allows local edits (open question 1).
+~~Description cross-references inside the plugins come only if the probe shows a wrong pick and the maintainer allows local edits (open question 1).~~ Dropped: the plugins never reference each other (Decisions).
 
 ### What stays
 
@@ -80,9 +90,9 @@ Description cross-references inside the plugins come only if the probe shows a w
 | A fleet wanting one brand lens | `brand-design:strategy-convener` and its three siblings, dispatched by name | `plugins/brand-design/skills/council-rules/references/role-agents.md:3-14` |
 | A user wanting a decision deliberated | `/council-convene`, or `/council-frame` then `/council-solve --brief <path>` | `plugins/rsi/skills/council-convene/SKILL.md:20-58`, `plugins/rsi/skills/council-solve/SKILL.md:27-34` |
 | A user auditing a finished deliberation | `council-review`, which runs `ledger.py audit` | `plugins/rsi/skills/council-review/SKILL.md:24-58` |
-| A brand council that ends in a real choice | No call. The user copies the productive-tension entry into a Problem file and starts `/council-frame` on it | Manual handoff; the reference doc describes it |
+| ~~A brand council that ends in a real choice~~ | ~~No call. The user copies the productive-tension entry into a Problem file and starts `/council-frame` on it~~ | ~~Manual handoff; the reference doc describes it~~ |
 
-The last row is a handoff a person makes, not a call between plugins. brand-design's own sources keep cross-plugin borrowing to a named mention in prose, never a preload or a path into another plugin (`plugins/brand-design/skills/council-rules/references/two-phase-model.md:37-40`), and rsi keeps every hook command inside its own root (`plugins/rsi/AGENTS.md:40`). The handoff respects both.
+~~The last row is a handoff a person makes, not a call between plugins. brand-design's own sources keep cross-plugin borrowing to a named mention in prose, never a preload or a path into another plugin (`plugins/brand-design/skills/council-rules/references/two-phase-model.md:37-40`), and rsi keeps every hook command inside its own root (`plugins/rsi/AGENTS.md:41`). The handoff respects both.~~ Struck: no handoff between the two councils (Decisions).
 
 ### Against the pillars
 
@@ -110,7 +120,7 @@ rsi would become another `make-council` instance with a stance roster. Rejected 
 
 ### C. A new neutral plugin owns shared council machinery
 
-Both plugins would depend on it. Rejected. The shared part is about five principles of prose, and there is no shared executable code to put in a plugin. A seventh plugin would make both plugins load another plugin's code to run at all. Today neither does: brand-design only names `harness:*` and `teamwork:*` skills, and the steps that dispatch them simply do not run without that plugin (`plugins/brand-design/AGENTS.md:39-40`), and rsi keeps its hooks inside its own root (`plugins/rsi/AGENTS.md:40`). It also splits ownership three ways where root `AGENTS.md` asks for one owner per concern, and it forks both imports.
+Both plugins would depend on it. Rejected. The shared part is about five principles of prose, and there is no shared executable code to put in a plugin. A seventh plugin would make both plugins load another plugin's code to run at all. Today neither does: brand-design only names `harness:*` and `teamwork:*` skills, and the steps that dispatch them simply do not run without that plugin (`plugins/brand-design/AGENTS.md:42-43`), and rsi keeps its hooks inside its own root (`plugins/rsi/AGENTS.md:41`). It also splits ownership three ways where root `AGENTS.md` asks for one owner per concern, and it forks both imports.
 
 ### D. brand council joins rsi as an Apprentice member
 
@@ -118,22 +128,24 @@ rsi's framework invites new Apprentice, Ratchet or Cartographer members as sibli
 
 ## 7. Migration outline
 
-Every ticket is L2 or smaller. None edits `plugins/` except ticket D, which waits on open question 1. Tickets A and B can run in parallel; D depends on C.
+Every ticket is L2 or smaller. Tickets A and B can run in parallel. ~~None edits `plugins/` except ticket D, which waits on open question 1. D depends on C.~~ Ticket D is dropped (Decisions).
 
 | Ticket | Level | Files | Done when |
 |---|---|---|---|
 | A. Sharpen the two ownership lines | L1 | `AGENTS.md` | Lines 13 and 14 name "critique an artifact" and "deliberate an open problem" and link this file; `git diff --check` clean |
 | B. Council routing reference | L2 | `docs/references/councils.md`, `docs/README.md` | The file has the ask-to-council table, the false friends and the manual handoff, each claim citing a plugin file; `docs_check.py` reports 0 errors |
-| C. Live routing probe | L2 | `docs/reports/<date>-council-routing-probe.md` | A Claude Code session in a throwaway project with brand-design and rsi enabled runs at least six council-shaped asks; the report records the asks, the skill each picked, and the raw lines; a wrong pick, if any, is filed as ticket D |
-| D. Description cross-references (conditional) | L2 | Descriptions of `check-brand-council`, `council-rules` and `council-review`, and the "Differs from source" list in both plugin `AGENTS.md` files | Each description names the other council in its "NOT for" clause; both lists record the change; `python3 scripts/check-packaging.py` exits 0; the brand calibration scorers' `selftest` and rsi's 12 selftests pass unmodified; the probe from C, rerun, picks right |
+| C. Live routing probe | L2 | `docs/reports/<date>-council-routing-probe.md` | A Claude Code session in a throwaway project with brand-design and rsi enabled runs at least six council-shaped asks; the report records the asks, the skill each picked, and the raw lines; ~~a wrong pick, if any, is filed as ticket D~~ |
+| ~~D. Description cross-references (conditional)~~ Dropped | L2 | Descriptions of `check-brand-council`, `council-rules` and `council-review`, and the "Differs from source" list in both plugin `AGENTS.md` files | Each description names the other council in its "NOT for" clause; both lists record the change; `python3 scripts/check-packaging.py` exits 0; the brand calibration scorers' `selftest` and rsi's 12 selftests pass unmodified; the probe from C, rerun, picks right |
 
-Among the council skills, the model can pick `check-brand-council`, `council-rules`, `make-council` and `council-review` on its own, plus the two model-only rsi skills (`plugins/rsi/skills/council-review/SKILL.md:14`, `plugins/brand-design/skills/check-brand-council/SKILL.md:13`). The three rsi run commands set `disable-model-invocation: true` (`plugins/rsi/skills/council-convene/SKILL.md:14`, `plugins/rsi/skills/council-frame/SKILL.md:13`, `plugins/rsi/skills/council-solve/SKILL.md:14`), so a user reaches them only by name and a wrong pick can only come from the first group. That is why C probes before D edits.
+Among the council skills, the model can pick `check-brand-council`, `council-rules`, `make-council` and `council-review` on its own, plus the two model-only rsi skills (`plugins/rsi/skills/council-review/SKILL.md:14`, `plugins/brand-design/skills/check-brand-council/SKILL.md:13`). The three rsi run commands set `disable-model-invocation: true` (`plugins/rsi/skills/council-convene/SKILL.md:14`, `plugins/rsi/skills/council-frame/SKILL.md:13`, `plugins/rsi/skills/council-solve/SKILL.md:14`), so a user reaches them only by name and a wrong pick can only come from the first group. ~~That is why C probes before D edits.~~
 
 ### When to revisit
 
 Reopen the merge question if any of these turns up in run records: `make-council` mints a second critique instance that needs computed convergence; rsi adds a mode that critiques an existing artifact; or the probe in C shows users reaching the wrong council often enough that descriptions do not fix it.
 
 ## 8. Open questions for the maintainer
+
+Answered 2026-12-02; see [Decisions (2026-12-02)](#decisions-2026-12-02).
 
 1. Local edits to the verbatim imports. Ticket D changes skill descriptions inside both plugins. Should those go upstream to `kimgranlund/claude-plugins` and `adiahealth/adia-harness`, or stay local and recorded in each "Differs from source" list?
 2. The handoff from brand critique to rsi deliberation. Is a manual handoff enough, or do you want a scripted one later? A scripted one is a cross-plugin call, which both sources avoid today (section 5, "Interface").

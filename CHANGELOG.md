@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+### Changed
+
+- `brand-design` and `rsi` are edited only in this repository; their upstream copies stay frozen at the import commits. The two councils stay separate and never reference each other: `brand-design` critiques an existing artifact, `rsi` deliberates an open problem (`docs/specs/council/engine.md`, `docs/references/councils.md`). `brand-design`'s `brand-judge` agent runs on `fable` at `medium` effort, as its body already described (T-0902, T-0905).
+
 ### Fixed
 
 - `brand-design`: `make-council` and `make-critic` keep an independent check without the `harness` plugin. When `harness:skill-checker`, `agent-checker` or `wording-checker` is missing, the step sends the files to a fresh sub-agent that did not write them; a self-review remains only in Project single-context mode (T-0900).

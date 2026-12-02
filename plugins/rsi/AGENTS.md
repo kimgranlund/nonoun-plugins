@@ -4,7 +4,7 @@ Read [repository guidance](../../AGENTS.md) first. This plugin ships Council, th
 
 ## Source
 
-Imported in T-0898 from `adiahealth/adia-harness` at `d837f682`, folder `plugins/rsi`, version 0.2.8. `skills/`, `agents/`, `prompts/`, the four `hooks/*.py` scripts and `README.md` are identical to that source; `scripts/` and `docs/` are identical except for the items below. Keep them identical on the next sync and record any local change in the list below.
+Imported in T-0898 from `adiahealth/adia-harness` at `d837f682`, folder `plugins/rsi`, version 0.2.8. This repository is canonical for the plugin since 2026-12-02: the upstream copy is frozen at that SHA, no sync runs in either direction, and edits land here only. `skills/`, `agents/`, `prompts/`, the four `hooks/*.py` scripts and `README.md` are identical to that source; `scripts/` and `docs/` are identical except for the items below. Record every local change in the list below.
 
 Differs from source:
 
@@ -47,7 +47,8 @@ Hook parity on Codex, one manual step per Claude hook:
 
 ## Rules
 
-- No content edits inside `skills/`, `agents/`, `prompts/`, `scripts/`, `hooks/`, `docs/` or `README.md` outside a sync; a needed local change goes in the "Differs from source" list.
+- This repository is canonical and the upstream copy is frozen. Edit `skills/`, `agents/`, `prompts/`, `scripts/`, `hooks/`, `docs/` or `README.md` here only, and record each change in the "Differs from source" list.
+- This plugin is strictly separate from the other council plugin in this marketplace. No shipped file names it, links it, or hands work to it, and its routing descriptions stay unaware of it; the repo-level split lives in [councils](../../docs/references/councils.md).
 - Hook commands stay inside this plugin through `${CLAUDE_PLUGIN_ROOT}`, the Codex manifest names no hooks, and the plugin has no `hooks/hooks.json` or root `hooks.json`; `check-packaging.py` enforces all three.
 - Dated run reports stay out of the plugin; record new evidence in `docs/reports/`.
 

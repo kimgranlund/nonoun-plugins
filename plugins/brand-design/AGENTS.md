@@ -4,7 +4,7 @@ Read [repository guidance](../../AGENTS.md) first. This plugin ships brand strat
 
 ## Source
 
-Imported in T-0897 from `kimgranlund/claude-plugins` at `5f9819b86b4dc77934fd36226025cec2e2a88d81`, folder `brand-design`, version 0.11.9. `skills/`, `agents/`, `scripts/`, `.mcp.json` and `README.md` are identical to that source except as listed below; keep them so on the next sync and record any local change in the list below.
+Imported in T-0897 from `kimgranlund/claude-plugins` at `5f9819b86b4dc77934fd36226025cec2e2a88d81`, folder `brand-design`, version 0.11.9. This repository is canonical for the plugin since 2026-12-02: the upstream copy is frozen at that SHA, no sync runs in either direction, and edits land here only. `skills/`, `agents/`, `scripts/`, `.mcp.json` and `README.md` are identical to that source except as listed below; record every local change in the list below.
 
 Differs from source:
 
@@ -12,6 +12,7 @@ Differs from source:
 - `.provenance/` (a dated evidence tree) is left out; no skill cites it. This section cites the source SHA instead. The verbatim `README.md` still lists three `.provenance/` entries in its file table and names the overlays in its version history; those files are not shipped here.
 - `make-council` (step 9, Run modes, and both checker lines in `references/roster-and-chair-wiring.md`) and `make-critic` (step 7, Run modes), T-0900: when `harness` is not installed, the checker step dispatches an unnamed, fresh-context general sub-agent with a short check brief; self-review stays only for Project single-context mode. The `harness`-installed path is unchanged.
 - `.codex-plugin/plugin.json` points `mcpServers` at a repo-only `.codex-mcp.json` instead of the shared `.mcp.json`, T-0903. Codex passes `${CLAUDE_PLUGIN_ROOT}` and `${user_config.corpus_dir}` through literally, so the shared file could not start under Codex. `.codex-mcp.json` runs `python3 scripts/brand_corpus_mcp.py` with `cwd: "."` (Codex resolves it to the installed plugin root) and passes `BRAND_CORPUS_DIR` from the Codex process environment through `env_vars`. Claude Code still reads the unchanged `.mcp.json`.
+- `agents/brand-judge.md` frontmatter: `model: fable` and `effort: medium` (source: `sonnet` and `high`), matching the model tier its body already names. User decision, 2026-12-02 (T-0905).
 - Both manifests: `author` is `{"name": "Kim Granlund"}`, as in the other plugins here (the source has a first name and an email). Everything else is as in the source, including the long `description`, which is not shortened: `check-packaging.py` passes, and its 1024-character limit applies to skill descriptions, not to the manifest.
 
 Repo-only files: this `AGENTS.md`, `CLAUDE.md`, `.codex-mcp.json` (above), and `.gitattributes`, which turns off the whitespace check for one verbatim file whose table line ends in a space, so `git diff --check` stays clean without editing it.
@@ -22,7 +23,7 @@ Repo-only files: this `AGENTS.md`, `CLAUDE.md`, `.codex-mcp.json` (above), and `
 |---|---|
 | Procedures | `make-brand`, `make-brand-muse`, `make-brand-guidelines`, `make-brand-stack`, `make-critic`, `make-council`, `check-brand-orientation`, `check-brand-rubric`, `check-brand-council`, `file-brand`, `file-brand-corpus` |
 | Knowledge skills | `brand-methodology-rules`, `brand-rubrics`, `brand-corpus`, `brand-guidelines`, `council-rules`, `brand-strategy-facts`, `brand-identity-facts`, `brand-voice-facts`, `brand-advertising-facts` |
-| Agents (Claude Code only, `brand-design:<name>`) | `brand-writer` (`model: opus`), `brand-judge`, `council-chair-agent`, `muse-agent`, `strategy-convener`, `design-convener`, `creative-convener`, `voice-convener` (`model: sonnet`) |
+| Agents (Claude Code only, `brand-design:<name>`) | `brand-writer` (`model: opus`), `brand-judge` (`model: fable`), `council-chair-agent`, `muse-agent`, `strategy-convener`, `design-convener`, `creative-convener`, `voice-convener` (`model: sonnet`) |
 | Scripts | 15 standard-library Python scripts in `scripts/`, each with a `selftest`; six more `.py` helpers ship as skill assets (`check-brand-council/assets/calibration/`, `make-brand-guidelines/assets/calibration/`, `file-brand-corpus/assets/corpus-reader/`) |
 | MCP | `brand-corpus`. Claude Code reads `.mcp.json`: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/brand_corpus_mcp.py`, with `BRAND_CORPUS_DIR` from the optional `userConfig.corpus_dir`. Codex reads `.codex-mcp.json`: `python3 scripts/brand_corpus_mcp.py` from the plugin root, with `BRAND_CORPUS_DIR` from the environment. Unset, the server still starts without a corpus |
 
@@ -43,7 +44,8 @@ The source names skills from plugins this marketplace does not ship, and the imp
 
 ## Rules
 
-- No content edits inside `skills/`, `agents/`, `scripts/`, `.mcp.json` or `README.md` outside a sync (a server change in `.mcp.json` needs the same change in `.codex-mcp.json`); a needed local change goes in the "Differs from source" list.
+- This repository is canonical and the upstream copy is frozen. Edit `skills/`, `agents/`, `scripts/`, `.mcp.json` or `README.md` here only, and record each change in the "Differs from source" list (a server change in `.mcp.json` needs the same change in `.codex-mcp.json`).
+- This plugin is strictly separate from the other council plugin in this marketplace. No shipped file names it, links it, or hands work to it, and its routing descriptions stay unaware of it; the repo-level split lives in [councils](../../docs/references/councils.md).
 - A skill in another plugin is named, never linked.
 - Dated evidence trees stay out of the plugin; record new evidence in `docs/reports/`.
 
