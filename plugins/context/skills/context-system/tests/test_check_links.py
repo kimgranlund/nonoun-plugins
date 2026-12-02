@@ -97,7 +97,7 @@ class CheckLinks(unittest.TestCase):
         self.assertIn('unreferenced START.md', self.run_check().stdout)
 
     def test_entry_files_and_other_kinds_at_the_root_are_not_reported(self):
-        for name in ('AGENTS.md', 'CLAUDE.md', 'README.md', 'LICENSE.md', 'Makefile', 'settings.json'):
+        for name in ('AGENTS.md', 'CLAUDE.md', 'CONTEXT.md', 'README.md', 'LICENSE.md', 'Makefile', 'settings.json'):
             if not (self.dir / name).exists():
                 (self.dir / name).write_text('x\n', encoding='utf-8')
         self.assertNotIn(' unreferenced ', self.run_check().stdout)

@@ -24,14 +24,14 @@ Links, as this script defines them (the reorganization draft left "link" open):
     target is neither a tracked path, a folder holding tracked paths, nor an existing path on disk.
 
 Flags per document: orphan, stale, duplicate, oversized, misplaced, broken_links. Per folder: no_entry_file (a folder
-with many documents and no AGENTS.md or CLAUDE.md). Entry files and README.md are never orphans.
+with many documents and no AGENTS.md, CLAUDE.md or CONTEXT.md). Entry files and README.md are never orphans.
 """
 import argparse, collections, datetime, hashlib, json, os, pathlib, re, subprocess, sys, tempfile
 
 DOC_EXT = ('.md', '.mdx', '.markdown', '.rst', '.adoc', '.txt')
 SKIP_PARTS = {'node_modules', 'dist', 'build', 'vendor', '.worktrees', '.git'}
 TXT_DENY = re.compile(r'(^|/)(requirements[^/]*|robots|CMakeLists|LICENSE[^/]*|MANIFEST|CODEOWNERS|constraints[^/]*)\.txt$', re.I)
-ENTRY_NAMES = ('AGENTS.md', 'CLAUDE.md')
+ENTRY_NAMES = ('AGENTS.md', 'CLAUDE.md', 'CONTEXT.md')  # CONTEXT.md: the full ICM folder contract, read beside the pair
 EXTERNAL = re.compile(r'^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//)')
 INLINE_LINK = re.compile(r'\]\(\s*<?([^)\s>]+)>?(?:\s+(?:"[^"]*"|\'[^\']*\'))?\s*\)')
 REF_DEF = re.compile(r'^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)', re.M)
@@ -39,7 +39,7 @@ HTML_ATTR = re.compile(r'''(?:href|src)\s*=\s*["']([^"']+)["']''', re.I)
 MENTION = re.compile(r'(?<![A-Za-z0-9_@.\-/])((?:\.{1,2}/)*[A-Za-z0-9_@.\-][A-Za-z0-9_@.\-/]*\.(?:md|mdx|markdown|rst|adoc|txt))(?![A-Za-z0-9_\-/])')
 FENCE = re.compile(r'^\s{0,3}(```+|~~~+)')
 WORD = re.compile(r'[A-Za-z0-9]+')
-SELFTEST_ESCAPES = ('INVENTORY_SELFTEST_NO_ORPHAN', 'INVENTORY_SELFTEST_NO_BROKEN')
+SELFTEST_ESCAPES = ('INVENTORY_SELFTEST_NO_ORPHAN', 'INVENTORY_SELFTEST_NO_BROKEN', 'INVENTORY_SELFTEST_NO_CONTEXT')
 
 
 def git(root, *args, check=True):
@@ -170,6 +170,7 @@ def first_heading(text):
 
 def build(root, stale_days=180, max_lines=500, many_docs=8, dup_threshold=0.6, env=None, include_sdlc=False):
     env = os.environ if env is None else env
+    names = tuple(n for n in ENTRY_NAMES if n != 'CONTEXT.md') if 'INVENTORY_SELFTEST_NO_CONTEXT' in env else ENTRY_NAMES
     tracked = [p for p in git(root, 'ls-files').split('\n') if p]
     ignored = set(p for p in git(root, 'ls-files', '-ci', '--exclude-standard').split('\n') if p)
     tracked_set = set(tracked)
@@ -231,14 +232,14 @@ def build(root, stale_days=180, max_lines=500, many_docs=8, dup_threshold=0.6, e
     shingle_sets = {}
     for path in docs:
         text = texts.get(path, '')
-        entry = os.path.basename(path) in ENTRY_NAMES
+        entry = os.path.basename(path) in names
         d = os.path.dirname(path)
         rows[path] = {
             'path': path, 'bytes': len(text.encode('utf-8')), 'lines': text.count('\n') + (1 if text and not text.endswith('\n') else 0),
             'heading': first_heading(text), 'last_commit': dates.get(path),
             'inbound': sorted(inbound.get(path, ())), 'outbound': sorted(set(links_out.get(path, ()))),
             'broken_links': sorted(set(broken.get(path, ()))), 'entry_file': entry,
-            'folder_has_entry': any(f'{d}/{n}'.lstrip('/') in tracked_set for n in ENTRY_NAMES), 'flags': [],
+            'folder_has_entry': any(f'{d}/{n}'.lstrip('/') in tracked_set for n in names), 'flags': [],
         }
         if not entry:
             shingle_sets[path] = shingles(text)
@@ -291,7 +292,7 @@ def build(root, stale_days=180, max_lines=500, many_docs=8, dup_threshold=0.6, e
             continue
         own = os.path.dirname(path)
         neigh = [os.path.dirname(p) for p in set(row['outbound']) | set(row['inbound'])
-                 if not os.path.basename(p) in ENTRY_NAMES and not os.path.basename(p).lower().startswith('readme')]
+                 if not os.path.basename(p) in names and not os.path.basename(p).lower().startswith('readme')]
         if len(neigh) < 3:
             continue
         top, n = collections.Counter(neigh).most_common(1)[0]
@@ -306,7 +307,7 @@ def build(root, stale_days=180, max_lines=500, many_docs=8, dup_threshold=0.6, e
         per_dir[os.path.dirname(path)].append(path)
     folders = []
     for d, paths in sorted(per_dir.items()):
-        has_entry = any(f'{d}/{n}'.lstrip('/') in tracked_set for n in ENTRY_NAMES)
+        has_entry = any(f'{d}/{n}'.lstrip('/') in tracked_set for n in names)
         folders.append({'folder': d or '.', 'documents': len(paths), 'entry_file': has_entry,
                         'flags': ['no_entry_file'] if len(paths) >= many_docs and not has_entry else []})
     counts = collections.Counter(f for r in rows.values() for f in r['flags'])
@@ -404,6 +405,9 @@ def _fixture(tmp):
     _write(root, 'docs/ops/runbook.md', '# Runbook\n[a](../api/ref.md) [b](../api/x.md) [c](../api/y.md) [g](../guide.md)\n')
     for i in range(9):
         _write(root, f'docs/misc/n{i}.md', f'# Note {i}\n[g](../guide.md)\n')
+    _write(root, 'docs/ctx/CONTEXT.md', '# Ctx\n')  # a folder contract nothing links: never an orphan, and it is the entry
+    for i in range(8):
+        _write(root, f'docs/ctx/c{i}.md', f'# Ctx note {i}\n[n](c{(i + 1) % 8}.md)\n')
     _write(root, 'scripts/run.sh', '# see docs/guide.md and docs/mentioned.md\n')
     _write(root, 'docs/mentioned.md', '# Mentioned only by a script\n')
     _write(root, 'node_modules/pkg/README.md', '# vendored\n')
@@ -459,6 +463,8 @@ def _check_flags(rep):
     folders = {f['folder']: f for f in rep['folders']}
     want(folders.get('docs/misc', {}).get('flags') == ['no_entry_file'], 'docs/misc is not flagged no_entry_file')
     want(folders.get('docs/api', {}).get('flags') == [], 'docs/api wrongly flagged')
+    want('orphan' not in (fl('docs/ctx/CONTEXT.md') or ['orphan']), 'a CONTEXT.md is flagged orphan or not inventoried')
+    want(folders.get('docs/ctx', {}).get('flags') == [], 'a folder with a CONTEXT.md is flagged no_entry_file')
     want(all(not p.startswith(('node_modules/', 'generated/')) for p in rows), 'vendored or ignored paths were inventoried')
     want({'node_modules/pkg/README.md', 'generated/x.md'} <= set(rep['skipped']), 'vendored and ignored paths are not listed as skipped')
     return bad
@@ -498,7 +504,8 @@ def selftest():
         crep = build(cl)
         expect('negative control: the clean fixture reports no flags', not crep['summary']['flag_counts'] and
                not any(f['flags'] for f in crep['folders']), str(crep['summary']['flag_counts']))
-        for esc, label in (('INVENTORY_SELFTEST_NO_ORPHAN', 'orphan'), ('INVENTORY_SELFTEST_NO_BROKEN', 'broken')):
+        for esc, label in (('INVENTORY_SELFTEST_NO_ORPHAN', 'orphan'), ('INVENTORY_SELFTEST_NO_BROKEN', 'broken'),
+                           ('INVENTORY_SELFTEST_NO_CONTEXT', 'CONTEXT.md entry')):
             mut = build(fx, env={esc: '1'})
             expect(f'negative control: with the {label} check dropped the fixture assertions fail', bool(_check_flags(mut)))
         out_in = fx / 'out.json'
