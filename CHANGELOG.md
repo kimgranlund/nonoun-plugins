@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- `brand-design`: every `file-brand` stamp (plugin, skill, mcp, project) writes `PROVENANCE.json`: `authored_by` (`brand-design` and its version), `stamped_with` (form and flags) and `stamped_at`. The stamp stays self-contained and otherwise byte-identical; `verify` requires a well-formed record (T-0915).
+
 ## [1.0.22] - 2026-12-02
 
 Report: [docs/reports/2026-12-02-release-1-0-22.md](docs/reports/2026-12-02-release-1-0-22.md). Marketplace release: `sdlc` 1.2.0, `dev-tools` 0.1.2 and `brand-design` 0.13.0; `context` 0.8.1, `design` 0.10.2 and `rsi` 0.2.9 are unchanged. Five tickets (T-0907 to T-0911).
