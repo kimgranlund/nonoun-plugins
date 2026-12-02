@@ -7,6 +7,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0908 | [0908-session-talk-format](0908-session-talk-format/handoff.md) | sdlc session agents talk in the nonoun-author format, from one checked source | feature | L3 | P2 | none | 🟡 claimed (branch lane/T-0908-t0908) |
+| T-0910 | [0910-one-critic-mode](0910-one-critic-mode/handoff.md) | brand-design: check-brand-council runs one named critic for 'What would Luke S think?' | feature | L2 | P2 | none | ⏳ proposed |
 
 Closed: 870 done, 30 dropped (git log or .NNNN-* folders)
 
