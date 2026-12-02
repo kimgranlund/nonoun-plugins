@@ -64,6 +64,11 @@ project`). There is no default form.
    "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" project <corpus> --name <brand>` — no `-o`; it
    derives the repo root from `<corpus>` (override with `--repo-root`), add `--snapshot` to bake a
    frozen copy instead of linking the live corpus.
+   Every form also writes one provenance record, `PROVENANCE.json`, at the output root (`project`:
+   `<repo_root>/.claude/PROVENANCE.json`): `authored_by` (`plugin: brand-design` and its
+   `version`), `stamped_with` (`skill: file-brand`, the `form` and its `flags`, such as
+   `--linked`), and `stamped_at` (UTC date). It is static data; the output never needs
+   brand-design to run, and a newer kit reaches it only through a re-stamp.
 5. **Verify the output.** `plugin`/`skill`/`mcp`: `python3
    "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" verify <out>/<form>/<brand>-brand --form
    <plugin|skill|mcp>`. `project`: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" verify
