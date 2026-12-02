@@ -1,0 +1,98 @@
+{
+  "skill": "check-brand-council",
+  "note": "Minted 2026-08-19, Track A of the brand-forge -> brand-design migration (closes the brand-council agent+command pair; the fan-out is now this skill's own host-side procedure, no orchestrator agent). Updated 2026-08-20, S3 of the council-as-platform overhaul (#826): now an instance of council-rules' general machinery, gains a --deliberate phase-2 round via council-marshal (t07/t08) and a reciprocal fence against council-rules itself (n05). Updated 2026-08-21, S4 (#827): reciprocal fences against the two new minting procedures, make-critic (n06) and make-council (n07). Updated 2026-08-21, roster-as-data (#838): roster moved to references/roster.md (data), description gains group-fan-out phrasing (e.g. 'leads'); t09 covers the new trigger phrase. Updated 2026-08-21, advisory sub-council (#838 mid-build addition): description gains 'advisory' to the sub-council enumeration; t10 covers convening it directly. Floor suite only — the full estate-wide fence sweep against sibling brand-design skills is Phase 4's job, not this round's. Updated 2026-08-21, council role agents (#840): every `council-marshal` mention renamed to `council-chair-agent` throughout this skill's body (mechanical, same contract — Kim's plain-English naming ruling); no new/changed trigger cases — this skill's own description and sub-council enumeration are unchanged (the NEW `creative` sub-council and the four lens role agents are a separate external seat surface, non-goal per the seed). Updated 2026-08-22, creative SEATING phase (#849): george-l/nick-l reseated voice/strategy -> creative (roster.md data edit); this skill's own sub-council enumeration/argument-hint re-examined and deliberately kept unchanged (the #840 external-seat-surface scoping still holds — creative stays reached only via creative-convener, never a direct check-brand-council argument); no new/changed trigger cases; also added one Parse-the-request guard bullet redirecting a direct 'creative' first token to 'creative-convener' instead of falling through undefined (the reachability gap the reseat's own checker pass caught).",
+  "cases": [
+    {
+      "id": "t01",
+      "prompt": "Convene the brand council on this positioning brief.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t02",
+      "prompt": "Run the design sub-council against our new identity system.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t03",
+      "prompt": "Get the named critics to give this brand strategy doc an adversarial read.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t04",
+      "prompt": "What would Luke S. and Paula S. say about this identity system?",
+      "expect": "trigger"
+    },
+    {
+      "id": "t05",
+      "prompt": "I want the full 14-critic panel to review this brand book before we ship it.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t06",
+      "prompt": "Run the voice sub-council on this copy platform.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t07",
+      "prompt": "Convene the design sub-council on this identity system and have them deliberate on each other's findings.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t08",
+      "prompt": "Run the full brand council, then get the critics cross-examining each other's findings before the verdict.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t09",
+      "prompt": "Run the leads committee against this repositioning brief.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t10",
+      "prompt": "Convene the advisory sub-council on this campaign concept.",
+      "expect": "trigger"
+    },
+    {
+      "id": "n01",
+      "prompt": "Score this brand strategy against the rubric.",
+      "expect": "no-trigger",
+      "comment": "owner: brand-rubrics (rubric scoring, not a named-practitioner critique panel)"
+    },
+    {
+      "id": "n02",
+      "prompt": "What's the aspirational pull our brand should reach for?",
+      "expect": "no-trigger",
+      "comment": "owner: muse-agent (sets the pull; never reviews or critiques)"
+    },
+    {
+      "id": "n03",
+      "prompt": "Write the full voice platform and naming set for this brand.",
+      "expect": "no-trigger",
+      "comment": "owner: brand-writer (makes the voice; council reviews it after, cold)"
+    },
+    {
+      "id": "n04",
+      "prompt": "Organize these strategy documents into the brand corpus.",
+      "expect": "no-trigger",
+      "comment": "owner: brand-corpus (corpus architecture/attribution, not a critique)"
+    },
+    {
+      "id": "n05",
+      "prompt": "Why does a council's blind phase have to run before its deliberation phase?",
+      "expect": "no-trigger",
+      "comment": "owner: council-rules (the mechanism's own rationale, not a live convene request)"
+    },
+    {
+      "id": "n06",
+      "prompt": "Mint a new critic persona for the design sub-council.",
+      "expect": "no-trigger",
+      "comment": "owner: make-critic (minting a NEW critic, not convening the existing roster)"
+    },
+    {
+      "id": "n07",
+      "prompt": "Stand up a brand-new council instance for reviewing marketing landing pages.",
+      "expect": "no-trigger",
+      "comment": "owner: make-council (a whole new council instance for a different domain)"
+    }
+  ]
+}

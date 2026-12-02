@@ -1,0 +1,54 @@
+# Brand-design maintenance
+
+Read [repository guidance](../../AGENTS.md) first. This plugin ships brand strategy, identity and voice skills for Claude Code and Codex, and eight agents and the `brand-corpus` MCP for Claude Code. It has no hooks, no model mapping and no SDLC dependency. Its [README](README.md) is the user guide.
+
+## Source
+
+Imported in T-0897 from `kimgranlund/claude-plugins` at `5f9819b86b4dc77934fd36226025cec2e2a88d81`, folder `brand-design`, version 0.11.9. `skills/`, `agents/`, `scripts/`, `.mcp.json` and `README.md` are identical to that source; keep them identical on the next sync and record any local change in the list below.
+
+Differs from source:
+
+- The generated overlays for other harnesses are left out: `plugin.yaml`, `__init__.py`, `hermes-mcp.yaml`, `package.json` and `HARNESS-NOTES.md`. Their generator (`harness_emit.py`) is not in this repository, they embed the version, and nothing in `skills/`, `agents/` or `scripts/` reads them.
+- `.provenance/` (a dated evidence tree) is left out; no skill cites it. This section cites the source SHA instead. The verbatim `README.md` still lists three `.provenance/` entries in its file table and names the overlays in its version history; those files are not shipped here.
+- Both manifests: `author` is `{"name": "Kim Granlund"}`, as in the other plugins here (the source has a first name and an email). Everything else is as in the source, including the long `description`, which is not shortened: `check-packaging.py` passes, and its 1024-character limit applies to skill descriptions, not to the manifest.
+
+Repo-only files: this `AGENTS.md`, `CLAUDE.md`, and `.gitattributes`, which turns off the whitespace check for one verbatim file whose table line ends in a space, so `git diff --check` stays clean without editing it.
+
+## Contents
+
+| Part | What |
+|---|---|
+| Procedures | `make-brand`, `make-brand-muse`, `make-brand-guidelines`, `make-brand-stack`, `make-critic`, `make-council`, `check-brand-orientation`, `check-brand-rubric`, `check-brand-council`, `file-brand`, `file-brand-corpus` |
+| Knowledge skills | `brand-methodology-rules`, `brand-rubrics`, `brand-corpus`, `brand-guidelines`, `council-rules`, `brand-strategy-facts`, `brand-identity-facts`, `brand-voice-facts`, `brand-advertising-facts` |
+| Agents (Claude Code only, `brand-design:<name>`) | `brand-writer` (`model: opus`), `brand-judge`, `council-chair-agent`, `muse-agent`, `strategy-convener`, `design-convener`, `creative-convener`, `voice-convener` (`model: sonnet`) |
+| Scripts | 15 standard-library Python scripts in `scripts/`, each with a `selftest`; six more `.py` helpers ship as skill assets (`check-brand-council/assets/calibration/`, `make-brand-guidelines/assets/calibration/`, `file-brand-corpus/assets/corpus-reader/`) |
+| MCP | `brand-corpus` in `.mcp.json`: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/brand_corpus_mcp.py`, with `BRAND_CORPUS_DIR` from the optional `userConfig.corpus_dir` |
+
+The 20 skills all set `user-invocable: true`. The `model:` lines in the agents are user decisions; keep them.
+
+## Host scope
+
+- Claude Code: skills, agents and the `brand-corpus` MCP.
+- Codex: skills through `skills: ./skills/`. The Codex manifest points `mcpServers` at the same `.mcp.json`, whose `${CLAUDE_PLUGIN_ROOT}` and `${user_config.corpus_dir}` are Claude Code tokens; Codex MCP behaviour is unverified. Codex has no brand-design agents.
+- Skill bodies use `${CLAUDE_PLUGIN_ROOT}` for script paths and `$ARGUMENTS` for the invocation text. Both are Claude Code tokens; how Codex resolves them is unverified.
+
+## Known limitation
+
+The source names skills from plugins this marketplace does not ship, and the import keeps those names as they are:
+
+- `make-council` dispatches `harness:skill-checker` and `harness:agent-checker` to check a new council (`skills/make-council/SKILL.md:98`), and `make-critic` dispatches `harness:wording-checker` (`skills/make-critic/SKILL.md:100`). Those steps need the `harness` plugin from `kimgranlund/claude-plugins`; without it they do not run.
+- Other `harness:*` names (`agent-writing-rules`, `make-agent`, `skill-checker`, `script-writing-rules`, `check-routing`, `write-handoff`), `teamwork:*` names (`fleet-rules`, `dispatch-ticket`, `fleet-marshal`) and `design-skills:brand-decomposer` are cited as references in skills and agents. The source repository's `#NNN` issue numbers are kept as written.
+
+## Rules
+
+- No content edits inside `skills/`, `agents/`, `scripts/`, `.mcp.json` or `README.md` outside a sync; a needed local change goes in the "Differs from source" list.
+- A skill in another plugin is named, never linked.
+- Dated evidence trees stay out of the plugin; record new evidence in `docs/reports/`.
+
+## Checks
+
+From the repository root: `python3 scripts/check-packaging.py` (catalogs, manifests, skill sizes and descriptions, and the links inside `skills/`). Inside `plugins/brand-design`: `python3 -I scripts/<name>.py selftest` for each of the 15 scripts; `check.sh` runs no job for them.
+
+`python3 plugins/dev-tools/skills/author-cross-harness-plugins/scripts/validate_cross_harness.py plugins/brand-design` exits 1 with 36 expected errors, all Claude-only tokens: 21 `${CLAUDE_PLUGIN_ROOT}` and 14 `$ARGUMENTS` in shared `SKILL.md` files, and one for the Claude-only tokens in `.mcp.json`, which the Codex manifest reads. A new finding of another kind is a regression.
+
+Run `git diff --check` for doc edits.

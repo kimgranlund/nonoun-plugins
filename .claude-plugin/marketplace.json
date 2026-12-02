@@ -23,6 +23,11 @@
       "name": "design",
       "source": "./plugins/design",
       "description": "UI construction, UI geometry, UI colors, UI materials, content, interactions, UI kits, variant exploration, bento showcases, inspector jigs, component variants, wireframe review, design critique, twelve designer agents and five data-visualization director agents (Claude Code only)."
+    },
+    {
+      "name": "brand-design",
+      "source": "./plugins/brand-design",
+      "description": "Brand strategy, identity and voice: a Muse, a maker and a named-critic council (council-rules, check-brand-council), brand guidelines, corpus tools, eight agents and a brand-corpus MCP (Claude Code only)."
     }
   ],
   "metadata": {

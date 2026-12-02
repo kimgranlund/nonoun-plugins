@@ -1,0 +1,83 @@
+{
+  "skill": "council-rules",
+  "note": "Minted 2026-08-20, S3 of the brand-design council-as-platform overhaul (#826). Floor suite: routing against this pack's own trigger surface (the MECHANISM, never actually convening) vs. its action-twin (check-brand-council) and its sibling reference packs. Updated 2026-08-21, S4 (#827): reciprocal fences against the two new minting procedures now that they exist (n05/n06) — the description's own forward reference to a 'forthcoming make-council/make-critic' is retired. Updated 2026-08-21, council role agents (#840): description gains the role-agent contract axis (references/role-agents.md); t07 covers the new 'what is a role agent' trigger phrase, n07 fences a direct role-agent dispatch back to the role agent itself (not a mechanism question).",
+  "cases": [
+    {
+      "id": "t01",
+      "prompt": "What makes something a council instead of just a single reviewer?",
+      "expect": "trigger"
+    },
+    {
+      "id": "t02",
+      "prompt": "Why does the blind phase have to run before deliberation in a council?",
+      "expect": "trigger"
+    },
+    {
+      "id": "t03",
+      "prompt": "Explain how 2-of-3 contested-finding voting works in a critic council.",
+      "expect": "trigger"
+    },
+    {
+      "id": "t04",
+      "prompt": "What are the five synthesis shapes a council's findings resolve into?",
+      "expect": "trigger"
+    },
+    {
+      "id": "t05",
+      "prompt": "What does a council chair actually do, and what is it not allowed to do?",
+      "expect": "trigger"
+    },
+    {
+      "id": "t06",
+      "prompt": "What's the difference between a council's roster and its machinery?",
+      "expect": "trigger"
+    },
+    {
+      "id": "t07",
+      "prompt": "What is a role agent in a council, and what does it do differently from a critic shell when it's dispatched?",
+      "expect": "trigger"
+    },
+    {
+      "id": "n01",
+      "prompt": "Convene the brand council on this positioning brief.",
+      "expect": "no-trigger",
+      "comment": "owner: check-brand-council (running an actual council now, not the mechanism)"
+    },
+    {
+      "id": "n02",
+      "prompt": "Run the design sub-council against our new identity system.",
+      "expect": "no-trigger",
+      "comment": "owner: check-brand-council"
+    },
+    {
+      "id": "n03",
+      "prompt": "Score this brand strategy against the rubric.",
+      "expect": "no-trigger",
+      "comment": "owner: check-brand-rubric / brand-rubrics — rubric scoring, not council mechanics"
+    },
+    {
+      "id": "n04",
+      "prompt": "What would Luke S. and Paula S. say about this identity system?",
+      "expect": "no-trigger",
+      "comment": "owner: check-brand-council — a live convene request naming brand-specific critics"
+    },
+    {
+      "id": "n05",
+      "prompt": "Mint a new critic persona for the brand council.",
+      "expect": "no-trigger",
+      "comment": "owner: make-critic — minting a persona, not asking about the mechanism"
+    },
+    {
+      "id": "n06",
+      "prompt": "Stand up a whole new council instance for a different domain.",
+      "expect": "no-trigger",
+      "comment": "owner: make-council — standing up an instance, not asking about the mechanism"
+    },
+    {
+      "id": "n07",
+      "prompt": "Dispatch strategy-convener against this positioning brief and get its read.",
+      "expect": "no-trigger",
+      "comment": "owner: the role agent itself (a direct Agent-tool dispatch by name, not a question about what a role agent is)"
+    }
+  ]
+}

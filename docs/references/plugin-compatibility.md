@@ -1,6 +1,6 @@
 # Plugin compatibility and validation
 
-Updated: 2026-10-30. Marketplace `nonoun` ships four plugins: `sdlc` 1.0.0, `context` 0.3.0, `design` 0.1.0, and `dev-tools` 0.1.0. The standard these follow is [the plugin card](../specs/doc-standards/plugins.md).
+Updated: 2026-12-02. Marketplace `nonoun` ships five plugins: `sdlc`, `context`, `design`, `dev-tools`, and `brand-design`; each plugin's manifest holds its version. The standard these follow is [the plugin card](../specs/doc-standards/plugins.md).
 
 ## Shipped scope
 
@@ -8,8 +8,16 @@ Updated: 2026-10-30. Marketplace `nonoun` ships four plugins: `sdlc` 1.0.0, `con
 - `context` (formerly Progressive Context) is a skill set for intent, context navigation, routing, evidence, and qualified reuse.
 - `design` holds UI construction, geometry, palette, inspector, wireframe, and critique skills.
 - `dev-tools` holds machine, repo, and harness care skills, including `author-cross-harness-plugins`.
+- `brand-design` holds brand strategy, identity and voice skills and a named-critic council; its eight agents and its `brand-corpus` MCP are Claude Code only, and Codex MCP behaviour is unverified. See [its guidance](../../plugins/brand-design/AGENTS.md).
 
-Both catalogs point to the same four roots under `./plugins/`. Every plugin has two manifests with the same identity, and each Codex manifest reads `./skills/`. Every SDLC skill routes Codex through the adapter before Claude-specific tool syntax. Claude hooks are selected from `plugins/sdlc/adapters/claude/hooks.json`, outside Codex's hook discovery location. Host-only gaps are in `plugins/sdlc/HARNESS-NOTES.md` and `plugins/context/HARNESS-NOTES.md`.
+Both catalogs point to the same five roots under `./plugins/`. Every plugin has two manifests with the same identity, and each Codex manifest reads `./skills/`. Every SDLC skill routes Codex through the adapter before Claude-specific tool syntax. Claude hooks are selected from `plugins/sdlc/adapters/claude/hooks.json`, outside Codex's hook discovery location. Host-only gaps are in `plugins/sdlc/HARNESS-NOTES.md` and `plugins/context/HARNESS-NOTES.md`, and for `brand-design` in its `AGENTS.md`.
+
+## Validation evidence (2026-12-02, brand-design import, T-0897)
+
+- [V] `python3 scripts/check-packaging.py`: exit 0 with `brand-design` in both catalogs and in the link scan; exit 1 with it removed from the Codex catalog, and exit 1 with a broken link added to a brand-design skill (both restored).
+- [V] The 15 `scripts/*.py selftest` runs in `plugins/brand-design`: exit 0.
+- [V] `validate_cross_harness.py plugins/brand-design`: exit 1, 36 errors, all Claude-only tokens (21 `${CLAUDE_PLUGIN_ROOT}` and 14 `$ARGUMENTS` in shared skills, one for `.mcp.json`).
+- [U] Live discovery and the `brand-corpus` MCP in a fresh Codex or Claude session were not run.
 
 ## Validation evidence (2026-10-30)
 
