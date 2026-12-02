@@ -1,5 +1,7 @@
 # Local entry
 
+Below the root, a folder's local entry is its `CONTEXT.md` ([folder contracts](../references/routing/entry-files.md#folder-contracts)).
+
 Purpose and scope:
 Use this scope for:
 Out of scope / do not load eagerly:
