@@ -10,7 +10,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | T-0929 | [0929-icm-hub-links-contract](0929-icm-hub-links-contract/handoff.md) | onboard: a declared docs/CONTEXT.md links each home's CONTEXT.md, not its README | bug | L2 | P2 | T-0920 | 🟡 claimed (branch lane/T-0929-t0929) |
 | T-0921 | [0921-icm-t5-onboard-py-migrate-context-copy-verify-r](0921-icm-t5-onboard-py-migrate-context-copy-verify-r/handoff.md) | ICM T5: onboard.py migrate-context (copy, verify, remove) | feature | L3 | P2 | T-0917, T-0918, T-0919, T-0920, T-0929 | ⏳ proposed |
 | T-0923 | [0923-icm-t7-standing-authorization-and-onboard-skill](0923-icm-t7-standing-authorization-and-onboard-skill/handoff.md) | ICM T7: Standing authorization and onboard skill text | feature | L1 | P2 | T-0919, T-0920, T-0921 | 🟡 claimed (branch lane/T-0923-t0923) |
-| T-0930 | [0930-icm-declared-router-loose-ends](0930-icm-declared-router-loose-ends/handoff.md) | Declared repos: carry .sdlc router hand text, fix stale router mentions | bug | L2 | P2 | T-0925, T-0920 | ⏳ proposed |
+| T-0930 | [0930-icm-declared-router-loose-ends](0930-icm-declared-router-loose-ends/handoff.md) | Declared repos: carry .sdlc router hand text, fix stale router mentions | bug | L2 | P2 | T-0925, T-0920, T-0921, T-0926 | ⏳ proposed |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929, T-0930 | ⏳ proposed |
 
 Closed: 886 done, 30 dropped (git log or .NNNN-* folders)
