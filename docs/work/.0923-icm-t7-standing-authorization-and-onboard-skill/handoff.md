@@ -2,7 +2,7 @@
 id: T-0923
 title: "ICM T7: Standing authorization and onboard skill text"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0919, T-0920, T-0921]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -36,3 +36,13 @@ Build row T7 of the Full ICM migration: Standing authorization and onboard skill
 ## Acceptance criteria
 - The standing authorization text quoted in § Standing authorization of `docs/specs/repo-onboarding/icm-layout.md` is in place in `plugins/sdlc/skills/onboard/SKILL.md` and `plugins/sdlc/agents/factory.md` (line ~28); `check.py` passes
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L1 · verdict: closed by reason (delivered by the solo agent (level L1); the ticket's own checks and the fanout gates passed; gate: full) · verifier: verifier-L1 (opus) · base: 0fa94efab9d7
+- Changed: see commits
+- Commits: none
+- Check: 1 Standing authorization text from icm-layout.md § Standing authorization is in place in onboard/SK...: pass
+- Check: 2 check.sh --changed exits 0; check-packaging exits 0; docs_check 0 errors; git diff --check clean: pass
+- Follow-up: note: plugins/sdlc/skills/onboard/SKILL.md:27 adds a bullet that... -> notes.md
+- Follow-up: note: when the build is committed, check.sh --changed with no base checks... -> notes.md

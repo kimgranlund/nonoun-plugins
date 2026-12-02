@@ -1310,3 +1310,8 @@
 - note: plugins/sdlc/scripts/onboard.py:1895 the dry run prints the carried text as a byte count and a hash, not the text; design step 3 says "the hand-written bytes to carry".
 - decide: plugins/sdlc/scripts/onboard.py:1518 `DUAL_READ_AFTER = '1.2.0'` is hard-coded; confirm the minimum-version wording at release (the builder's open item).
 - decide: plugins/sdlc/scripts/onboard.py:1953 on this repo the dry run lists 14 Markdown referrers that `--rewrite-refs` would rewrite; the builder reports they include CHANGELOG.md release entries and spec prose that describes v1 paths. T8 should review that diff.
+
+## T-0923: ICM T7: Standing authorization and onboard skill text (2026-12-02)
+
+- note: plugins/sdlc/skills/onboard/SKILL.md:27 adds a bullet that describes `--init` writing the v2 folder-contract set. This is in T7's file scope (the design row cites the SKILL.md description and rule), but it describes T4-era writer behavior. Confirm that behavior has landed before this release ships.
+- note: when the build is committed, `check.sh --changed` with no base checks nothing. To make that criterion meaningful, name the base sha in it.
