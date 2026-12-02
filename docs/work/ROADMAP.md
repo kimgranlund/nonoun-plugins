@@ -6,7 +6,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0897 | [0897-brand-design-plugin](0897-brand-design-plugin/handoff.md) | Import brand-design 0.11.9 as the fifth plugin | feature | L3 | P2 | none | ⏳ proposed |
+| T-0897 | [0897-brand-design-plugin](0897-brand-design-plugin/handoff.md) | Import brand-design 0.11.9 as the fifth plugin | feature | L3 | P2 | none | 🟡 claimed |
 
 Closed: 858 done, 30 dropped (git log or .NNNN-* folders)
 
