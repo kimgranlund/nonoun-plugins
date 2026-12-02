@@ -89,10 +89,22 @@ defines a serial fallback when delegation is unavailable.
 
 ## Hooks
 
-Keep Codex hooks at root `hooks.json` with the outer `hooks` wrapper. Do not add
-`hooks` to the Codex manifest: the current ingestion validator rejects that
-field and root hooks are discovered by convention. Use commands that Codex can
-resolve in the installed plugin; do not use `${CLAUDE_PLUGIN_ROOT}`.
+Observed on codex-cli 0.166.0 (live app-server `hooks/list`, T-0904): Codex
+discovers a plugin's hooks at `hooks/hooks.json` by convention, with the outer
+`hooks` wrapper. A root `hooks.json` is not listed. Do not add `hooks` to the
+Codex manifest: the current ingestion validator rejects that field. Discovered
+hooks load untrusted until the user trusts them.
+
+Codex 0.166.0 expands `${CLAUDE_PLUGIN_ROOT}` in hook commands, so one
+`hooks/hooks.json` can share a command with Claude. Claude also loads
+`hooks/hooks.json` by default; a plugin that needs Claude-only hooks (Claude tool
+matchers, Claude-only agents) keeps them in `adapters/claude/hooks.json`, named
+by the Claude manifest, and ships no `hooks/hooks.json` for Codex to find.
+
+MCP is different: the same version did not expand `${CLAUDE_PLUGIN_ROOT}` in MCP
+`args` (T-0901: `can't open file`). Use a plugin-relative command with `cwd: "."`
+in a Codex-only MCP file (T-0903); Codex resolves `cwd` to the installed plugin
+root.
 
 ## Marketplace
 
