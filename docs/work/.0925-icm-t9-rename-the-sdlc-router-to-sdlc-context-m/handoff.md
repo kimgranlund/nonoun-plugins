@@ -2,14 +2,12 @@
 id: T-0925
 title: "ICM T9: Rename the .sdlc router to .sdlc/CONTEXT.md with a forwarding AGENTS.md"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0922]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
 claimed_by: nonoun-author 2026-12-02
-branch: lane/T-0925-t0925
-worktree: ../sdlc-lite.worktrees/T-0925-t0925
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
 
@@ -36,3 +34,18 @@ Build row T9 of the Full ICM migration: Rename the `.sdlc` router to `.sdlc/CONT
 ## Acceptance criteria
 - New tickets carry `router: .sdlc/CONTEXT.md`; old handoffs are untouched and still resolve through the forwarder; `tickets.py selftest` covers both; a negative control shows a missing forwarder is reported
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L3 · verdict: closed by reason (delivered by the solo agent (level L3); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L3 (fable) · base: 8d134caa0178
+- Changed: see commits
+- Commits: 8aeab99 T-0925: ICM T9: Rename the .sdlc router to .sdlc/CONTEXT.md with a forwarding AGENTS.md; 324a6a4 T-0925: record lane T-0925-t0925
+- Check: 1 New tickets carry `router: .sdlc/CONTEXT.md`; old handoffs are untouched and still resolve throug...: pass
+- Check: 2 `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exit...: pass
+- Follow-up: fix-now: plugins/sdlc/skills/handoff-format/SKILL.md:104 the front matter... -> notes.md
+- Follow-up: decide: plugins/sdlc/scripts/onboard.py:445 the shipped root block says... -> notes.md
+- Follow-up: decide: plugins/sdlc/scripts/tickets.py:7075 on the switch to declared... -> notes.md
+- Follow-up: note: plugins/sdlc/scripts/tickets.py:3269 declaring folder contracts... -> notes.md
+- Follow-up: decide: plugins/sdlc/scripts/tickets.py:3086 under layout: topics in a... -> notes.md
+- Follow-up: note: plugins/sdlc/scripts/tickets.py:964 CONTEXT.md is now allowed at... -> notes.md
+- Follow-up: note: docs/references/sdlc-internals.md:196 and... -> notes.md

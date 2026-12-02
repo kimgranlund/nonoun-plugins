@@ -324,7 +324,10 @@ entry block, linking <root>/AGENTS.md for the procedures; W/CONTEXT.md alone, no
 `## Folder contracts` with `- CONTEXT.md`, T-0922), and always <root>/by-hand.md (T-0641: BY_HAND_TEMPLATE,
 how to create, claim, release and close a ticket with git alone when the plugin is not installed, adapted to the
 ticket dir and folder mode; every router links it in one line); the topics router opens with a topic-folder paragraph and both procedures
-send notes to `<R>/notes/notes.md`. Every command that regenerates the roadmap (new, close, roadmap, archive, number)
+send notes to `<R>/notes/notes.md`. When docs/layout.md declares folder contracts (T-0925) every managed AGENTS.md
+above is CONTEXT.md instead (work/ and notes/ without a stub), and <root>/AGENTS.md and tickets/AGENTS.md stay
+managed as forwarders to it (ROUTER_FORWARD, TICKETS_FORWARD) beside their CLAUDE.md stubs, for the write-once
+handoffs whose `router:` line names them; an undeclared repo's files are byte for byte the legacy ones. Every command that regenerates the roadmap (new, close, roadmap, archive, number)
 regenerates them. The block uses onboard.py's managed-block format and helpers (wrap_block, find_block,
 digest, has_import, _replace_region, _append_region; same scripts/ dir, standard library only): a missing
 AGENTS.md is created as the block alone, a file with no block gets it appended, a file with a block gets it
@@ -333,7 +336,7 @@ one appended (a missing one is created as that line). Paths in the text are rela
 (else root's parent) in posix form, so the text is the same on every machine. new, close (--dry-run
 included), roadmap, archive and number refuse, writing nothing, while a managed AGENTS.md holds a malformed
 block. new and close follow-ups stamp `router: <ticket dir>/AGENTS.md  # how to claim and close this ticket` as
-the last front matter line. `router` is never validated. `claim <id> --by <agent>` sets `status: claimed` and
+the last front matter line (`<ticket dir>/CONTEXT.md` when declared). `router` is never validated. `claim <id> --by <agent>` sets `status: claimed` and
 writes `claimed_by: <agent> <YYYY-MM-DD>` directly after `created:` (refusing a held claim unless `--handover
 --reason TEXT`, which replaces the value and appends one dated body line, after first pinning the tip of the
 ticket's `branch:` as `refs/archive/<UTC date>/<branch>` (T-0580; `.<sha7>` on a clash, nothing written when the
@@ -358,14 +361,15 @@ ticket has an area, the roadmap gains an Area column after Type; a paused Status
 check fails, after the ticket problems and the stale-roadmap check, with one line per cause:
 `<label>: router block missing`, `router block stale`, `router block malformed: <reason>`, or
 `no @AGENTS.md import`, where <label> is AGENTS.md, CLAUDE.md, tickets/AGENTS.md, tickets/CLAUDE.md, or under
-topics work/ or notes/ AGENTS.md or CLAUDE.md. With
-no ticket and no <root>/AGENTS.md, check passes when <root> holds a config or roadmap.md.
+topics work/ or notes/ AGENTS.md or CLAUDE.md (CONTEXT.md in place of AGENTS.md when declared, and then
+`AGENTS.md: forwarder block missing`, `stale` or `malformed` for a forwarder). With
+no ticket and no <root>/AGENTS.md or <root>/CONTEXT.md, check passes when <root> holds a config or roadmap.md.
 Every command but new and selftest refuses, writing nothing, a <root> that holds no config, no roadmap.md and no
 ticket folder: it is not a ticket root, usually a --root resolved from the wrong directory. new starts a root.
 A `tickets_cmd: <command>` line in <root>/config names the repo's own launcher (for example
 `tickets_cmd: python3 .sdlc/tickets-run.py`); the router procedures then print it in place of
 `python3 <plugin-root>/scripts/tickets.py --root <root>`. A trailing ` # comment` is dropped and the last line wins.
-check warns (exit 0) on a relative markdown link in <root>/AGENTS.md, outside the managed block, whose target is
+check warns (exit 0) on a relative markdown link in <root>/AGENTS.md or <root>/CONTEXT.md, outside the managed block, whose target is
 missing while the same path with one component dotted exists (a link to a ticket folder that close renamed).
 write_roadmap also writes the mailbox entry files under <root>/messages/ through messages.write_entries, creating
 the folder: .gitignore, AGENTS.md, CLAUDE.md, and AGENTS.md and CLAUDE.md in each of new/, read/, done/. The
@@ -652,14 +656,22 @@ def root_guard(root):
 
 
 def link_warnings(root):
-    """One `warning:` line per relative markdown link in <root>/AGENTS.md, outside the managed block, whose
+    """One `warning:` line per relative markdown link in <root>/AGENTS.md (and <root>/CONTEXT.md, the router in a
+    declared repo, T-0925), outside the managed block, whose
     target is missing while the same path with one component dotted exists: a link to a ticket folder that close
     or archive renamed to .NNNN-<slug>. A link with a scheme, an absolute path or only a #fragment is skipped, and
     so is a missing target with no dot folder. Warnings only: check prints them and still passes."""
-    path = root / 'AGENTS.md'
-    if not path.is_file():
-        return []
-    lines = read_text(path).replace('\r\n', '\n').split('\n')
+    out = []
+    for name in dict.fromkeys((contract_name(root), 'AGENTS.md')):
+        path = root / name
+        if path.is_file():
+            out += _link_warnings(root, name, read_text(path))
+    return out
+
+
+def _link_warnings(root, name, text):
+    """link_warnings for one router file <root>/<name> holding text."""
+    lines = text.replace('\r\n', '\n').split('\n')
     f = onboard.find_block('\n'.join(lines))
     if f.status == 'block':
         lines[f.block.start:f.block.end + 1] = []
@@ -674,7 +686,7 @@ def link_warnings(root):
                 continue
             dotted = pathlib.PurePosixPath(*parts[:i], '.' + part, *parts[i + 1:]).as_posix()
             if (root / dotted).exists():
-                out.append(f'warning: AGENTS.md: link {rel} is missing but {dotted} exists (a closed ticket folder); '
+                out.append(f'warning: {name}: link {rel} is missing but {dotted} exists (a closed ticket folder); '
                            f'point the link at {dotted}')
                 break
     return out
@@ -949,7 +961,7 @@ def strays(root):
             f'to tickets/{name}' for name, _ in load(root) if name != 'tickets']
 
 
-ROOT_ALLOWED = ('AGENTS.md', 'CLAUDE.md', 'by-hand.md', 'config', 'layout.md', 'board.md', 'tickets', 'work', 'notes', 'messages',
+ROOT_ALLOWED = ('AGENTS.md', 'CLAUDE.md', 'CONTEXT.md', 'by-hand.md', 'config', 'layout.md', 'board.md', 'tickets', 'work', 'notes', 'messages',
                 'evals', 'proposals', 'supervisor', 'runtime', 'dogfood')
 
 
@@ -967,7 +979,7 @@ def root_strays(root):
             and not (p.name.startswith('.') and not DOT_RE.fullmatch(p.name))]
 
 
-TOP_ALLOWED = ('AGENTS.md', 'CLAUDE.md', 'by-hand.md', 'config', 'layout.md', 'roadmap.md', 'board.md', 'notes.md', 'notes',
+TOP_ALLOWED = ('AGENTS.md', 'CLAUDE.md', 'CONTEXT.md', 'by-hand.md', 'config', 'layout.md', 'roadmap.md', 'board.md', 'notes.md', 'notes',
                'fleet.json', 'gate-ledger.jsonl', 'messages', 'runtime', 'supervisor', 'evals', 'proposals', 'goals',
                'tickets', 'work', 'archive', 'dogfood')
 
@@ -1293,7 +1305,7 @@ def outside_refs(root, slug, own=False, roadmap=None, scan=None, skipped=None, f
         globs = config_citation_skip(cbase)
         cold = frozen_globs(top, cbase) if frozen is not None else []
         # under a work root the generated router lists (<work_root>/<slug>) and close regenerates it (T-0625)
-        routers = ({p.resolve().relative_to(top).as_posix() for _l, p, k in router_files(cbase) if k == 'agents'}
+        routers = ({p.resolve().relative_to(top).as_posix() for _l, p, k in router_files(cbase) if k != 'claude'}
                    if work_dir(cbase) is not None else set())
         files = []
         for f in sorted({f for f in hits.split('\0') if f and f != skip and (own or not f.startswith(old + '/'))}):
@@ -2988,6 +3000,22 @@ NOTES_TEMPLATE = """\
 tickets. It names no folder paths. `tickets.py roadmap` generates this block: do not edit inside it.
 """
 
+ROUTER_FORWARD = """\
+# Work records
+
+This file forwards: the router is [`CONTEXT.md`](CONTEXT.md), with the stage counts, the open tickets, and the \
+create, claim, and close procedures. Tickets written before the move name `<R>/AGENTS.md` in their `router:` line; \
+follow `<R>/CONTEXT.md` for them. `tickets.py roadmap` generates this block: do not edit inside it.
+"""  # T-0925: <R>/AGENTS.md in a declared repo, kept for the write-once handoffs that cite it
+
+TICKETS_FORWARD = """\
+# Tickets
+
+This file forwards: the ticket procedures are in [`CONTEXT.md`](CONTEXT.md). Tickets written before the move name \
+`<T>/AGENTS.md` in their `router:` line; follow `<T>/CONTEXT.md` for them. `tickets.py roadmap` generates this \
+block: do not edit inside it.
+"""  # T-0925: <T>/AGENTS.md beside <T>/CONTEXT.md under `ticket_root: tickets` in a declared repo
+
 ROUTER_HERE = '- Ticket folders: next to this file.'
 ROUTER_TICKETS = '- Ticket folders: `tickets/`; the same procedures are in `tickets/AGENTS.md`.'
 ROUTER_WORK = '- Ticket folders: `<T>/`, the work root `work_root:` in `<R>/config` names.'  # T-0623
@@ -3010,52 +3038,55 @@ def router_paths(root):
     return rel, (pathlib.PurePosixPath(rel) / 'tickets').as_posix()
 
 
-FOLDER_CONTRACTS_RE = re.compile(r'^##[ \t]+Folder contracts[ \t]*$')
-
-
 def folder_contracts_declared(root):
     """True when the repo's docs/layout.md (under file_base(root)) declares the full ICM form (T-0922): a
     `## Folder contracts` section listing `- CONTEXT.md` (backticks allowed). False when the file or the line is
-    missing, so an undeclared repo keeps the legacy AGENTS.md and CLAUDE.md pair."""
-    path = file_base(root) / onboard.LAYOUT_PATH
-    if not path.is_file():
-        return False
-    section = False
-    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
-        if line.startswith('#'):
-            section = bool(FOLDER_CONTRACTS_RE.fullmatch(line.rstrip()))
-        elif section and line.strip().strip('-* \t').strip('`') == onboard.CONTRACT and line.lstrip()[:1] in '-*':
-            return True
-    return False
+    missing, so an undeclared repo keeps the legacy AGENTS.md and CLAUDE.md pair. The parser is
+    roots.contracts_declared."""
+    return roots.contracts_declared(file_base(root))
 
 
-def work_entry_name(root):
-    """The work root's entry file: onboard.CONTRACT (CONTEXT.md, no CLAUDE.md stub) in a declared repo
-    (folder_contracts_declared), else AGENTS.md beside a CLAUDE.md stub."""
+def contract_name(root):
+    """The name of every managed router and entry file (T-0922, T-0925): onboard.CONTRACT (CONTEXT.md) in a declared
+    repo (folder_contracts_declared), else AGENTS.md beside a CLAUDE.md stub."""
     return onboard.CONTRACT if folder_contracts_declared(root) else 'AGENTS.md'
+
+
+work_entry_name = contract_name  # the work root's entry file (T-0922): CONTEXT.md alone when declared
 
 
 def router_files(root):
     """[(label, path, kind)] for the managed router files: AGENTS.md and CLAUDE.md at <root>, with
     `ticket_root: tickets` also tickets/AGENTS.md and tickets/CLAUDE.md, and with `layout: topics` also
     work/AGENTS.md, work/CLAUDE.md, notes/AGENTS.md and notes/CLAUDE.md, and with `work_root: W` also W/AGENTS.md
-    and W/CLAUDE.md, labelled by their path relative to file_base(root) (T-0625). kind is 'agents' or 'claude'.
-    In a repo whose docs/layout.md declares folder contracts the work root's entry is W/CONTEXT.md alone (T-0922);
-    a legacy W/AGENTS.md or W/CLAUDE.md is then no longer managed and is never deleted or rewritten here."""
-    out = [('AGENTS.md', root / 'AGENTS.md', 'agents'), ('CLAUDE.md', root / 'CLAUDE.md', 'claude')]
+    and W/CLAUDE.md, labelled by their path relative to file_base(root) (T-0625). kind is 'agents', 'forward' or
+    'claude'. In a repo whose docs/layout.md declares folder contracts (contract_name is CONTEXT.md) the work root's
+    entry is W/CONTEXT.md alone (T-0922); a legacy W/AGENTS.md or W/CLAUDE.md is then no longer managed and is
+    never deleted or rewritten here. There the router is <root>/CONTEXT.md and the procedures tickets/CONTEXT.md
+    (T-0925): <root>/AGENTS.md and tickets/AGENTS.md stay managed as forwarders (kind 'forward', for the write-once
+    handoffs whose `router:` line names them) beside their CLAUDE.md stubs, and work/ and notes/ get CONTEXT.md
+    alone, their legacy pairs no longer managed."""
+    name = contract_name(root)
+    out = [(name, root / name, 'agents')]
+    if name != 'AGENTS.md':
+        out.append(('AGENTS.md', root / 'AGENTS.md', 'forward'))
+    out.append(('CLAUDE.md', root / 'CLAUDE.md', 'claude'))
     wd = work_dir(root)
     if wd is not None:
-        t, name = router_paths(root)[1], work_entry_name(root)
+        t = router_paths(root)[1]
         out.append((f'{t}/{name}', wd / name, 'agents'))
         if name == 'AGENTS.md':
             out.append((f'{t}/CLAUDE.md', wd / 'CLAUDE.md', 'claude'))
     if ticket_dir(root) != root and wd is None:
-        out += [('tickets/AGENTS.md', root / 'tickets' / 'AGENTS.md', 'agents'),
-                ('tickets/CLAUDE.md', root / 'tickets' / 'CLAUDE.md', 'claude')]
+        out.append((f'tickets/{name}', root / 'tickets' / name, 'agents'))
+        if name != 'AGENTS.md':
+            out.append(('tickets/AGENTS.md', root / 'tickets' / 'AGENTS.md', 'forward'))
+        out.append(('tickets/CLAUDE.md', root / 'tickets' / 'CLAUDE.md', 'claude'))
     if layout_paths(root).layout == 'topics':
         for d in ('work', 'notes'):
-            out += [(f'{d}/AGENTS.md', root / d / 'AGENTS.md', 'agents'),
-                    (f'{d}/CLAUDE.md', root / d / 'CLAUDE.md', 'claude')]
+            out.append((f'{d}/{name}', root / d / name, 'agents'))
+            if name == 'AGENTS.md':
+                out.append((f'{d}/CLAUDE.md', root / d / 'CLAUDE.md', 'claude'))
     return out + [(BY_HAND, root / BY_HAND, 'agents')]
 
 
@@ -3107,9 +3138,9 @@ def by_hand_body(root, ts):
         rename = f'mv {t}/{folder} {t}/.{folder}\n'
         note = ' The last command marks the folder closed: fix any link that cites the old path.'
     return (BY_HAND_TEMPLATE.replace('<HAND_ROADMAP>', roadmap).replace('<HAND_FOLDER>', folder)
-            .replace('<HAND_ROUTER>', f'{r if work_dir(root) is not None else t}/AGENTS.md')
+            .replace('<HAND_ROUTER>', f'{r if work_dir(root) is not None else t}/{contract_name(root)}')
             .replace('<HAND_RENAME>', rename).replace('<HAND_CLOSE_NOTE>', note).replace('<T>', t)
-            .replace('<DOCS_ENTRY>', onboard.CONTRACT if folder_contracts_declared(root) else 'AGENTS.md'))
+            .replace('<DOCS_ENTRY>', contract_name(root)))
 
 
 def router_bodies(root, ts):
@@ -3120,8 +3151,11 @@ def router_bodies(root, ts):
     procedure command starts with <CMD>: the `tickets_cmd:` value of <root>/config, else ROUTER_CMD. Under
     `work_root: W` (T-0625) the router names W's paths (ROUTER_WORK_INTRO, ROUTER_WORK_ALLOWED, `(W/<folder>)` stage
     lines, notes to W/NOTES.md) and W/AGENTS.md (W/CONTEXT.md in a declared repo, T-0922) gets WORK_ROOT_TEMPLATE,
-    an entry pointing to the router."""
+    an entry pointing to the router. In a declared repo (T-0925) every AGENTS.md label above is CONTEXT.md, the
+    texts link CONTEXT.md and list it at the top of <R>, and the forwarders <root>/AGENTS.md and tickets/AGENTS.md
+    get ROUTER_FORWARD and TICKETS_FORWARD. An undeclared repo's text is byte for byte the legacy text."""
     r, t = router_paths(root)
+    name = contract_name(root)
     wd = work_dir(root)
     nested = ticket_dir(root) != root and wd is None
     topics = layout_paths(root).layout == 'topics'
@@ -3142,17 +3176,28 @@ def router_bodies(root, ts):
     archive = pathlib.Path(os.path.relpath(layout_paths(root).work / 'archive', root)).as_posix() + '/'
     body, tickets_body = (b.replace('<ARCHIVE>', archive) for b in (body, tickets_body))
     cmd = tickets_cmd(root) or ROUTER_CMD
-    out = {'AGENTS.md': body.replace('<CMD>', cmd).replace('<R>', r).replace('<T>', t)}
+    work_entry = WORK_ROOT_TEMPLATE
+    if name != 'AGENTS.md':  # T-0925: the router and the procedures live in CONTEXT.md
+        body, tickets_body = (b.replace('`AGENTS.md`, `CLAUDE.md`, `by-hand.md`',
+                                        f'`{name}`, `AGENTS.md`, `CLAUDE.md`, `by-hand.md`')
+                              for b in (body.replace(ROUTER_TICKETS, ROUTER_TICKETS.replace('AGENTS.md', name), 1),
+                                        tickets_body.replace('`../AGENTS.md`', f'`../{name}`', 1)))
+        work_entry = work_entry.replace('/AGENTS.md', f'/{name}')
+    out = {name: body.replace('<CMD>', cmd).replace('<R>', r).replace('<T>', t)}
+    if name != 'AGENTS.md':
+        out['AGENTS.md'] = ROUTER_FORWARD.replace('<R>', r)
     if nested:
-        out['tickets/AGENTS.md'] = tickets_body.replace('<CMD>', cmd).replace('<R>', r).replace('<T>', t)
+        out[f'tickets/{name}'] = tickets_body.replace('<CMD>', cmd).replace('<R>', r).replace('<T>', t)
+        if name != 'AGENTS.md':
+            out['tickets/AGENTS.md'] = TICKETS_FORWARD.replace('<T>', t)
     if wd is not None:
         up = pathlib.Path(os.path.relpath(root.resolve(), wd.resolve())).as_posix()
-        out[f'{t}/{work_entry_name(root)}'] = (WORK_ROOT_TEMPLATE.replace('<ROADMAP>', layout_paths(root).roadmap.name)
-                                 .replace('<NOTES>', layout_paths(root).notes.name).replace('<UP>', up)
-                                 .replace('<R>', r).replace('<stage counts>', stage_count_line(ts)))
+        out[f'{t}/{name}'] = (work_entry.replace('<ROADMAP>', layout_paths(root).roadmap.name)
+                              .replace('<NOTES>', layout_paths(root).notes.name).replace('<UP>', up)
+                              .replace('<R>', r).replace('<stage counts>', stage_count_line(ts)))
     if topics:
-        out['work/AGENTS.md'] = WORK_TEMPLATE
-        out['notes/AGENTS.md'] = NOTES_TEMPLATE
+        out[f'work/{name}'] = WORK_TEMPLATE
+        out[f'notes/{name}'] = NOTES_TEMPLATE
     out[BY_HAND] = by_hand_body(root, ts)
     return out
 
@@ -3162,10 +3207,10 @@ def read_text(path):
 
 
 def router_preflight(root):
-    """Refuse, before any write, while a managed AGENTS.md holds a malformed block."""
+    """Refuse, before any write, while a managed AGENTS.md (CONTEXT.md, or a forwarder) holds a malformed block."""
     errs = []
     for label, path, kind in router_files(root):
-        if kind == 'agents' and path.is_file():
+        if kind != 'claude' and path.is_file():
             f = onboard.find_block(read_text(path))
             if f.status == 'malformed':
                 errs.append(f'{label}: router block malformed: {f.reason}; fix its markers by hand, then rerun; '
@@ -3178,12 +3223,13 @@ def write_router(root, ts):
     """Write or refresh every managed router file (router_files) from ts, the tickets of the ticket dir. An
     AGENTS.md: missing is created as the wrapped block alone; no block gets it appended (_append_region); a
     block gets it replaced (_replace_region); a malformed one is left alone (the preflight refuses first). A
-    CLAUDE.md: missing becomes `@AGENTS.md`; without the import the line is appended; else untouched."""
+    CLAUDE.md: missing becomes `@AGENTS.md`; without the import the line is appended; else untouched. A CONTEXT.md
+    or a forwarder (kind 'forward') is written as an AGENTS.md is (T-0925)."""
     bodies = router_bodies(root, ts)
     for label, path, kind in router_files(root):
         path.parent.mkdir(parents=True, exist_ok=True)
         old = read_text(path) if path.is_file() else None
-        if kind == 'agents':
+        if kind != 'claude':
             region = onboard.wrap_block(bodies[label])
             if old is None:
                 new = region
@@ -3206,8 +3252,10 @@ def write_router(root, ts):
 def router_problems(root, ts):
     """One line per router problem, for check: a managed AGENTS.md whose file or block is missing, whose block
     is stale (text, digest or version differs from onboard.wrap_block of the expected body) or malformed, and a
-    managed CLAUDE.md with no @AGENTS.md import (a declared work root has none, T-0922). [] when ts is empty and <root>/AGENTS.md does not exist."""
-    if not ts and not (root / 'AGENTS.md').exists():
+    managed CLAUDE.md with no @AGENTS.md import (a declared work root has none, T-0922). A forwarder (kind 'forward',
+    T-0925) reports `forwarder block missing`, `stale` or `malformed` the same way. [] when ts is empty and neither
+    <root>/AGENTS.md nor <root>/CONTEXT.md exists."""
+    if not ts and not any((root / n).exists() for n in ('AGENTS.md', onboard.CONTRACT)):
         return []
     bodies = router_bodies(root, ts)
     run_it = f'run tickets.py --root {root} roadmap'
@@ -3218,16 +3266,17 @@ def router_problems(root, ts):
             if text is None or not onboard.has_import(text):
                 out.append(f'{label}: no @AGENTS.md import; {run_it}')
             continue
+        what = 'forwarder' if kind == 'forward' else 'router'
         f = onboard.find_block(text) if text is not None else None
         if f is None or f.status == 'none':
-            out.append(f'{label}: router block missing; {run_it}')
+            out.append(f'{label}: {what} block missing; {run_it}')
         elif f.status == 'malformed':
-            out.append(f'{label}: router block malformed: {f.reason}; fix its markers by hand, then {run_it}')
+            out.append(f'{label}: {what} block malformed: {f.reason}; fix its markers by hand, then {run_it}')
         else:
             body = bodies[label]
             if (f.block.text != body or f.block.digest != onboard.digest(body)
                     or f.block.version != onboard.TEMPLATE_VERSION):
-                out.append(f'{label}: router block stale; {run_it}')
+                out.append(f'{label}: {what} block stale; {run_it}')
     return out
 
 
@@ -3281,7 +3330,7 @@ def stamp(root, ts, kind, slug, title='', origin=None, context=None, numbered=Fa
     if fm:
         r, t = router_paths(root)
         t = r if work_dir(root) is not None else t  # the router stays in <root> under a work root (T-0623)
-        text = (text[:fm.start(1)] + f'router: {t}/AGENTS.md  # how to claim and close this ticket\n'
+        text = (text[:fm.start(1)] + f'router: {t}/{contract_name(root)}  # how to claim and close this ticket\n'
                 + text[fm.start(1):])
     text = normalize_size_text(text)[0]  # an older consumer template's alias size is stored as its level
     meta = parse(text)
@@ -4514,7 +4563,7 @@ def cmd_migrate_layout(root, dry_run=False, rewrite_refs=False):
     return '\n'.join(lines + [checked])
 
 
-STATE_KEEP = ('AGENTS.md', 'CLAUDE.md', BY_HAND, 'config', 'layout.md', 'board.md', 'gate-ledger.jsonl', 'messages', 'runtime',
+STATE_KEEP = ('AGENTS.md', 'CLAUDE.md', onboard.CONTRACT, BY_HAND, 'config', 'layout.md', 'board.md', 'gate-ledger.jsonl', 'messages', 'runtime',
               'supervisor', 'goals', 'dogfood')  # what stays in <root> after migrate-work-root, besides _ and . names
 
 
@@ -4574,8 +4623,8 @@ def cmd_migrate_work_root(root, to='docs/work', dry_run=False, rewrite_refs=Fals
     router_preflight(root)
     if cur:
         return 'nothing to migrate\n' + cmd_check(root)
-    subs = [path for label, path, _ in router_files(root)[2:] if label != BY_HAND]  # the sub-routers; <root>/AGENTS.md,
-    # CLAUDE.md and by-hand.md stay
+    subs = [path for _label, path, _ in router_files(root) if path.parent != root]  # the sub-routers; the router,
+    # its forwarder, CLAUDE.md and by-hand.md stay in <root>
     moves, unknown = [], []
     taken = {n for n, _ in ts}
 
@@ -6970,7 +7019,7 @@ def selftest():
         cb = cf.block.text if cf and cf.status == 'block' else ''
         expect(f'work_root declared: new writes docs/work/CONTEXT.md with the entry block, keeps the legacy pair byte '
                f'for byte and writes no stub: rc={rc} {err!r} {cb!r}',
-               rc == 0 and '](../../.sdlc/AGENTS.md)' in cb and 'Stages: proposed 1,' in cb
+               rc == 0 and '](../../.sdlc/CONTEXT.md)' in cb and 'Stages: proposed 1,' in cb
                and all(tr_text(dw / n) == body for n, body in legacy.items())
                and not any(n.endswith('CLAUDE.md') and p.parent == dw for n, p, _ in router_files(dr))
                and 'follow `docs/CONTEXT.md`' in tr_text(dr / BY_HAND))
@@ -7000,6 +7049,105 @@ def selftest():
                    and not (uw / 'CONTEXT.md').exists() and 'follow `docs/AGENTS.md`' in tr_text(ur / BY_HAND))
         expect('work_root declared: backticked `- `CONTEXT.md`` also declares',
                folder_contracts_declared(declared_root('wr-decl-tick', '## Folder contracts\n- `CONTEXT.md`\n')[0]))
+
+        # ---- T-0925: a declared repo moves the .sdlc router to .sdlc/CONTEXT.md; .sdlc/AGENTS.md stays as a managed
+        # forwarder for the write-once handoffs whose router: line names it ----
+        def blk(path):
+            f = onboard.find_block(tr_text(path))
+            return f.block.text if f.status == 'block' else ''
+
+        fr = pathlib.Path(tmp) / 'router-upgrade' / '.sdlc'
+        fw = fr.parent / 'docs' / 'work'
+        fr.mkdir(parents=True)
+        (fr / 'config').write_text('work_root: docs/work\nticket_folders: numbered\n', encoding='utf-8')
+        rc, out, err = run(fr, 'new', ('chore', 'a'))
+        old_h = fw / '0001-a' / 'handoff.md'
+        old_bytes = old_h.read_bytes() if old_h.is_file() else b''
+        with (fr / 'AGENTS.md').open('a', encoding='utf-8') as f:
+            f.write('\nHand text kept.\n')
+        expect(f'router undeclared: new stamps router: .sdlc/AGENTS.md and writes no .sdlc/CONTEXT.md: rc={rc} {err!r}',
+               rc == 0 and b'\nrouter: .sdlc/AGENTS.md ' in old_bytes and not (fr / 'CONTEXT.md').exists()
+               and '## Stages' in blk(fr / 'AGENTS.md'))
+        (fr.parent / 'docs' / 'layout.md').write_text(declared, encoding='utf-8')
+        rc, out, err = run(fr, 'new', ('chore', 'b'))
+        new_h = fw / '0002-b' / 'handoff.md'
+        rb, fb_ = blk(fr / 'CONTEXT.md'), blk(fr / 'AGENTS.md')
+        expect(f'router declared: new stamps router: .sdlc/CONTEXT.md, .sdlc/CONTEXT.md holds the router, '
+               f'.sdlc/AGENTS.md keeps its hand text and forwards to CONTEXT.md, CLAUDE.md is unchanged: rc={rc} '
+               f'{err!r} {rb!r} {fb_!r}',
+               rc == 0 and '\nrouter: .sdlc/CONTEXT.md  # how to claim and close this ticket\n' in tr_text(new_h)
+               and '## Stages' in rb and '  - T-0002  (docs/work/0002-b)\n' in rb
+               and '`CONTEXT.md`, `AGENTS.md`, `CLAUDE.md`, `by-hand.md`' in rb
+               and '](CONTEXT.md)' in fb_ and '## Stages' not in fb_ and '`.sdlc/AGENTS.md`' in fb_
+               and 'Hand text kept.' in tr_text(fr / 'AGENTS.md') and tr_text(fr / 'CLAUDE.md') == '@AGENTS.md\n'
+               and '](../../.sdlc/CONTEXT.md)' in blk(fw / 'CONTEXT.md')
+               and "'router: .sdlc/CONTEXT.md'" in tr_text(fr / BY_HAND))
+        cited = parse(old_bytes.decode('utf-8')) or {}
+        via = fr.parent / str(cited.get('router', ''))
+        expect(f'router declared: the old handoff is byte for byte untouched and its router: .sdlc/AGENTS.md resolves '
+               f'through the forwarder to an existing .sdlc/CONTEXT.md: {cited.get("router")!r}',
+               old_h.read_bytes() == old_bytes and via == fr / 'AGENTS.md' and via.is_file()
+               and '](CONTEXT.md)' in blk(via) and (via.parent / 'CONTEXT.md').is_file())
+        rc, out, err = run(fr, 'check')
+        expect(f'router declared: check passes: rc={rc} {err!r}', rc == 0 and router_problems(fr, load(fw)) == [])
+        with (fr / 'CONTEXT.md').open('a', encoding='utf-8') as f:
+            f.write('\n[old](gone/x)\n')  # hand text outside the block; no .gone/x yet, so no warning
+        rc, out, err = run(fr, 'check')
+        (fr / '.gone').mkdir()
+        (fr / '.gone' / 'x').write_text('x\n', encoding='utf-8')
+        rc2, out2, err2 = run(fr, 'check')
+        expect(f'router declared: check warns on a renamed-folder link in .sdlc/CONTEXT.md hand text: rc={rc} '
+               f'rc2={rc2} {err2!r}',
+               rc == 0 and rc2 == 0 and 'warning: CONTEXT.md' not in err + out
+               and 'warning: CONTEXT.md: link gone/x is missing but .gone/x exists' in err2 + out2)
+        (fr / 'AGENTS.md').unlink(missing_ok=True)  # negative control: a missing forwarder is reported
+        rc, out, err = run(fr, 'check')
+        expect(f'router declared: a missing .sdlc/AGENTS.md forwarder fails check: rc={rc} {err!r}',
+               rc == 1 and 'AGENTS.md: forwarder block missing' in err)
+        (fr / 'AGENTS.md').write_text('# Mine\n', encoding='utf-8')  # negative control: a file with no forwarder block
+        rc, out, err = run(fr, 'check')
+        expect(f'router declared: an .sdlc/AGENTS.md without the forwarder block fails check: rc={rc} {err!r}',
+               rc == 1 and 'AGENTS.md: forwarder block missing' in err)
+        rc, out, err = run(fr, 'roadmap')
+        expect(f'router declared: roadmap restores the forwarder and check passes again: rc={rc} {err!r}',
+               rc == 0 and '](CONTEXT.md)' in blk(fr / 'AGENTS.md') and run(fr, 'check')[0] == 0
+               and old_h.read_bytes() == old_bytes)
+        (fr / 'CONTEXT.md').unlink(missing_ok=True)  # negative control: the router itself is still checked
+        rc, out, err = run(fr, 'check')
+        expect(f'router declared: a missing .sdlc/CONTEXT.md fails check: rc={rc} {err!r}',
+               rc == 1 and 'CONTEXT.md: router block missing' in err)
+        # ticket_root: tickets (a new repo's default) stamps tickets/CONTEXT.md and forwards tickets/AGENTS.md too
+        tr2 = pathlib.Path(tmp) / 'router-tickets' / '.sdlc'
+        tr2.mkdir(parents=True)
+        (tr2 / 'config').write_text('ticket_root: tickets\n', encoding='utf-8')
+        (tr2.parent / 'docs').mkdir()
+        (tr2.parent / 'docs' / 'layout.md').write_text(declared, encoding='utf-8')
+        rc, out, err = run(tr2, 'new', ('chore', 'a'))
+        rc2, _, err2 = run(tr2, 'check')
+        expect(f'router declared (ticket_root: tickets): new stamps router: .sdlc/tickets/CONTEXT.md, '
+               f'tickets/CONTEXT.md holds the procedures, tickets/AGENTS.md forwards, check passes: rc={rc} {err!r} '
+               f'rc2={rc2} {err2!r}',
+               rc == 0 and rc2 == 0
+               and '\nrouter: .sdlc/tickets/CONTEXT.md ' in tr_text(tr2 / 'tickets' / 'a' / 'handoff.md')
+               and '## Procedures' in blk(tr2 / 'tickets' / 'CONTEXT.md') and '`../CONTEXT.md`' in blk(tr2 / 'tickets' / 'CONTEXT.md')
+               and '](CONTEXT.md)' in blk(tr2 / 'tickets' / 'AGENTS.md')
+               and '`tickets/CONTEXT.md`' in blk(tr2 / 'CONTEXT.md') and '](CONTEXT.md)' in blk(tr2 / 'AGENTS.md'))
+        (tr2 / 'tickets' / 'AGENTS.md').unlink(missing_ok=True)
+        rc, out, err = run(tr2, 'check')
+        expect(f'router declared (ticket_root: tickets): a missing tickets/AGENTS.md forwarder fails check: rc={rc} '
+               f'{err!r}', rc == 1 and 'tickets/AGENTS.md: forwarder block missing' in err)
+        # layout: topics: work/ and notes/ get CONTEXT.md alone (nothing cites their old entries)
+        tp2 = pathlib.Path(tmp) / 'router-topics' / '.sdlc'
+        tp2.mkdir(parents=True)
+        (tp2 / 'config').write_text('ticket_root: tickets\nlayout: topics\n', encoding='utf-8')
+        (tp2.parent / 'docs').mkdir()
+        (tp2.parent / 'docs' / 'layout.md').write_text(declared, encoding='utf-8')
+        rc, out, err = run(tp2, 'new', ('chore', 'a'))
+        rc2, _, err2 = run(tp2, 'check')
+        expect(f'router declared (topics): work/ and notes/ get CONTEXT.md and no pair; check passes: rc={rc} {err!r} '
+               f'rc2={rc2} {err2!r}',
+               rc == 0 and rc2 == 0 and all((tp2 / d / 'CONTEXT.md').is_file() and not (tp2 / d / 'AGENTS.md').exists()
+                                            and not (tp2 / d / 'CLAUDE.md').exists() for d in ('work', 'notes')))
         (ww / 'ROADMAP.md').unlink()
         rc, out, err = run(wr, 'roadmap')
         names = sorted(os.listdir(ww)) if ww.is_dir() else []

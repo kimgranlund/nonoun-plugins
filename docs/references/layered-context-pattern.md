@@ -52,7 +52,7 @@ The harnesses do not resolve context the same way. Two of them were measured.
 Consequences:
 
 - A Codex session started at the repository root sees only the root `AGENTS.md`, whatever files it later edits. To reach a nested entry it must be started in that folder or follow a link and read the file.
-- A folder contract (`CONTEXT.md`, the ICM form of a folder's entry) loads on neither host. It is reached only by a link: SDLC onboard, in a repo whose `docs/layout.md` declares `## Folder contracts`, writes the root route to `docs/CONTEXT.md`, links each topic's and home's contract from the Contents of `docs/CONTEXT.md` (a home that has a `README.md` is linked to that README instead), links each child folder's contract from its hub's Contents, and writes no `CLAUDE.md` stub beside one. The SDLC planner names the nearest one per step.
+- A folder contract (`CONTEXT.md`, the ICM form of a folder's entry) loads on neither host. It is reached only by a link: SDLC onboard, in a repo whose `docs/layout.md` declares `## Folder contracts`, writes the root route to `docs/CONTEXT.md`, links each topic's and home's contract from the Contents of `docs/CONTEXT.md` (a home that has a `README.md` is still linked by its contract; a home with no contract is linked by its `README.md` or named), links each child folder's contract from its hub's Contents, and writes no `CLAUDE.md` stub beside one. The SDLC planner names the nearest one per step.
 - How each harness settles a conflict between a nested rule and a root rule is unverified. Do not rely on a nested file overriding the root. Write nested rules so they narrow the root rules and never contradict them.
 
 ## 3. Rules per layer

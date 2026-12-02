@@ -202,6 +202,12 @@ Entry files
     <mailbox>/<state>/AGENTS.md                three lines per state (new, read, done): what the folder
                                                holds, how a message leaves it, the commands
     <mailbox>/<state>/CLAUDE.md                `@AGENTS.md`
+  In a declared repo (T-0926: the mailbox's grandparent <top> has a docs/layout.md that declares
+  `## Folder contracts` with `- CONTEXT.md`, read by roots.contracts_declared) there are eight: the procedures
+  are <mailbox>/CONTEXT.md and <mailbox>/<state>/CONTEXT.md (no stage stub), <mailbox>/AGENTS.md is the
+  permanent forwarder FORWARD_TEMPLATE for the messages whose protocol: line names it, beside its CLAUDE.md
+  stub, and .gitignore and the launcher are unchanged. A legacy <state>/ pair is then no longer written and is
+  never deleted. An undeclared mailbox gets the ten files above byte for byte.
   send and reply write them after every check passed and before the message is delivered, so a
   refused send or reply writes none; tickets.py roadmap writes the same files. expire never writes
   them. The templates are ENTRY_TEMPLATE and STAGE_TEMPLATES; {{launcher}} renders as the path
@@ -220,7 +226,8 @@ Schema
   topic: <line>                     required
   follow_up_requested: true|false   required; exactly true or false
   protocol: .sdlc/messages/AGENTS.md
-                                    required; exactly this value, stamped by send
+                                    required; this value or .sdlc/messages/CONTEXT.md, and send stamps
+                                    the CONTEXT.md value in a declared repo (T-0926); both are read
   re: <id>                          optional; the message id this one answers
   kind: question|handoff|ack        optional
   expires: <timestamp>              optional; send sets send_time plus --ttl
@@ -303,6 +310,8 @@ import tempfile
 import time
 import unicodedata
 
+import roots  # same scripts/ dir: contracts_declared, the one reader of the folder-contract declaration
+
 STATES = ('new', 'read', 'done')
 NAME_RE = re.compile(r'[a-z0-9]+(-[a-z0-9]+)*')
 NAME_MAX = 40
@@ -314,6 +323,8 @@ ID_TS_FMT = '%Y%m%dT%H%M%S%fZ'
 TTL_RE = re.compile(r'([0-9]{1,9})([smhd])')
 TTL_UNIT = {'s': 1, 'm': 60, 'h': 3600, 'd': 86400}
 PROTOCOL = '.sdlc/messages/AGENTS.md'
+CONTEXT_PROTOCOL = '.sdlc/messages/CONTEXT.md'  # T-0926: stamped in a declared repo; old messages keep PROTOCOL
+PROTOCOLS = (PROTOCOL, CONTEXT_PROTOCOL)
 REQUIRED = ('send_time', 'read_time', 'sender', 'receiver', 'topic', 'follow_up_requested', 'protocol')
 OPTIONAL = ('re', 'kind', 'expires', 'ack_time', 'outcome')
 KEYS = REQUIRED + OPTIONAL
@@ -440,6 +451,24 @@ Nothing moves a message out of `done/`: a message never moves backward.
 List them: `python3 "{{launcher}}" list --state done`.
 """,
 }
+
+# T-0926: a declared repo's mailbox. ENTRY_TEMPLATE and STAGE_TEMPLATES stay the legacy bytes; the declared
+# CONTEXT.md files are those texts with these swaps (declared_text refuses a swap that misses), and AGENTS.md
+# becomes FORWARD_TEMPLATE, kept for the write-once messages whose protocol: line names it.
+CONTRACT = roots.CONTRACT
+ENTRY_SWAPS = (
+    ('This file and the stage files (`new/AGENTS.md`, `read/AGENTS.md`, `done/AGENTS.md`) are generated',
+     'This file, the forwarder `AGENTS.md` and the stage files (`new/CONTEXT.md`, `read/CONTEXT.md`, '
+     '`done/CONTEXT.md`) are generated'),
+    ("Every message's `protocol:` line points to this file.",
+     "Every new message's `protocol:` line points to this file; a message written before the move names "
+     "`.sdlc/messages/AGENTS.md`, which forwards here."),
+)
+STAGE_SWAPS = (('the full procedures are in `../AGENTS.md`.', 'the full procedures are in `../CONTEXT.md`.'),)
+FORWARD_TEMPLATE = """# Mailbox
+
+This file forwards: the mailbox procedures are in [`CONTEXT.md`](CONTEXT.md). Messages written before the move name `.sdlc/messages/AGENTS.md` in their `protocol:` line; follow `.sdlc/messages/CONTEXT.md` for them. They are run records and are never rewritten. `messages.py send` and `reply` and `tickets.py roadmap` generate this file: edits are overwritten.
+"""
 
 
 # The launcher, written beside the entry files as messages-run.py. Its commands never name a plugin version:
@@ -588,8 +617,8 @@ def check(data, state, receiver):
                 raise Invalid(f'{k} {p}')
     if fields['follow_up_requested'] not in BOOLS:
         raise Invalid('follow_up_requested is not true or false')
-    if fields['protocol'] != PROTOCOL:
-        raise Invalid(f'protocol is not {PROTOCOL}')
+    if fields['protocol'] not in PROTOCOLS:
+        raise Invalid(f'protocol is not {PROTOCOL} or {CONTEXT_PROTOCOL}')
     if 're' in fields and not valid_id(fields['re']):
         raise Invalid('re is not a message id')
     if 'kind' in fields and fields['kind'] not in KINDS:
@@ -837,16 +866,44 @@ def launcher_path(mbox):
     return path if rel.startswith(os.pardir) else rel.replace(os.sep, '/')
 
 
+def declared(folder):
+    """True when folder (the mailbox, or a sibling such as supervisor/, directly under the state root <top>/.sdlc)
+    sits in a repo whose <top>/docs/layout.md declares folder contracts (roots.contracts_declared, T-0926). It reads
+    the mailbox's own tree, never the cwd, so every worktree writes the shared entry files the same way."""
+    return roots.contracts_declared(os.path.dirname(os.path.dirname(os.path.abspath(folder))))
+
+
+def protocol_of(mbox):
+    """The protocol: value a new message gets: CONTEXT_PROTOCOL in a declared repo, else PROTOCOL."""
+    return CONTEXT_PROTOCOL if declared(mbox) else PROTOCOL
+
+
+def declared_text(text, swaps):
+    """text with each (old, new) of swaps replaced; refuses (RuntimeError) a swap that does not hit exactly once,
+    so a template edit cannot silently leave a declared file naming the legacy entry."""
+    for old, new in swaps:
+        if text.count(old) != 1:
+            raise RuntimeError(f'declared template swap {old!r} hits {text.count(old)} times, expected 1')
+        text = text.replace(old, new)
+    return text
+
+
 def entry_files(mbox):
-    """The ten entry files as [(path relative to the mailbox, bytes)], rendered for this mailbox and file's folder."""
+    """The ten entry files (eight in a declared repo, T-0926) as [(path relative to the mailbox, bytes)], rendered
+    for this mailbox and file's folder."""
     scripts = os.path.dirname(os.path.realpath(__file__))
     launcher = launcher_path(mbox)
 
     def render(template):
         return template.replace('{{launcher}}', launcher).encode('utf-8')
 
-    files = [('.gitignore', GITIGNORE), ('AGENTS.md', render(ENTRY_TEMPLATE)), ('CLAUDE.md', CLAUDE_IMPORT),
-             (LAUNCHER_NAME, LAUNCHER.replace('{{recorded}}', repr(scripts)).encode('utf-8'))]
+    launch = (LAUNCHER_NAME, LAUNCHER.replace('{{recorded}}', repr(scripts)).encode('utf-8'))
+    if declared(mbox):
+        files = [('.gitignore', GITIGNORE), (CONTRACT, render(declared_text(ENTRY_TEMPLATE, ENTRY_SWAPS))),
+                 ('AGENTS.md', FORWARD_TEMPLATE.encode('utf-8')), ('CLAUDE.md', CLAUDE_IMPORT), launch]
+        return files + [(os.path.join(state, CONTRACT), render(declared_text(STAGE_TEMPLATES[state], STAGE_SWAPS)))
+                        for state in STATES]
+    files = [('.gitignore', GITIGNORE), ('AGENTS.md', render(ENTRY_TEMPLATE)), ('CLAUDE.md', CLAUDE_IMPORT), launch]
     for state in STATES:
         files.append((os.path.join(state, 'AGENTS.md'), render(STAGE_TEMPLATES[state])))
         files.append((os.path.join(state, 'CLAUDE.md'), CLAUDE_IMPORT))
@@ -996,11 +1053,12 @@ def ttl_seconds(value):
     return int(m.group(1)) * TTL_UNIT[m.group(2)]
 
 
-def compose(sender, receiver, topic, follow_up, ttl, body, re_id=None, kind=None):
-    """Build and validate a new message. Return (fields, body, now); writes nothing."""
+def compose(sender, receiver, topic, follow_up, ttl, body, re_id=None, kind=None, protocol=PROTOCOL):
+    """Build and validate a new message, stamped with protocol (protocol_of(mbox)). Return (fields, body, now);
+    writes nothing."""
     now = utcnow()
     fields = {'send_time': stamp(now), 'read_time': '', 'sender': sender, 'receiver': receiver,
-              'topic': topic, 'follow_up_requested': follow_up, 'protocol': PROTOCOL}
+              'topic': topic, 'follow_up_requested': follow_up, 'protocol': protocol}
     if re_id is not None:
         fields['re'] = re_id
     if kind is not None:
@@ -1120,7 +1178,7 @@ def cmd_send(a):
     if a.sender is None:
         register_default_sender(mbox, sender)
     ttl = ttl_seconds(a.ttl if a.ttl is not None else entry['expiry'])
-    message = compose(sender, receiver, topic, follow_up, ttl, body, a.re_id, a.kind)
+    message = compose(sender, receiver, topic, follow_up, ttl, body, a.re_id, a.kind, protocol=protocol_of(mbox))
     write_entries(mbox)
     emit(deliver(mbox, message) + '\n')
     say_receiver(receiver, entry)
@@ -1171,7 +1229,8 @@ def cmd_reply(a):
     else:
         raise Refuse(f'not found: {mid} kept moving')
     orig = got[0]
-    message = compose(orig['receiver'], orig['sender'], orig['topic'], follow_up, ttl, body, re_id=mid)
+    message = compose(orig['receiver'], orig['sender'], orig['topic'], follow_up, ttl, body, re_id=mid,
+                      protocol=protocol_of(mbox))
     with Lock(mbox):  # the check and the delivery are one step, so two workers cannot both answer
         if has_reply(mbox, mid, orig):
             raise Refuse(f'already replied: {mid} has a reply; send a new message to say more')
@@ -1304,7 +1363,7 @@ def cmd_expire(a):
             if state == 'read' and fields['follow_up_requested'] == 'true' and not has_reply(mbox, mid, fields):
                 outcome = NO_REPLY
                 notice = compose(receiver, fields['sender'], fields['topic'], 'false', TTL_UNIT['d'] * 7,
-                                 NO_REPLY.encode('utf-8'), re_id=mid, kind='ack')
+                                 NO_REPLY.encode('utf-8'), re_id=mid, kind='ack', protocol=protocol_of(mbox))
             data = done_data(fields, body, receiver, {'outcome': outcome})
             plan.append((path, msg_path(mbox, 'done', receiver, mid), data, notice))
         done, notices = [], []
@@ -1586,7 +1645,8 @@ def cmd_handshake(a):
     nonce = os.urandom(4).hex()
     body = (f'Handshake ping, nonce {nonce}. Claiming this message with `read` proves a reader is alive; '
             f'a reply is welcome and not required.').encode('utf-8')
-    message = compose(sender, receiver, f'handshake {nonce}', 'false', ttl_seconds(HANDSHAKE_TTL), body, kind='question')
+    message = compose(sender, receiver, f'handshake {nonce}', 'false', ttl_seconds(HANDSHAKE_TTL), body, kind='question',
+                      protocol=protocol_of(mbox))
     write_entries(mbox)
     path = deliver(mbox, message)
     mid = os.path.basename(path)[:-3]
@@ -2600,6 +2660,112 @@ def case_entry_written(h):
             st_fail(f'{rel} does not name ../AGENTS.md')
 
 
+ST_CONTEXT_PROTOCOL = '.sdlc/messages/CONTEXT.md'
+ST_DECLARED_FILES = ('.gitignore', 'CONTEXT.md', 'AGENTS.md', 'CLAUDE.md', 'messages-run.py', 'new/CONTEXT.md',
+                     'read/CONTEXT.md', 'done/CONTEXT.md')
+ST_FOLDER_CONTRACTS = '## Folder contracts\n\n- CONTEXT.md\n'
+UNDECLARED_FORM = 'undeclared mailbox'
+DECLARED_FORM = 'declared mailbox'
+
+
+def st_declare(repo, section=ST_FOLDER_CONTRACTS):
+    """Write <repo>/docs/layout.md holding section (the folder-contract declaration by default)."""
+    os.makedirs(os.path.join(repo, 'docs'), exist_ok=True)
+    with open(os.path.join(repo, 'docs', 'layout.md'), 'w', encoding='utf-8') as f:
+        f.write('# Layout\n\n' + section)
+
+
+def st_read(path):
+    with open(path, 'rb') as f:
+        return f.read()
+
+
+def case_entry_forms(h):
+    """T-0926: an undeclared mailbox (no docs/layout.md, or a layout listing CONTEXT.md outside `## Folder contracts`)
+    keeps the ten legacy files and stamps the AGENTS.md protocol. Once the repo declares folder contracts, a send
+    stamps the CONTEXT.md protocol and writes CONTEXT.md, the stage CONTEXT.md files and the forwarding AGENTS.md;
+    the old message's bytes never change, it still reads and acks, and the legacy stage pair stays untouched."""
+    b = Box(h)
+    st_declare(b.repo, '## Homes\n\n- CONTEXT.md\n\n## Folder contracts\n')  # CONTEXT.md listed, not declared
+    old, old_path = b.send(topic='before the move')
+    if b.load('new', 'bob', old)[0]['protocol'] != ST_PROTOCOL:
+        st_fail(f'{UNDECLARED_FORM}: the message protocol is {b.load("new", "bob", old)[0]["protocol"]!r}')
+    if os.path.lexists(os.path.join(b.mbox, 'CONTEXT.md')):
+        st_fail(f'{UNDECLARED_FORM}: a send wrote CONTEXT.md')
+    legacy = st_entries(b)
+    old_bytes = st_read(old_path)
+    st_declare(b.repo)
+    new, new_path = b.send(topic='after the move')
+    if b.load('new', 'bob', new)[0]['protocol'] != ST_CONTEXT_PROTOCOL:
+        st_fail(f'{DECLARED_FORM}: the new message protocol is {b.load("new", "bob", new)[0]["protocol"]!r}')
+    if st_read(old_path) != old_bytes:
+        st_fail(f'{DECLARED_FORM}: the old message was rewritten')
+    got = {}
+    for rel in ST_DECLARED_FILES:
+        if not is_regular(os.path.join(b.mbox, rel)):
+            st_fail(f'{DECLARED_FORM}: entry file {rel} is missing')
+        got[rel] = st_read(os.path.join(b.mbox, rel))
+    for rel in ('new/CLAUDE.md', 'read/CLAUDE.md', 'done/CLAUDE.md', 'new/AGENTS.md', 'read/AGENTS.md',
+                'done/AGENTS.md'):
+        if st_read(os.path.join(b.mbox, rel)) != legacy[rel]:
+            st_fail(f'{DECLARED_FORM}: the legacy {rel} was rewritten or deleted')
+    text = got['CONTEXT.md'].decode('utf-8')
+    heads = [ln for ln in text.splitlines() if ln.startswith('#')]
+    if heads != ST_HEADINGS or '{{' in text or '".sdlc/messages/messages-run.py"' not in text:
+        st_fail(f'{DECLARED_FORM}: CONTEXT.md headings are {heads}, or it holds a placeholder or no launcher')
+    for needle in ('`new/CONTEXT.md`', 'the forwarder `AGENTS.md`', 'names `.sdlc/messages/AGENTS.md`, which forwards'):
+        if needle not in text:
+            st_fail(f'{DECLARED_FORM}: CONTEXT.md does not hold {needle!r}')
+    if '`new/AGENTS.md`' in text:
+        st_fail(f'{DECLARED_FORM}: CONTEXT.md still names the legacy stage files')
+    fwd = got['AGENTS.md'].decode('utf-8')
+    if ('[`CONTEXT.md`](CONTEXT.md)' not in fwd or ST_PROTOCOL not in fwd or ST_CONTEXT_PROTOCOL not in fwd
+            or '## ' in fwd or fwd == legacy['AGENTS.md'].decode('utf-8')):
+        st_fail(f'{DECLARED_FORM}: AGENTS.md is not the forwarder: {short(fwd, 200)}')
+    if got['CLAUDE.md'] != b'@AGENTS.md\n' or got['.gitignore'] != b'*\n':
+        st_fail(f'{DECLARED_FORM}: CLAUDE.md or .gitignore changed: {got["CLAUDE.md"]!r} {got[".gitignore"]!r}')
+    for state in STATES:
+        stage = got[state + '/CONTEXT.md'].decode('utf-8')
+        if len(stage.splitlines()) != 3 or '`../CONTEXT.md`' not in stage or 'AGENTS.md' in stage:
+            st_fail(f'{DECLARED_FORM}: {state}/CONTEXT.md is not the three-line stage file naming ../CONTEXT.md')
+    b.ok('read', old, '--receiver', 'bob')
+    b.ok('ack', old, '--outcome', 'handled after the move')
+    if b.load('done', 'bob', old)[0]['protocol'] != ST_PROTOCOL:
+        st_fail(f'{DECLARED_FORM}: the old message protocol changed when it moved to done/')
+    b.ok('read', new, '--receiver', 'bob')
+    rid = os.path.basename(b.ok('reply', new, 'answer').rstrip('\n'))[:-3]
+    if b.load('new', 'alice', rid)[0]['protocol'] != ST_CONTEXT_PROTOCOL:
+        st_fail(f'{DECLARED_FORM}: a reply in a declared repo is not stamped {ST_CONTEXT_PROTOCOL}')
+
+
+def case_entry_forms_control(h):
+    """T-0926 negative controls: a copy that always reads the repo as declared fails the undeclared check, and one
+    that never does fails the declared check."""
+    anchor = '\nif __name__ == ' + "'__main__':\n"
+    with open(h.me, encoding='utf-8') as f:
+        src = f.read()
+    if src.count(anchor) != 1:
+        st_fail(f'the main guard occurs {src.count(anchor)} times in {h.me}, expected once')
+    for value, want in (('True', UNDECLARED_FORM), ('False', DECLARED_FORM)):
+        d = h.fresh('declared-' + value.lower())
+        os.mkdir(d)
+        copy = os.path.join(d, 'messages.py')
+        with open(copy, 'w', encoding='utf-8') as f:
+            f.write(src.replace(anchor, f'\n\ndef declared(folder):\n    return {value}\n\n' + anchor))
+        shutil.copy(os.path.join(os.path.dirname(h.me), 'roots.py'), d)
+        t2 = h.fresh('declared-harness')
+        os.mkdir(t2)
+        h2 = Harness(t2)
+        h2.me = copy
+        try:
+            case_entry_forms(h2)
+        except SelftestFail as e:
+            if not str(e).startswith(want):
+                st_fail(f'the declared={value} copy failed another check first: {e}')
+        else:
+            st_fail(f'the entry-forms check passed a copy whose declared() is always {value}')
+
+
 def case_entry_refreshed(h):
     b = Box(h)
     b.send()
@@ -2834,6 +3000,7 @@ def case_wait_claim_control(h):
     copy = os.path.join(d, 'messages.py')
     with open(copy, 'w', encoding='utf-8') as f:
         f.write(src.replace(anchor, patched))
+    shutil.copy(os.path.join(os.path.dirname(h.me), 'roots.py'), d)  # the copy imports it (T-0926)
     t2 = h.fresh('claiming-harness')
     os.mkdir(t2)
     h2 = Harness(t2)
@@ -3475,6 +3642,7 @@ def st_installed(h, version='0.22.0'):
     scripts = os.path.join(cache, 'sdlc', version, 'scripts')
     os.makedirs(scripts)
     shutil.copy(h.me, scripts)
+    shutil.copy(os.path.join(os.path.dirname(h.me), 'roots.py'), scripts)  # messages.py imports it (T-0926)
     h2 = copy.copy(h)
     h2.me = os.path.join(scripts, 'messages.py')
     h2.tmp, h2.n = h.fresh('upd'), 0
@@ -3636,7 +3804,7 @@ SELFTEST_CASES = (
     ('refused: ack with follow-up and no reply', case_ack_no_reply),
     ('refused: caller-set stamps', case_caller_stamps),
     ('refused: missing required fields', case_missing_fields),
-    ('refused: protocol value not the mailbox AGENTS.md', case_bad_protocol),
+    ('refused: protocol value not the mailbox AGENTS.md or CONTEXT.md', case_bad_protocol),
     ('refused: follow_up_requested not true or false', case_bad_follow_up),
     ('refused: malformed file in every subcommand', case_malformed),
     ('refused: size cap', case_size_cap),
@@ -3651,6 +3819,8 @@ SELFTEST_CASES = (
     ('entry files: every command parses', case_entry_parses),
     ('entry files: scripted path-only run', case_entry_scripted),
     ('entry files: scripted run without the reply is refused', case_entry_scripted_no_reply),
+    ('entry files: a declared repo moves to CONTEXT.md with a forwarder; old messages untouched', case_entry_forms),
+    ('control: a copy that misreads the declaration fails the entry-forms check', case_entry_forms_control),
     ('wait: a present message returns at once, state unchanged', case_wait_present),
     ('wait: wakes on a message sent mid-wait', case_wait_wakes),
     ('wait: timeout exits 3, state unchanged', case_wait_timeout),
