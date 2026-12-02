@@ -6,7 +6,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0926 | [0926-icm-t10-move-the-mailbox-protocol-and-the-superv](0926-icm-t10-move-the-mailbox-protocol-and-the-superv/handoff.md) | ICM T10: Move the mailbox protocol and the supervisor pair to CONTEXT.md with a forwarder | feature | L3 | P2 | T-0919, T-0922, T-0925 | 🟡 claimed |
+| T-0926 | [0926-icm-t10-move-the-mailbox-protocol-and-the-superv](0926-icm-t10-move-the-mailbox-protocol-and-the-superv/handoff.md) | ICM T10: Move the mailbox protocol and the supervisor pair to CONTEXT.md with a forwarder | feature | L3 | P2 | T-0919, T-0922, T-0925 | 🟡 claimed (branch lane/T-0926-t0926) |
 | T-0929 | [0929-icm-hub-links-contract](0929-icm-hub-links-contract/handoff.md) | onboard: a declared docs/CONTEXT.md links each home's CONTEXT.md, not its README | bug | L2 | P2 | T-0920 | 🟡 claimed (branch lane/T-0929-t0929) |
 | T-0921 | [0921-icm-t5-onboard-py-migrate-context-copy-verify-r](0921-icm-t5-onboard-py-migrate-context-copy-verify-r/handoff.md) | ICM T5: onboard.py migrate-context (copy, verify, remove) | feature | L3 | P2 | T-0917, T-0918, T-0919, T-0920, T-0929 | ⏳ proposed |
 | T-0923 | [0923-icm-t7-standing-authorization-and-onboard-skill](0923-icm-t7-standing-authorization-and-onboard-skill/handoff.md) | ICM T7: Standing authorization and onboard skill text | feature | L1 | P2 | T-0919, T-0920, T-0921 | 🟡 claimed (branch lane/T-0923-t0923) |
