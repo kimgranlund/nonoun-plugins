@@ -1147,3 +1147,8 @@
 
 - decide: plugins/brand-design/.gitattributes:2: note: unlisted repo-only file, accepted as a disclosed way to meet the `git diff --check` criterion without touching verbatim content.
 - decide: docs/references/plugin-compatibility.md: note: the builder's validation evidence (catalog-removal control exit 1, 15 selftests, 36 validator errors) matches my own runs.
+
+## T-0898: Import rsi 0.2.8 from adia-harness as the sixth plugin (2026-12-02)
+
+- note: `plugins/rsi/.claude-plugin/plugin.json:3` and `plugins/rsi/.codex-plugin/plugin.json` `interface.displayName` still say "Adia RSI", and the Claude manifest `repository` still points at `adiahealth/adia-harness`. Neither is excluded by criterion 2 and both are recorded in `plugins/rsi/AGENTS.md`; the owner may want to decide whether to rename.
+- decide: the `SubagentStop` hook (`plugins/rsi/scripts/validate.py hook`) blocks every non-council sub-agent return once rsi is enabled (reproduced: 17 blocks in my run), which will disturb sdlc roles in any session with rsi installed. The import keeps source verbatim and documents it; a follow-up ticket to scope it as `deny_lateral.py` is (source `#529`) is worth filing.

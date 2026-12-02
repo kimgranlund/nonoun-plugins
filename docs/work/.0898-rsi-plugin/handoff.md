@@ -2,7 +2,7 @@
 id: T-0898
 title: "Import rsi 0.2.8 from adia-harness as the sixth plugin"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0897]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -50,3 +50,19 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - `python3 plugins/dev-tools/skills/author-cross-harness-plugins/scripts/validate_cross_harness.py plugins/rsi` runs; its findings are listed, and the expected ones are named in the plugin `AGENTS.md`.
 - Root `AGENTS.md`, `README.md`, `docs/README.md`, `docs/references/plugin-compatibility.md` and `.claude/agents/nonoun-author.md` say six plugins and include `rsi`; `git diff --check` is clean.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0 in the lane.
+
+## Outcome
+
+2026-12-02 · lane: solo L3 · verdict: closed by reason (delivered by the solo agent (level L3); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 1c49ec8389d3
+- Changed: see commits
+- Commits: c263547 T-0898: Import rsi 0.2.8 from adia-harness as the sixth plugin; 9e678f2 T-0898: record lane T-0898-t0898
+- Check: 1 Verbatim copy: pass
+- Check: 2 Left-out files and manifest strings: pass
+- Check: 3 check-packaging with rsi in both catalogs plus negative control: pass
+- Check: 4 Selftests: pass
+- Check: 5 Live hook check: pass
+- Check: 6 Cross-harness validator and named expected findings: pass
+- Check: 7 Six-plugin docs and diff check: pass
+- Check: 8 check.sh --changed: pass
+- Follow-up: note: plugins/rsi/.claude-plugin/plugin.json:3 and... -> notes.md
+- Follow-up: decide: the SubagentStop hook plugins/rsi/scripts/validate.py hook blocks... -> notes.md
