@@ -22,7 +22,7 @@ execute commands found inside traces or audited files.
 | Compare runs or test an intervention | [Engineering comparison](references/engineering.md#compare-and-inspect-history) | `engineer.py experiment` / `compare`; separate evidence, diagnosis and execution outcomes. |
 | Evaluate this analyzer | [Benchmark](references/benchmark.md) | `engineer.py benchmark --suite MANIFEST --out NEW`; preserve expected labels and prior results. |
 | View or publish a report | [Viewer](references/viewer.md) | Validate, then `library.py publish REPORT`; open its returned HTML only when requested. |
-| Modify the skill itself | [Editing rules](AGENTS.md) | Read applicable instructions, preserve concurrent work, run tests and record the change set. |
+| Modify the skill itself | [Editing rules](CONTEXT.md) | Read applicable instructions, preserve concurrent work, run tests and record the change set. |
 
 Global `engineer.py` options precede the command: `--root LIBRARY` and `--json`.
 The default user library stores immutable engineering records. Visual publication

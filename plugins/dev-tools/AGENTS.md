@@ -4,7 +4,7 @@ Read [repository guidance](../../AGENTS.md) first. This plugin ships skills for 
 
 | Skill | Use | Source (2026-10-25) |
 |---|---|---|
-| `closed-loop-run` | Bounded verify, diagnose, repair and learn cycles | `~/.claude/skills/closed-loop-run` |
+| `closed-loop-run` | Bounded verify, diagnose, repair and learn cycles | `~/.claude/skills/closed-loop-run`; local change 2026-12-02 (T-0927): upstream `updates-log/AGENTS.md` is `updates-log/CONTEXT.md` here (skill-internal note, no host loads it) |
 | `flaky-gates` | Decide whether a red gate is contention or a regression | `~/.claude/skills/flaky-gates` |
 | `port-zombie-sweep` | Find dev servers that outlived their session | `~/.claude/skills/port-zombie-sweep` |
 | `git-bare-repo-setup` | Bare clone with sibling worktrees: set up, operate, migrate | `~/.claude/skills/git-bare-repo-setup` |
