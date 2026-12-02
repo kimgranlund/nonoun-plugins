@@ -1,0 +1,3 @@
+interface:
+  display_name: "Stance Catalog"
+  short_description: "The eight Council postures (skeptic, builder, empiricist, theorist, operator, adversary, steward, economist) with each one's evidence standard and declared blind spot, the team diversity constraint stances.py enforces, and the phase-1 framing bias."

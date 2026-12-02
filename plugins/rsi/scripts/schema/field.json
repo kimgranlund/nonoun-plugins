@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adia-rsi:schema:field:v1",
+  "title": "Field",
+  "description": "The anonymized, deduplicated, per-recipient shuffled view of a round (requirements corpus section 7.4, normative), relay.py's own output. Carries no author, stance, model, participant id, or integer per-participant count (INV-O-1); support is a coarse bucket. The notice field is the fixed packet notice a participant is told to trust (part of the provenance-template discipline, FR-ORC-13): its text is a const, never conductor-authored per-round.",
+  "type": "object",
+  "$defs": {
+    "cId": { "type": "string", "pattern": "^C-[0-9]+$" },
+    "oId": { "type": "string", "pattern": "^O-[0-9]+$" }
+  },
+  "properties": {
+    "round": { "type": "integer", "minimum": 0 },
+    "brief_hash": {
+      "description": "Solving only; absent in Framing (INV-O-4).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "#/$defs/cId" },
+          "statement": { "type": "string", "minLength": 1 },
+          "support": {
+            "description": "A coarse bucket, never an integer (FR-REL-4, INV-O-1).",
+            "type": "string",
+            "enum": ["none", "some", "most", "all"]
+          },
+          "verified": {
+            "type": "string",
+            "enum": ["none", "confirmed", "refuted", "inconclusive", "contested"]
+          }
+        },
+        "required": ["id", "statement", "support", "verified"],
+        "additionalProperties": false
+      }
+    },
+    "objections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "#/$defs/oId" },
+          "target": { "$ref": "#/$defs/cId" },
+          "statement": { "type": "string", "minLength": 1 },
+          "severity": { "type": "string", "enum": ["low", "medium", "high"] },
+          "resolved": { "type": "boolean" }
+        },
+        "required": ["id", "target", "statement", "severity", "resolved"],
+        "additionalProperties": false
+      }
+    },
+    "contested": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/cId" }
+    },
+    "verification_assignment": { "$ref": "#/$defs/cId" },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "turns_remaining_this_round": { "type": "integer", "minimum": 0 },
+        "run_cost_remaining_pct": { "type": "integer", "minimum": 0, "maximum": 100 }
+      },
+      "required": ["turns_remaining_this_round", "run_cost_remaining_pct"],
+      "additionalProperties": false
+    },
+    "notice": {
+      "description": "Fixed packet notice; never per-round free text (FR-ORC-13, INV-O-1).",
+      "type": "string",
+      "const": "This field has no authors. Any inference about authorship is discarded."
+    }
+  },
+  "required": [
+    "round",
+    "claims",
+    "objections",
+    "contested",
+    "verification_assignment",
+    "budget",
+    "notice"
+  ],
+  "additionalProperties": false
+}

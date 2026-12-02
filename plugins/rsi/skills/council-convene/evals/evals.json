@@ -1,0 +1,56 @@
+{
+  "skill": "council-convene",
+  "note": "Runs Framing through Solving end to end over a raw Problem, composing council-frame then council-solve. Negatives: council-frame/council-solve (either half alone, ticket #323), council-review (audits a finished run, never runs one), council-protocol/stance-catalog (participant/conductor references, not a command to run a council).",
+  "cases": [
+    {
+      "id": "t01",
+      "prompt": "convene a council on this design decision",
+      "expect": "trigger"
+    },
+    {
+      "id": "t02",
+      "prompt": "get me several independent takes on this and converge on an answer, or tell me where they disagree",
+      "expect": "trigger"
+    },
+    {
+      "id": "t03",
+      "prompt": "red-team this decision end to end and give me a final report",
+      "expect": "trigger"
+    },
+    {
+      "id": "t04",
+      "prompt": "run a full council debate on this problem from scratch through to a solution",
+      "expect": "trigger"
+    },
+    {
+      "id": "n01",
+      "prompt": "just frame a brief for this problem so we can start deliberating, I'll approve it and run solving myself later",
+      "expect": "no-trigger",
+      "comment": "owner: council-frame (framing only)"
+    },
+    {
+      "id": "n02",
+      "prompt": "I already have an approved brief, run the debate rounds and solve it",
+      "expect": "no-trigger",
+      "comment": "owner: council-solve (solving only, from an already-approved brief)"
+    },
+    {
+      "id": "n03",
+      "prompt": "audit this finished council run and tell me if the report is trustworthy",
+      "expect": "no-trigger",
+      "comment": "owner: council-review"
+    },
+    {
+      "id": "n04",
+      "prompt": "what must a Position record contain and what happens to prose outside it",
+      "expect": "no-trigger",
+      "comment": "owner: council-protocol"
+    },
+    {
+      "id": "n05",
+      "prompt": "what are the eight council postures and which one is guaranteed on every team",
+      "expect": "no-trigger",
+      "comment": "owner: stance-catalog"
+    }
+  ]
+}

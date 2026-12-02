@@ -1,0 +1,5 @@
+interface:
+  display_name: "Council Solve"
+  short_description: "Runs Council's Solving phase alone from an already-approved, frozen Brief: samples a fresh stance-diverse team with zero participant-id overlap against any Framing team, runs blind-relay debate rounds to a Verdict, and delivers a committed Report (Solution, Defense, Minority Report when warranted)."
+policy:
+  allow_implicit_invocation: false

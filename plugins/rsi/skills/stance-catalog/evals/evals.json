@@ -1,0 +1,60 @@
+{
+  "skill": "stance-catalog",
+  "note": "Conductor-only reference for the eight postures, the Stance record, and the diversity constraint stances.py enforces. Negatives: council-protocol (the participant's own round contract), council-frame/council-solve (conductor routing on a computed Verdict, ticket #323).",
+  "cases": [
+    {
+      "id": "t01",
+      "prompt": "what are the eight Council postures and where is each one's evidence standard defined",
+      "expect": "trigger"
+    },
+    {
+      "id": "t02",
+      "prompt": "which posture is guaranteed to appear exactly once on every Council team",
+      "expect": "trigger"
+    },
+    {
+      "id": "t03",
+      "prompt": "what diversity constraint does stances.py enforce when it samples a team",
+      "expect": "trigger"
+    },
+    {
+      "id": "t04",
+      "prompt": "how do I sample a stance-diverse team for a council run and re-check one that's already persisted",
+      "expect": "trigger"
+    },
+    {
+      "id": "t05",
+      "prompt": "what's the difference between framing-phase and solving-phase stance sampling bias",
+      "expect": "trigger"
+    },
+    {
+      "id": "t06",
+      "prompt": "what fields does a Stance record carry and which ones come from the posture catalog verbatim",
+      "expect": "trigger"
+    },
+    {
+      "id": "n01",
+      "prompt": "what must a Position record contain and what happens to prose outside it",
+      "expect": "no-trigger",
+      "comment": "owner: council-protocol"
+    },
+    {
+      "id": "n02",
+      "prompt": "am I allowed to address or identify another participant in my response this round",
+      "expect": "no-trigger",
+      "comment": "owner: council-protocol (a participant hard gate, not the conductor's own catalog)"
+    },
+    {
+      "id": "n03",
+      "prompt": "how does the conductor decide the team has converged and what does it do next",
+      "expect": "no-trigger",
+      "comment": "owner: council-frame/council-solve (ticket #323)"
+    },
+    {
+      "id": "n04",
+      "prompt": "walk a planted duplicate-posture stance set through stances.py and confirm it fails loud",
+      "expect": "no-trigger",
+      "comment": "owner: stances.py's own selftest, not a routing question this skill answers"
+    }
+  ]
+}

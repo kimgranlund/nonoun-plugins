@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adia-rsi:schema:ledger:v1",
+  "title": "Position Change Ledger",
+  "description": "A Participant's closing account (requirements corpus section 7.6, normative), returned at Closing (FR-LED-1) and link-checked by the Ledger Assembler (`scripts/ledger.py`, ARC-10) before it may appear in a Report. Carries no participant id, stance, or model (INV-O-1/O-12 extended to Closing): a Ledger's own filename on disk (`<pid>.json`) is the only place its author is recorded, and that filename is never handed to another participant, only read by the conductor/Assembler. `changed_by`/`tested_by` accept a `V-id` (`V-<round>`, ledger.py's own scope-filling decision: no Verification carries a global id in any locked schema, so the coarsest structurally-available handle -- the round a non-author Verification ran against the named claim -- is what a participant can legitimately cite without knowing verifier identity, INV-O-12) or a `C-id`/`O-id` naming a real persisted Claim/Objection. Free-text word/sentence caps (str(n)/sent(n)) are enforced by validate.py, not expressible in JSON Schema alone.",
+  "type": "object",
+  "$defs": {
+    "cId": { "type": "string", "pattern": "^C-[0-9]+$" },
+    "oId": { "type": "string", "pattern": "^O-[0-9]+$" },
+    "vId": {
+      "description": "ledger.py's own id: the round at which a non-author Verification changed or tested the named claim (V-<round>).",
+      "type": "string",
+      "pattern": "^V-[0-9]+$"
+    },
+    "changedBy": {
+      "description": "V-id (a Verification refuted prior_claim) or C-id (prior_claim was superseded by this claim, matching a real Position-level Concession's own replaced_by).",
+      "type": "string",
+      "pattern": "^(V-[0-9]+|C-[0-9]+)$"
+    },
+    "testedBy": {
+      "description": "V-id (a Verification confirmed the claim held) or O-id (a surviving Objection targeted it and did not unseat it).",
+      "type": "string",
+      "pattern": "^(V-[0-9]+|O-[0-9]+)$"
+    }
+  },
+  "properties": {
+    "initial_thesis": {
+      "description": "sent(3), capped by validate.py. Verbatim from the participant's own Round 0 / Round 1 thesis.",
+      "type": "string",
+      "minLength": 1
+    },
+    "final_thesis": {
+      "description": "sent(3), capped by validate.py.",
+      "type": "string",
+      "minLength": 1
+    },
+    "concessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "prior_claim": { "$ref": "#/$defs/cId" },
+          "changed_by": { "$ref": "#/$defs/changedBy" },
+          "because": {
+            "description": "str(40), capped by validate.py.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["prior_claim", "changed_by", "because"],
+        "additionalProperties": false
+      }
+    },
+    "survivals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim": { "$ref": "#/$defs/cId" },
+          "tested_by": { "$ref": "#/$defs/testedBy" },
+          "why_it_held": {
+            "description": "str(40), capped by validate.py.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["claim", "tested_by", "why_it_held"],
+        "additionalProperties": false
+      }
+    },
+    "why_final_superior": {
+      "description": "sent(4), capped by validate.py. Relative to own initial thesis; may state \"not superior; held\" when survivals dominate (corpus section 7.6).",
+      "type": "string",
+      "minLength": 1
+    },
+    "residual_risks_accepted": {
+      "description": "str(30) items, capped by validate.py.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "required": [
+    "initial_thesis",
+    "final_thesis",
+    "concessions",
+    "survivals",
+    "why_final_superior",
+    "residual_risks_accepted"
+  ],
+  "additionalProperties": false
+}

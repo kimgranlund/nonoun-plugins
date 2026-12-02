@@ -1,0 +1,65 @@
+{
+  "skill": "council-protocol",
+  "note": "The round contract every blind Council participant (framer, researcher) works under: Position/Field schemas, the three hard gates, stance-as-prior discipline, the mandatory verification assignment. Preloaded into framer/researcher agents, never user-invoked. Negatives: stance-catalog (the conductor-only posture catalog and diversity constraint), council-frame/council-solve (conductor routing on a computed Verdict, ticket #323).",
+  "cases": [
+    {
+      "id": "t01",
+      "prompt": "what must a Position record contain and what happens to any prose outside it",
+      "expect": "trigger"
+    },
+    {
+      "id": "t02",
+      "prompt": "am I allowed to address or identify another participant in my response this round",
+      "expect": "trigger"
+    },
+    {
+      "id": "t03",
+      "prompt": "what fields does a Concession need before it will pass validation",
+      "expect": "trigger"
+    },
+    {
+      "id": "t04",
+      "prompt": "what is the verification assignment and what happens if I confirm a claim by reasoning alone",
+      "expect": "trigger"
+    },
+    {
+      "id": "t05",
+      "prompt": "is it legal for my position to survive a round unchanged, or do I have to concede something",
+      "expect": "trigger"
+    },
+    {
+      "id": "t06",
+      "prompt": "what word or sentence caps apply to a claim statement, a thesis, and a concession's because field",
+      "expect": "trigger"
+    },
+    {
+      "id": "t07",
+      "prompt": "can I infer who authored a claim in the field I was given, and what does the field's notice say",
+      "expect": "trigger"
+    },
+    {
+      "id": "n01",
+      "prompt": "what are the eight Council postures and which one is guaranteed to appear exactly once on a team",
+      "expect": "no-trigger",
+      "comment": "owner: stance-catalog"
+    },
+    {
+      "id": "n02",
+      "prompt": "how does the conductor decide the team has converged and what does it do next",
+      "expect": "no-trigger",
+      "comment": "owner: council-frame/council-solve (ticket #323)"
+    },
+    {
+      "id": "n03",
+      "prompt": "how do I sample a stance-diverse team for a council run",
+      "expect": "no-trigger",
+      "comment": "owner: stance-catalog / stances.py"
+    },
+    {
+      "id": "n04",
+      "prompt": "walk a planted duplicate-posture stance set through stances.py and confirm it fails loud",
+      "expect": "no-trigger",
+      "comment": "owner: stances.py's own selftest, not a routing question this skill answers"
+    }
+  ]
+}

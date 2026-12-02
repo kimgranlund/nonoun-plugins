@@ -10,7 +10,7 @@ SKILL_LIMIT = 18000
 # claude.ai cuts a skill description at 1024 characters and strips angle-bracket tags from it (T-0891).
 DESCRIPTION_LIMIT = 1024
 # A plugin whose entry skill is not named after it (the context plugin kept its skill name, T-0793).
-ENTRY_SKILL = {'context': 'context-system', 'dev-tools': None, 'design': None, 'brand-design': None}
+ENTRY_SKILL = {'context': 'context-system', 'dev-tools': None, 'design': None, 'brand-design': None, 'rsi': None}
 
 
 def check(root):
@@ -31,7 +31,7 @@ def check(root):
             source = entry['source']['path'] if host == 'codex' else entry['source']
             require(source == f'./plugins/{name}', f'{host}: wrong source for {name}')
             require((root / source).is_dir(), f'{host}: missing source for {name}')
-    require(catalogs[0] == catalogs[1] == {'sdlc', 'context', 'dev-tools', 'design', 'brand-design'},
+    require(catalogs[0] == catalogs[1] == {'sdlc', 'context', 'dev-tools', 'design', 'brand-design', 'rsi'},
             'catalogs must contain every peer plugin')
     for name in sorted(catalogs[0]):
         plugin = root / 'plugins' / name
@@ -59,10 +59,11 @@ def check(root):
     require(len(pre) == 4, 'Claude hook routes lost')
     require(any(r.get('matcher') == 'Edit|Write|NotebookEdit' and 'warn-handoff-edit.sh' in json.dumps(r) for r in pre),
             'Claude handoff-freeze hook route lost')
+    errors += check_plugin_hooks(root / 'plugins/rsi')
     for skill in (sdlc / 'skills').glob('*/SKILL.md'):
         if skill.parent.name != 'sdlc':
             require('${CLAUDE_PLUGIN_ROOT}/skills/sdlc/SKILL.md' in skill.read_text(), f'{skill}: missing Codex route')
-    for path in [p for n in ('context', 'dev-tools', 'brand-design') for p in (root / 'plugins' / n / 'skills').rglob('*.md')]:
+    for path in [p for n in ('context', 'dev-tools', 'brand-design', 'rsi') for p in (root / 'plugins' / n / 'skills').rglob('*.md')]:
         # Contract templates use illustrative paths inside fenced examples and inline code.
         text = re.sub(r'`[^`\n]*`', '', re.sub(r'```.*?```', '', path.read_text(), flags=re.S))
         for target in re.findall(r'\]\(([^)]+)\)', text):
@@ -70,6 +71,30 @@ def check(root):
                 require((path.parent / target.split('#')[0]).exists(), f'{path}: broken link {target}')
     errors += check_design(root / 'plugins/design')
     errors += check_workflows(root)
+    return errors
+
+
+def check_plugin_hooks(plugin):
+    """A plugin that ships Claude hooks (rsi, T-0898): the Claude manifest names a hooks file inside the plugin,
+    every command runs a file through ${CLAUDE_PLUGIN_ROOT} that exists inside the plugin, and the Codex manifest
+    names no hooks."""
+    errors = []
+    manifest = json.loads((plugin / '.claude-plugin/plugin.json').read_text())
+    codex = json.loads((plugin / '.codex-plugin/plugin.json').read_text())
+    if 'hooks' in codex:
+        errors.append(f'{plugin.name}: Codex manifest names Claude hooks')
+    hooks = (plugin / manifest.get('hooks', 'hooks/hooks.json')).resolve()
+    if not hooks.is_relative_to(plugin.resolve()) or not hooks.is_file():
+        return errors + [f'{plugin.name}: hook configuration missing or outside the plugin']
+    commands = [h.get('command', '') for routes in json.loads(hooks.read_text())['hooks'].values()
+                for route in routes for h in route.get('hooks', [])]
+    if not commands:
+        errors.append(f'{plugin.name}: hook routes lost')
+    for command in commands:
+        paths = re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"\s]+)', command)
+        target = (plugin / paths[0]).resolve() if paths else None
+        if not target or not target.is_relative_to(plugin.resolve()) or not target.is_file():
+            errors.append(f'{plugin.name}: hook command leaves the plugin root or names a missing file: {command}')
     return errors
 
 
@@ -189,4 +214,4 @@ if __name__ == '__main__':
         print('FAIL:', error, file=sys.stderr)
     if errors:
         sys.exit(1)
-    print('PASS: catalog parity, identity, skill routes, sizes and descriptions, hook isolation, context, brand-design and design links and CI triggers')
+    print('PASS: catalog parity, identity, skill routes, sizes and descriptions, hook isolation (sdlc, rsi), context, brand-design, rsi and design links and CI triggers')

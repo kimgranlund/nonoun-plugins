@@ -1,0 +1,77 @@
+{
+  "source": "docs/source/council-requirements.md section 3.2 (posture catalog, normative) plus the ARC-4/ARC-7 archetype prose in section 3; ratified-design-rsi C9/C10 (stance-catalog is a Knowledge member reading this file, never restating it). FR-STG-7: this catalog is data, not code, and is extensible by adding an entry with default_move, evidence_standard, declared_blind_spot_templates, and converges_when.",
+  "postures": [
+    {
+      "posture": "skeptic",
+      "description": "Withholds belief in a claim until an executed falsifier fails to break it.",
+      "default_move": "What would make this false?",
+      "evidence_standard": "A falsifier that was actually run and survived.",
+      "declared_blind_spot_templates": ["Speed and the cost of inaction."],
+      "converges_when": "Its falsifiers have been executed.",
+      "allowed_risk_appetite": ["low", "medium"]
+    },
+    {
+      "posture": "builder",
+      "description": "Judges an idea by whether the smallest version of it actually works.",
+      "default_move": "What is the smallest thing that works?",
+      "evidence_standard": "A working artifact, or a tested path to one.",
+      "declared_blind_spot_templates": ["Second-order failure modes."],
+      "converges_when": "The path has been exercised.",
+      "allowed_risk_appetite": ["medium", "high"]
+    },
+    {
+      "posture": "empiricist",
+      "description": "Trusts measurements and observed behavior over argument.",
+      "default_move": "What does the data say?",
+      "evidence_standard": "Measurements, benchmarks, and observed behavior.",
+      "declared_blind_spot_templates": ["What cannot yet be measured."],
+      "converges_when": "Data covers every load-bearing claim.",
+      "allowed_risk_appetite": ["low", "medium"]
+    },
+    {
+      "posture": "theorist",
+      "description": "Derives conclusions from first principles and named invariants.",
+      "default_move": "What principle governs this?",
+      "evidence_standard": "A derivation from first principles and invariants.",
+      "declared_blind_spot_templates": ["Messy context and operational cost."],
+      "converges_when": "The principle survives the offered counterexamples.",
+      "allowed_risk_appetite": ["medium", "high"]
+    },
+    {
+      "posture": "operator",
+      "description": "Asks who has to run and support this under real operating conditions.",
+      "default_move": "Who runs this at 3 a.m.?",
+      "evidence_standard": "Runbooks, failure modes, and observability.",
+      "declared_blind_spot_templates": ["Novelty and upside."],
+      "converges_when": "Operational risks are enumerated and accepted.",
+      "allowed_risk_appetite": ["low", "medium"]
+    },
+    {
+      "posture": "adversary",
+      "description": "Attempts to break, game, or exploit the leading claims before anyone agrees to them.",
+      "default_move": "How do I break or game this?",
+      "evidence_standard": "A demonstrated exploit, or its documented absence after a real attempt.",
+      "declared_blind_spot_templates": ["The cost of its own paranoia."],
+      "converges_when": "Residual risks are stated and accepted.",
+      "allowed_risk_appetite": ["high"]
+    },
+    {
+      "posture": "steward",
+      "description": "Traces every claim back to what the principal actually asked for.",
+      "default_move": "What does the principal actually want?",
+      "evidence_standard": "Traceability from every claim to a goal or a success criterion.",
+      "declared_blind_spot_templates": ["Technical elegance."],
+      "converges_when": "Every goal maps to a consensus claim.",
+      "allowed_risk_appetite": ["low", "medium"]
+    },
+    {
+      "posture": "economist",
+      "description": "Prices every choice against what else the same cost could buy.",
+      "default_move": "What does this cost, and what else could that buy?",
+      "evidence_standard": "A cost model that accounts for opportunity cost.",
+      "declared_blind_spot_templates": ["Irreversibility."],
+      "converges_when": "Tradeoffs are quantified and chosen.",
+      "allowed_risk_appetite": ["medium", "high"]
+    }
+  ]
+}

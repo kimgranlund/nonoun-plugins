@@ -1,0 +1,14 @@
+{
+  "initial_thesis": "A thesis.",
+  "final_thesis": "A thesis.",
+  "concessions": [],
+  "survivals": [
+    {
+      "claim": "C-3",
+      "tested_by": "V-99",
+      "why_it_held": "Citing a round that never happened."
+    }
+  ],
+  "why_final_superior": "Not superior; held.",
+  "residual_risks_accepted": []
+}

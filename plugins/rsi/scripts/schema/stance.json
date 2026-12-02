@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adia-rsi:schema:stance:v1",
+  "title": "Stance",
+  "description": "One participant's typed prior and evidence standard (requirements corpus section 7.1, normative). Never a conclusion, never per-run text (FR-ORC-18, FR-STG-1). id, posture, priority_order, and model are validated here; evidence_standard/default_move/declared_blind_spot are sentence-capped by validate.py, not by this schema (sent(2)/sent(1)/sent(1)).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Conductor-only stance identifier, S1..Sn.",
+      "type": "string",
+      "pattern": "^S[1-9][0-9]*$"
+    },
+    "posture": {
+      "description": "One of the eight postures in the catalog (requirements section 3.2).",
+      "type": "string",
+      "enum": [
+        "skeptic",
+        "builder",
+        "empiricist",
+        "theorist",
+        "operator",
+        "adversary",
+        "steward",
+        "economist"
+      ]
+    },
+    "evidence_standard": {
+      "description": "What counts as proof for this stance. sent(2), capped by validate.py.",
+      "type": "string",
+      "minLength": 1
+    },
+    "priority_order": {
+      "description": "A permutation of all six priority terms (requirements corpus 7.1: perm(correctness, safety, simplicity, cost, speed, reversibility)); the design sketch's five-term illustration is superseded by the corpus per ratified-design-rsi C6.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "correctness",
+          "safety",
+          "simplicity",
+          "cost",
+          "speed",
+          "reversibility"
+        ]
+      },
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true
+    },
+    "risk_appetite": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "default_move": {
+      "description": "The first question this posture puts to any proposal. sent(1), capped by validate.py.",
+      "type": "string",
+      "minLength": 1
+    },
+    "declared_blind_spot": {
+      "description": "What this posture systematically underweights. sent(1), capped by validate.py.",
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "description": "Model tier, per ratified-design-rsi C9's agent naming (framer-deep/fast, researcher-deep/fast).",
+      "type": "string",
+      "enum": ["deep", "fast"]
+    }
+  },
+  "required": [
+    "id",
+    "posture",
+    "evidence_standard",
+    "priority_order",
+    "risk_appetite",
+    "default_move",
+    "declared_blind_spot",
+    "model"
+  ],
+  "additionalProperties": false
+}

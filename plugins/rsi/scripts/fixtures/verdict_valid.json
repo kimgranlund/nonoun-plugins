@@ -1,0 +1,22 @@
+{
+  "round": 1,
+  "agreement_rate": 0.8,
+  "fleiss_kappa": 0.62,
+  "consensus": ["C-1"],
+  "contested": ["C-2"],
+  "unverified_load_bearing": ["C-2"],
+  "refuted": [],
+  "retired": [],
+  "frozen": [],
+  "assumption_candidates": [],
+  "open_high_objections": [],
+  "adversary_blocking": false,
+  "stable_rounds": 1,
+  "status": "continue",
+  "flags": {
+    "role_play": [],
+    "unsupported_concession": [],
+    "rubber_stamp": []
+  },
+  "assignments": { "P1": "C-2", "P2": "C-1" }
+}

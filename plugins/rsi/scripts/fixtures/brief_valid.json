@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "problem_statement": "The team needs a caching layer. It must survive a node restart. It must stay under 10ms p99. It must not require a new datastore. Budget is fixed for this quarter.",
+  "goals": ["Sub-10ms p99 read latency", "Zero data loss on restart"],
+  "non_goals": ["Multi-region replication"],
+  "constraints": [
+    { "statement": "No new datastore may be introduced", "kind": "hard", "source": "user" },
+    { "statement": "Team has Redis experience already", "kind": "soft", "source": "inferred" }
+  ],
+  "success_criteria": [
+    {
+      "statement": "p99 read latency stays under 10ms under load",
+      "check": {
+        "observable": "p99 latency metric in the load-test dashboard",
+        "procedure": "Run the standard load-test suite and read the p99 panel"
+      }
+    }
+  ],
+  "assumptions": [
+    { "statement": "Current write volume will not triple this quarter", "provenance": "user-confirmed" }
+  ],
+  "unknowns": ["Whether the existing Redis cluster has spare memory headroom"],
+  "stakeholders": ["Platform team", "On-call"],
+  "questions_for_user": []
+}

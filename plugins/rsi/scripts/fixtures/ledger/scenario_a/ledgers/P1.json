@@ -1,0 +1,16 @@
+{
+  "initial_thesis": "A thesis.",
+  "final_thesis": "A thesis.",
+  "concessions": [],
+  "survivals": [
+    {
+      "claim": "C-1",
+      "tested_by": "O-1",
+      "why_it_held": "A high-severity objection was raised and the claim was never refuted."
+    }
+  ],
+  "why_final_superior": "Not superior; held.",
+  "residual_risks_accepted": [
+    "The objection's own evidence request remains open."
+  ]
+}

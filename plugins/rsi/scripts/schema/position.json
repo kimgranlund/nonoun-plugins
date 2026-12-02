@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adia-rsi:schema:position:v1",
+  "title": "Position",
+  "description": "Everything one participant returns for one round (requirements corpus section 7.3, normative), validated pre-relay against the raw return (design section 3, phase*/rounds/<r>/returns/<agent>.json). claims[].falsifier is REQUIRED on every claim (FR-DEL-11): a claim with no falsifier is not a claim and fails this schema. Free-text word/sentence caps (thesis sent(3), claim/objection/concession statements str(40), etc.) are enforced by validate.py, not expressible in JSON Schema alone.",
+  "type": "object",
+  "$defs": {
+    "cId": {
+      "description": "Global claim id, assigned by relay.py (INV-O-3).",
+      "type": "string",
+      "pattern": "^C-[0-9]+$"
+    },
+    "localId": {
+      "description": "Participant-local claim id at authoring time, rewritten to a global C-id by relay.py.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,40}$"
+    },
+    "f01": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "textList30": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["url", "file", "run", "derivation", "observation"]
+          },
+          "ref": { "type": "string", "minLength": 1 },
+          "captured_at": { "type": "string", "minLength": 1 }
+        },
+        "required": ["kind", "ref", "captured_at"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "properties": {
+    "round": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "thesis": {
+      "description": "sent(3), capped by validate.py.",
+      "type": "string",
+      "minLength": 1
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "#/$defs/localId" },
+          "statement": {
+            "description": "str(40), capped by validate.py.",
+            "type": "string",
+            "minLength": 1
+          },
+          "confidence": { "$ref": "#/$defs/f01" },
+          "evidence": { "$ref": "#/$defs/evidence" },
+          "falsifier": {
+            "description": "REQUIRED on every claim (FR-DEL-11). str(40), capped by validate.py.",
+            "type": "string",
+            "minLength": 1
+          },
+          "load_bearing": { "type": "boolean" }
+        },
+        "required": [
+          "id",
+          "statement",
+          "confidence",
+          "evidence",
+          "falsifier",
+          "load_bearing"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "agreement_vector": {
+      "description": "Complete over the Field's claims (FR-DEL-2). Map of C-id -> agree/disagree/abstain.",
+      "type": "object",
+      "patternProperties": {
+        "^C-[0-9]+$": {
+          "type": "string",
+          "enum": ["agree", "disagree", "abstain"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "abstain_reasons": {
+      "description": "An abstain in agreement_vector requires a reason here (FR-DEL-2 in substance); validate.py cross-checks coverage. str(20) per reason, capped by validate.py.",
+      "type": "object",
+      "patternProperties": {
+        "^C-[0-9]+$": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "objections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": { "$ref": "#/$defs/cId" },
+          "statement": { "type": "string", "minLength": 1 },
+          "evidence": { "$ref": "#/$defs/evidence" },
+          "severity": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          }
+        },
+        "required": ["target", "statement", "evidence", "severity"],
+        "additionalProperties": false
+      }
+    },
+    "verifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": { "$ref": "#/$defs/cId" },
+          "method": {
+            "type": "string",
+            "enum": [
+              "execution",
+              "primary_source",
+              "derivation",
+              "secondary_source",
+              "reasoning"
+            ]
+          },
+          "result": {
+            "type": "string",
+            "enum": ["confirmed", "refuted", "inconclusive"]
+          },
+          "artifact": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "needed": { "type": "string", "minLength": 1 }
+        },
+        "required": ["target", "method", "result", "artifact"],
+        "additionalProperties": false,
+        "if": {
+          "properties": { "result": { "const": "inconclusive" } },
+          "required": ["result"]
+        },
+        "then": {
+          "description": "FR-VER-2: inconclusive SHALL carry the reason and what would be needed.",
+          "required": ["reason", "needed"]
+        }
+      }
+    },
+    "concessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "prior_claim": { "$ref": "#/$defs/cId" },
+          "replaced_by": { "$ref": "#/$defs/cId" },
+          "because": { "type": "string", "minLength": 1 },
+          "evidence": { "$ref": "#/$defs/evidence" }
+        },
+        "required": ["prior_claim", "replaced_by", "because", "evidence"],
+        "additionalProperties": false
+      }
+    },
+    "what_would_change_my_mind": {
+      "description": "str(30) items, at most 3, capped by validate.py and this schema's maxItems.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "maxItems": 3
+    },
+    "open_questions": { "$ref": "#/$defs/textList30" },
+    "round0_contract": {
+      "description": "Solving round 0 only (FR-DEL-7); absent otherwise.",
+      "type": "object",
+      "properties": {
+        "tradeoffs": { "$ref": "#/$defs/textList30" },
+        "risks": { "$ref": "#/$defs/textList30" },
+        "evidence_standard_met": { "type": "boolean" }
+      },
+      "required": ["tradeoffs", "risks", "evidence_standard_met"],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "round",
+    "thesis",
+    "claims",
+    "agreement_vector",
+    "objections",
+    "verifications",
+    "concessions",
+    "what_would_change_my_mind",
+    "open_questions"
+  ],
+  "additionalProperties": false
+}

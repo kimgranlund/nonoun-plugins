@@ -1,0 +1,27 @@
+{
+  "round": 0,
+  "thesis": "Cost matters more than raw throughput here.",
+  "claims": [
+    {
+      "id": "local-1",
+      "statement": "The proposed cluster costs less than the current spend",
+      "confidence": 0.7,
+      "evidence": [
+        {
+          "kind": "derivation",
+          "ref": "reasoning",
+          "captured_at": "2026-09-03"
+        }
+      ],
+      "falsifier": "a repro that contradicts this claim would disprove it",
+      "load_bearing": true
+    }
+  ],
+  "agreement_vector": {},
+  "abstain_reasons": {},
+  "objections": [],
+  "verifications": [],
+  "concessions": [],
+  "what_would_change_my_mind": [],
+  "open_questions": []
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Council Frame"
+  short_description: "Runs Council's Framing phase alone on a Problem: samples a stance-diverse team, runs blind-relay rounds to a Verdict, assembles a Brief candidate, and stops for the principal's approval -- it never solves the Brief."
+policy:
+  allow_implicit_invocation: false

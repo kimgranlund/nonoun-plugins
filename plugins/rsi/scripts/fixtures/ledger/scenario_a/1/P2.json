@@ -1,0 +1,35 @@
+{
+  "round": 1,
+  "thesis": "A thesis.",
+  "claims": [],
+  "agreement_vector": {
+    "C-1": "agree",
+    "C-3": "agree"
+  },
+  "abstain_reasons": {},
+  "objections": [],
+  "verifications": [
+    {
+      "target": "C-3",
+      "method": "execution",
+      "result": "confirmed",
+      "artifact": "a run log"
+    }
+  ],
+  "concessions": [
+    {
+      "prior_claim": "C-2",
+      "replaced_by": "C-1",
+      "because": "Load test showed eviction is required.",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "loadtest-2026-09-03",
+          "captured_at": "2026-09-03"
+        }
+      ]
+    }
+  ],
+  "what_would_change_my_mind": [],
+  "open_questions": []
+}

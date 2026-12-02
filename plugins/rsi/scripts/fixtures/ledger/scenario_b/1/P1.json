@@ -1,0 +1,14 @@
+{
+  "round": 1,
+  "thesis": "A thesis.",
+  "claims": [],
+  "agreement_vector": {
+    "C-1": "agree"
+  },
+  "abstain_reasons": {},
+  "objections": [],
+  "verifications": [],
+  "concessions": [],
+  "what_would_change_my_mind": [],
+  "open_questions": []
+}

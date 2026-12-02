@@ -1,0 +1,3 @@
+interface:
+  display_name: "Council Protocol"
+  short_description: "The round contract every blind Council participant works under: the Position and Field schemas, the three hard gates (never address another participant, return exactly one Position record, never concede without a claim id and evidence), stance-as-prior discipline, and the mandatory verification assignment."
