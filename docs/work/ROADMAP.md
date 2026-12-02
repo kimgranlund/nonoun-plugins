@@ -6,7 +6,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0920 | [0920-icm-t4-onboard-writes-context-md-in-a-declared](0920-icm-t4-onboard-writes-context-md-in-a-declared/handoff.md) | ICM T4: onboard writes CONTEXT.md in a declared repo; v2 folder-contract template set | feature | L3 | P2 | T-0917, T-0918, T-0919 | 🟡 claimed |
+| T-0920 | [0920-icm-t4-onboard-writes-context-md-in-a-declared](0920-icm-t4-onboard-writes-context-md-in-a-declared/handoff.md) | ICM T4: onboard writes CONTEXT.md in a declared repo; v2 folder-contract template set | feature | L3 | P2 | T-0917, T-0918, T-0919 | 🟡 claimed (branch lane/T-0920-t0920) |
 | T-0921 | [0921-icm-t5-onboard-py-migrate-context-copy-verify-r](0921-icm-t5-onboard-py-migrate-context-copy-verify-r/handoff.md) | ICM T5: onboard.py migrate-context (copy, verify, remove) | feature | L3 | P2 | T-0917, T-0918, T-0919, T-0920 | ⏳ proposed |
 | T-0922 | [0922-icm-t6-tickets-py-writes-the-work-root-s-contex](0922-icm-t6-tickets-py-writes-the-work-root-s-contex/handoff.md) | ICM T6: tickets.py writes the work root's CONTEXT.md when declared | feature | L2 | P2 | T-0917, T-0918, T-0919 | ⏳ proposed |
 | T-0923 | [0923-icm-t7-standing-authorization-and-onboard-skill](0923-icm-t7-standing-authorization-and-onboard-skill/handoff.md) | ICM T7: Standing authorization and onboard skill text | feature | L1 | P2 | T-0919, T-0920 | ⏳ proposed |
