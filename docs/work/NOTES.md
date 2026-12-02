@@ -1165,3 +1165,10 @@
 
 - note: `python3 scripts/check-packaging.py` also passes on the built tree.
 - note: `plugins/rsi/AGENTS.md` still states its hooks are Claude only; the solo report files this as a follow-up (hook discovery by convention), not fixed here per the Non-goals.
+
+## T-0903: brand-design: brand-corpus MCP does not start under Codex (2026-12-02)
+
+- fix-now: `T-0903-t0903:README.md:11` still says "the `brand-corpus` MCP (Claude Code only)", and the builder fixed the same phrase in `.claude-plugin/marketplace.json`. Update it to match the new host scope.
+- note: `T-0903-t0903:CHANGELOG.md:17` says the MCP is Claude Code only. That is a historical entry and the ticket forbids CHANGELOG edits, so leave it.
+- note: Whether Claude Code still launches the MCP is [U], unchanged by construction, because `.mcp.json` and the Claude manifest have no diff. I did not run a fresh Claude session.
+- note: I read the live Codex logs but did not rerun Codex, to avoid touching the shared `~/.codex`. I reran only the server over stdio.

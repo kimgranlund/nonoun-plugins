@@ -7,10 +7,9 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0902 | [0902-council-engine-design](0902-council-engine-design/handoff.md) | Design one council engine from council-rules and rsi Council | spike | L3 | P2 | none | 🟡 claimed (branch lane/T-0902-t0902) |
-| T-0903 | [0903-brand-corpus-mcp-codex](0903-brand-corpus-mcp-codex/handoff.md) | brand-design: brand-corpus MCP does not start under Codex | bug | L2 | P2 | none | 🟡 claimed (branch lane/T-0903-t0903) |
 | T-0904 | [0904-rsi-hooks-codex](0904-rsi-hooks-codex/handoff.md) | rsi: Codex loads hooks/hooks.json that the docs and check-packaging call Claude-only | bug | L2 | P2 | none | 🟡 claimed (branch lane/T-0904-t0904) |
 
-Closed: 863 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 864 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
