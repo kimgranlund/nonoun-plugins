@@ -1337,3 +1337,8 @@
 
 - fix-now: `.claude/agents/brand-liaison.md`, `.claude/scripts/`, `.claude/skills/`, `.mcp.json` (lane root): stray untracked project-stamp output from a builder run; delete them before the lane is committed or landed so they do not ship.
 - note: `bash plugins/sdlc/scripts/check.sh --changed` selects no jobs for plugins/brand-design paths, so criterion 3's check.sh clause cannot go red here; the selftest and packaging check carry the real coverage.
+
+## T-0937: brand-design: a corpus records its layout and kit version (2026-12-03)
+
+- note: `plugins/brand-design/skills/brand-corpus/references/corpus-architecture.md:196` adds a `00-meta` layer name next to the existing `00-sources` layer, but the "The layers, in full" section still lists only `00-sources`. The maintainer decision named `00-meta`, so this is not a defect.
+- note: `redck.py deviations` printed no process deviations; the criteria carry no `(red)` marker.
