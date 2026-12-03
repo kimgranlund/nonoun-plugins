@@ -12,9 +12,19 @@ Usage:
   brand-lint -                # lint stdin
   brand-lint --hook           # PostToolUse hook mode: read event JSON on stdin, lint the
                               #   written .md/.txt file, print advisory findings, ALWAYS exit 0
+  brand-lint corpus-init <corpus-dir> --convention {flat|folder}
+                              # scaffold step: write the corpus manifest (00-meta), keep an existing one
+  brand-lint --corpus <corpus-dir>
+                              # check the corpus manifest; exit 1 if it is missing or malformed
+
+The corpus manifest is one small JSON file in the 00-meta layer: 00-meta/corpus.json (folder) or
+00-meta--corpus.json (flat). It records the corpus layout version, its convention, and the
+brand-design kit version that created it (skills/brand-corpus/references/corpus-architecture.md).
 Stdlib only (Python 3.8+).
 """
+import datetime
 import json
+import os
 import re
 import sys
 
@@ -65,6 +75,82 @@ def lint_text(text):
                              "values that exclude nothing are not values — a real value names what the brand gives up for it"))
             break
     return findings
+
+
+# Corpus manifest (00-meta). LAYOUT_VERSION names the corpus layout this kit writes; raise it when the
+# layer set or the naming conventions change, so an upgrade tool can tell an older corpus apart.
+LAYOUT_VERSION = 1
+MANIFEST = {"folder": os.path.join("00-meta", "corpus.json"), "flat": "00-meta--corpus.json"}
+VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
+
+
+def _kit_version():
+    """brand-design's own version, read from the plugin manifest next to this script."""
+    pj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".claude-plugin", "plugin.json")
+    with open(pj, encoding="utf-8") as fh:
+        return json.load(fh)["version"]
+
+
+def corpus_init(corpus, convention):
+    """Write the corpus manifest for a new corpus. An existing manifest is kept, never overwritten."""
+    if convention not in MANIFEST:
+        print(f"brand-lint: --convention must be flat or folder, got {convention!r}", file=sys.stderr)
+        return 2
+    present = [c for c, rel in MANIFEST.items() if os.path.exists(os.path.join(corpus, rel))]
+    if present:
+        print(f"brand-lint: corpus manifest already present ({MANIFEST[present[0]]}); left as is")
+        return 0
+    path = os.path.join(corpus, MANIFEST[convention])
+    os.makedirs(os.path.dirname(path) or corpus, exist_ok=True)
+    manifest = {
+        "layout_version": LAYOUT_VERSION,
+        "convention": convention,
+        "kit": {"plugin": "brand-design", "version": _kit_version()},
+        "created": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+    }
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(manifest, indent=2) + "\n")
+    print(f"brand-lint: wrote corpus manifest {path}")
+    return 0
+
+
+def lint_corpus(corpus):
+    """Findings for the corpus manifest: [(code, rel_path, message)]. Empty means present and well formed."""
+    present = [c for c, rel in MANIFEST.items() if os.path.isfile(os.path.join(corpus, rel))]
+    if not present:
+        return [("CORPUS-MANIFEST-MISSING", MANIFEST["folder"],
+                 f"no corpus manifest; run `brand_lint.py corpus-init <corpus> --convention flat|folder` "
+                 f"to write {MANIFEST['folder']} (folder) or {MANIFEST['flat']} (flat)")]
+    if len(present) > 1:
+        return [("CORPUS-MANIFEST-MALFORMED", MANIFEST["folder"],
+                 f"both {MANIFEST['folder']} and {MANIFEST['flat']} exist; a corpus keeps one manifest")]
+    where = present[0]
+    rel = MANIFEST[where]
+    bad = []
+    try:
+        with open(os.path.join(corpus, rel), encoding="utf-8") as fh:
+            m = json.load(fh)
+    except (OSError, ValueError) as e:
+        return [("CORPUS-MANIFEST-MALFORMED", rel, f"not valid JSON: {e}")]
+    if not isinstance(m, dict):
+        return [("CORPUS-MANIFEST-MALFORMED", rel, "not a JSON object")]
+    lv = m.get("layout_version")
+    if isinstance(lv, bool) or not isinstance(lv, int) or lv < 1:
+        bad.append(f"layout_version must be a positive integer, got {lv!r}")
+    conv = m.get("convention")
+    if conv not in MANIFEST:
+        bad.append(f"convention must be flat or folder, got {conv!r}")
+    elif conv != where:
+        bad.append(f"convention is {conv!r} but the manifest sits at the {where} path {rel}")
+    kit = m.get("kit")
+    if not isinstance(kit, dict):
+        bad.append(f"kit must be an object with plugin and version, got {kit!r}")
+    else:
+        if not isinstance(kit.get("plugin"), str) or not kit["plugin"]:
+            bad.append(f"kit.plugin must be a non-empty string, got {kit.get('plugin')!r}")
+        if not isinstance(kit.get("version"), str) or not VERSION_RE.match(kit["version"]):
+            bad.append(f"kit.version must be a version string, got {kit.get('version')!r}")
+    return [("CORPUS-MANIFEST-MALFORMED", rel, b) for b in bad]
 
 
 def _render(path, findings):
@@ -194,6 +280,60 @@ def selftest():
         expect(rc4 == 0, "an unreadable file alone should not itself count as a finding")
         expect("cannot read" in err, "an unreadable file did not report a cannot-read error")
 
+    # corpus manifest (00-meta): present, missing, malformed, with the main() exit codes
+    with tempfile.TemporaryDirectory() as td:
+        def quiet(argv):
+            old_out, old_err = sys.stdout, sys.stderr
+            sys.stdout, sys.stderr = io.StringIO(), io.StringIO()
+            try:
+                return main(argv), sys.stdout.getvalue()
+            finally:
+                sys.stdout, sys.stderr = old_out, old_err
+
+        def codes(corpus):
+            return {f[0] for f in lint_corpus(corpus)}
+
+        folder = os.path.join(td, "folder")
+        os.makedirs(os.path.join(folder, "01-foundation"))
+        # negative control: a corpus with no manifest gets a finding and exit 1
+        expect(codes(folder) == {"CORPUS-MANIFEST-MISSING"}, f"missing manifest not flagged: {lint_corpus(folder)}")
+        expect(quiet(["--corpus", folder])[0] == 1, "--corpus on a corpus with no manifest did not exit 1")
+        # present: the scaffold step writes a manifest that lints clean
+        expect(quiet(["corpus-init", folder, "--convention", "folder"])[0] == 0, "corpus-init folder failed")
+        mpath = os.path.join(folder, MANIFEST["folder"])
+        expect(os.path.isfile(mpath), "corpus-init did not write 00-meta/corpus.json")
+        expect(lint_corpus(folder) == [], f"a fresh folder manifest was flagged: {lint_corpus(folder)}")
+        expect(quiet(["--corpus", folder])[0] == 0, "--corpus on a corpus with a good manifest did not exit 0")
+        written = json.load(open(mpath, encoding="utf-8"))
+        expect(written.get("kit", {}).get("version") == _kit_version(), "manifest kit.version is not the kit's version")
+        expect(written.get("layout_version") == LAYOUT_VERSION, "manifest layout_version is not LAYOUT_VERSION")
+        # corpus-init keeps an existing manifest
+        open(mpath, "w", encoding="utf-8").write(json.dumps(dict(written, created="2000-01-01")))
+        quiet(["corpus-init", folder, "--convention", "flat"])
+        expect(json.load(open(mpath, encoding="utf-8")).get("created") == "2000-01-01",
+               "corpus-init overwrote an existing manifest")
+        expect(not os.path.exists(os.path.join(folder, MANIFEST["flat"])), "corpus-init wrote a second manifest")
+        # malformed: each defect is a finding and exit 1
+        malformed = {
+            "invalid JSON": "{not json",
+            "not an object": "[1, 2]",
+            "missing kit": json.dumps({"layout_version": 1, "convention": "folder"}),
+            "bad kit.version": json.dumps(dict(written, kit={"plugin": "brand-design", "version": "latest"})),
+            "bool layout_version": json.dumps(dict(written, layout_version=True)),
+            "wrong convention": json.dumps(dict(written, convention="flat")),
+        }
+        for label, body in malformed.items():
+            open(mpath, "w", encoding="utf-8").write(body)
+            expect(codes(folder) == {"CORPUS-MANIFEST-MALFORMED"}, f"malformed manifest ({label}) not flagged")
+            expect(quiet(["--corpus", folder])[0] == 1, f"--corpus on a malformed manifest ({label}) did not exit 1")
+        # flat convention: the manifest is 00-meta--corpus.json at the corpus root
+        flat = os.path.join(td, "flat")
+        os.makedirs(flat)
+        quiet(["corpus-init", flat, "--convention", "flat"])
+        expect(os.path.isfile(os.path.join(flat, MANIFEST["flat"])), "corpus-init did not write 00-meta--corpus.json")
+        expect(lint_corpus(flat) == [], f"a fresh flat manifest was flagged: {lint_corpus(flat)}")
+        expect(quiet(["corpus-init", flat, "--convention", "nested"])[0] == 2, "corpus-init accepted a bad convention")
+
     if fails:
         sys.stderr.write("brand-lint selftest: FAIL\n")
         for m in fails:
@@ -202,7 +342,9 @@ def selftest():
     print("brand-lint selftest: OK (clean prose passes; archetype/VMV/persona/brand-DNA each caught; "
           "values-without-trade-offs flagged, trade-off language + incidental word use both clear it; "
           "--hook mode is always advisory (exit 0) on smelly/clean/non-prose/malformed input; "
-          "main() file mode exits 1/0 correctly and survives an unreadable path)")
+          "main() file mode exits 1/0 correctly and survives an unreadable path; "
+          "corpus manifest: corpus-init writes one that lints clean and keeps an existing one, "
+          "missing and six malformed cases each flagged with exit 1)")
     return 0
 
 
@@ -211,6 +353,31 @@ def main(argv):
         return selftest()
     if "--hook" in argv:
         return _hook()
+    if argv and argv[0] == "corpus-init":
+        rest = argv[1:]
+        conv = None
+        if "--convention" in rest:
+            i = rest.index("--convention")
+            conv = rest[i + 1] if i + 1 < len(rest) else None
+            rest = rest[:i] + rest[i + 2:]
+        if len(rest) != 1 or conv is None:
+            print("usage: brand-lint corpus-init <corpus-dir> --convention {flat|folder}", file=sys.stderr)
+            return 2
+        return corpus_init(rest[0], conv)
+    if "--corpus" in argv:
+        i = argv.index("--corpus")
+        if i + 1 >= len(argv) or not os.path.isdir(argv[i + 1]):
+            print("usage: brand-lint --corpus <corpus-dir> (an existing directory)", file=sys.stderr)
+            return 2
+        corpus = argv[i + 1]
+        findings = lint_corpus(corpus)
+        if not findings:
+            print(f"brand-lint: corpus manifest ok in {corpus}")
+            return 0
+        print(f"brand-lint: {len(findings)} corpus manifest finding(s) in {corpus}")
+        for code, rel, msg in findings:
+            print(f"  [{code}] {rel}: {msg}")
+        return 1
     args = [a for a in argv if not a.startswith("-")]
     if not args or argv == ["-"]:
         text = sys.stdin.read()
