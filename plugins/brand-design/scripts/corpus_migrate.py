@@ -17,7 +17,11 @@ Usage:
   corpus-migrate <corpus-dir> --to flat   [--apply]   # folder → flat   (NN-layer/x.md → NN-layer--x.md)
   corpus-migrate <corpus-dir>                         # detect + report the corpus's current shape
   corpus-migrate selftest
+  corpus-migrate --help
 Exit 0 = clean (or a clean dry-run); 1 = a mixed-corpus defect / nothing to do with --apply; 2 = usage error.
+Job: naming-convention conversion (flat <-> folder) at the same layout version. It does not change the layout
+version or move the 00-meta manifest; to bring a corpus on an older layout up to the current one, use
+corpus_upgrade.py.
 Stdlib only; Python 3.8+.
 """
 import os
@@ -162,9 +166,9 @@ def selftest():
 def main(argv):
     if argv and argv[0] == "selftest":
         return selftest()
-    if not argv:
-        print(__doc__.split("Usage:")[1].split("Stdlib")[0].strip(), file=sys.stderr)
-        return 2
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__.split("Usage:")[1].split("Stdlib")[0].strip(), file=sys.stdout if argv else sys.stderr)
+        return 0 if argv else 2
     d = argv[0]
     if not os.path.isdir(d):
         print(f"corpus-migrate: not a directory: {d}", file=sys.stderr)

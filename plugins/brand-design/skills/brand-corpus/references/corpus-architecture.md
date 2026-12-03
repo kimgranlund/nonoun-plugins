@@ -208,12 +208,15 @@ Every corpus records its layout and the kit that created it in one small JSON fi
 
 | Field | Meaning |
 | --- | --- |
-| `layout_version` | The corpus layout this kit wrote (positive integer; the layer set and naming rules on this page are layout 1). An upgrade tool reads it to tell an older corpus apart. |
+| `layout_version` | The corpus layout this kit wrote (positive integer; the layer set and naming rules on this page are layout 1). `corpus_upgrade.py` reads it to tell an older corpus apart. |
 | `convention` | `flat` or `folder`; must match where the manifest sits. |
 | `kit` | `plugin` (`brand-design`) and `version`, the kit version from its `plugin.json` when the corpus was created. |
 | `created` | UTC date the manifest was written. |
+| `upgraded` | Optional, written by `corpus_upgrade.py`: `from_layout`, the `kit_version` that upgraded the corpus, and the `date`. |
 
 Write it when a corpus is created: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_lint.py" corpus-init <corpus> --convention {flat|folder}`. It keeps an existing manifest and never overwrites it. Check it with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_lint.py" --corpus <corpus>`: a missing manifest (`CORPUS-MANIFEST-MISSING`) or a malformed one (`CORPUS-MANIFEST-MALFORMED`: bad JSON, a missing or mistyped field, two manifests, or a `convention` that disagrees with its path) is a finding and exits 1. The kit version is checked for shape only, so a corpus created by an older kit still passes. `corpus_migrate.py` does not move the manifest; after a migration, re-create it in the new convention.
+
+**Upgrading an older corpus: `corpus_upgrade.py`.** `corpus_migrate.py` changes the naming convention at the same layout; `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/corpus_upgrade.py" <corpus> [--dry-run | --apply]` brings a corpus on an older layout up to the current one. It reads `layout_version` from the manifest; a corpus with no manifest is layout 0, layout 1's layers and naming without a manifest, and its upgrade moves no files and writes the manifest. The default is a dry run that prints the plan and writes nothing. `--apply` copies each planned file, verifies every copy byte for byte, removes the originals only when all copies verified, and writes the manifest last; a failed verify removes the copies and leaves the corpus as it was. It refuses a mixed or empty corpus without a manifest, a malformed or doubled manifest, and a layout newer than the kit. It never lists, opens, copies or removes a private layer (`_is_private` in `scripts/brand_corpus_mcp.py`). See `scripts/corpus_upgrade.py` (selftested).
 
 ### 4 · Audit checklist → `08-evaluation`
 
