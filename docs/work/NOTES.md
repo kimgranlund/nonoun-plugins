@@ -1368,3 +1368,12 @@
 ## T-0940: corpus_upgrade.py: a failed removal stops cleanly and a rerun resumes (2026-12-03)
 
 - note: plugins/brand-design/scripts/corpus_upgrade.py:154 the resume rule now accepts a destination that is byte-identical to its source, which relaxes the T-0936 "planned path exists" refusal for that case.
+
+## T-0924: ICM T8: Migrate this repo's docs/ (2026-12-03)
+
+- decide: docs/goals/CONTEXT.md:10 the v2 Contents block repeats the hand list at lines 7 to 9, and docs/kpi/CONTEXT.md:12 does the same; in docs/other/CONTEXT.md:12 it repeats the legacy `sdlc-lite:managed` block at lines 5 to 11. Replan 1 left these out. Trim them?
+- decide: docs/work/CONTEXT.md:1 a legacy `sdlc-lite:managed` block (lines 1 to 7) still stands above the generated one, with stale stage counts (`done 777` at line 6, `done 902` at line 13). It is the same kind of block replan 1 removed from `.sdlc/by-hand.md`. Remove it?
+- note: docs/specs/doc-standards/CONTEXT.md:6 the hand line for `plugins.md` now sits above the block, after an extra blank line at 5, and the v2 block lists `plugins.md` too, so the hand line repeats it.
+- note: docs/work/0924-icm-t8-migrate-this-repo-s-docs/handoff.md:44 in the Claude Code shell `grep` is a function that runs ugrep 7.8.4, and `grep -v -E ... >/dev/null` returned 1 on input with selected lines, so the negated span with grep's stdout discarded exited 0 on a tree that printed `missing`. As written, and under `command grep`, the span exits 1 there. Run it as written.
+- note: docs/work/0924-icm-t8-migrate-this-repo-s-docs/handoff.md:1 `tickets.py check` warns that T-0924 is open while commit 492639fd on origin/main starts with `T-0924:` and suggests closing it as delivered. That commit is `T-0924: record the post-T-0931 dry run`, a handoff edit, not this build.
+- decide: .sdlc/CONTEXT.md:74 the hand line names `plugins/sdlc-lite/scripts/run.sh` and `plugins/sdlc-lite/adapters/codex/models.json`, and no `plugins/sdlc-lite` folder exists (the plugin is `plugins/sdlc`). The path predates this build, which changed only the evals link on that line. Fix the path?

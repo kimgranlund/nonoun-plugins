@@ -6,9 +6,8 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929, T-0930, T-0931 | 🟡 claimed (branch lane/T-0924-t0924) |
 
-Closed: 902 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 903 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
@@ -172,3 +171,6 @@ Closed: 902 done, 30 dropped (git log or .NNNN-* folders)
 - decide: plugins/sdlc/scripts/lanes.py:1370: a path counts as named when the handoff mentions it anywhere, including a Repro or Context line, so a handoff that merely quotes `.mcp.json` as an example would permit it; matches the stated "unless the handoff lists it" rule. (from T-0938: lanes.py finish: refuse to land files outside the ticket's scope at the repo root (2026-12-03))
 - decide: plugins/brand-design/scripts/corpus_upgrade.py:436 the real run needs `--apply`, and a run with no flag is a dry run, as in `corpus_migrate.py`. The handoff names only `--dry-run`; the builder flagged this, and the maintainer may want the real run as the default. (from T-0936: brand-design: an upgrade command for a corpus on an older layout (2026-12-03))
 - decide: plugins/brand-design/scripts/corpus_upgrade.py:228 an `os.remove` failure in the removal phase is not caught. The run ends in a traceback with some originals removed and the manifest still on the old layout, and a re-run refuses (`the upgrade would write 09-review/audit-q2.md, which already exists or is planned twice`), so recovery is by hand. No bytes are lost, and no shipped step moves files yet. (from T-0936: brand-design: an upgrade command for a corpus on an older layout (2026-12-03))
+- decide: docs/goals/CONTEXT.md:10 the v2 Contents block repeats the hand list at lines 7 to 9, and docs/kpi/CONTEXT.md:12 does the same; in docs/other/CONTEXT.md:12 it repeats the legacy `sdlc-lite:managed` block at lines 5 to 11. Replan 1 left these out. Trim them? (from T-0924: ICM T8: Migrate this repo's docs/ (2026-12-03))
+- decide: docs/work/CONTEXT.md:1 a legacy `sdlc-lite:managed` block (lines 1 to 7) still stands above the generated one, with stale stage counts (`done 777` at line 6, `done 902` at line 13). It is the same kind of block replan 1 removed from `.sdlc/by-hand.md`. Remove it? (from T-0924: ICM T8: Migrate this repo's docs/ (2026-12-03))
+- decide: .sdlc/CONTEXT.md:74 the hand line names `plugins/sdlc-lite/scripts/run.sh` and `plugins/sdlc-lite/adapters/codex/models.json`, and no `plugins/sdlc-lite` folder exists (the plugin is `plugins/sdlc`). The path predates this build, which changed only the evals link on that line. Fix the path? (from T-0924: ICM T8: Migrate this repo's docs/ (2026-12-03))

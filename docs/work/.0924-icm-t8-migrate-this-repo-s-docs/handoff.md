@@ -2,7 +2,7 @@
 id: T-0924
 title: "ICM T8: Migrate this repo's docs/"
 type: feature        # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929, T-0930, T-0931]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -46,3 +46,21 @@ Build row T8 of the Full ICM migration: Migrate this repo's `docs/`.
 - (Replan 1, conductor, 2026-12-03, from the T8 verifier: the old line could not pass while the root `AGENTS.md` stays hand-written.) `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `python3 plugins/sdlc/scripts/onboard.py check | grep -x 'current docs/CONTEXT.md'` prints that line; `! python3 plugins/sdlc/scripts/onboard.py check | grep -v -E '^(current|present) |^unmanaged AGENTS\.md$|^other \.claude/settings\.json$'` exits 0; `git ls-files docs/AGENTS.md docs/CLAUDE.md 'docs/**/AGENTS.md' 'docs/**/CLAUDE.md'` prints only the two `supervisor-live-run` files.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
 
+
+## Outcome
+
+2026-12-03 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L3 (fable) · base: b03c9c29a89b
+- Changed: see commits
+- Commits: 0a04d31 T-0924: ICM T8: Migrate this repo's docs/; 9b7b9b1 T-0924: replan 1 (criterion 4 swap, verifier clean-ups); 2f02ee7 T-0924: record lane T-0924-t0924
+- Check: 1 (Replan 1) four clean-ups, so `tickets.py --root .sdlc check` prints no legacy-pair warning: pass
+- Check: 2 `onboard.py check` reports no `stale`, `missing` or `broken-link` entry, `tickets.py --root .sdlc...: pass
+- Check: 3 no released `CHANGELOG.md` section and no 1.0.21-history sentence in `design.md` or `icm-layout.m...: pass
+- Check: 4 no closed `.NNNN-*` ticket folder and no report body under `docs/reports/` changes: pass
+- Check: 5 (Replan 1) the four spans: pass
+- Check: 6 `bash plugins/sdlc/scripts/check.sh --changed` exits 0, `python3 scripts/check-packaging.py` exit...: pass
+- Follow-up: decide: docs/goals/CONTEXT.md:10 the v2 Contents block repeats the hand... -> notes.md
+- Follow-up: decide: docs/work/CONTEXT.md:1 a legacy sdlc-lite:managed block lines 1 to... -> notes.md
+- Follow-up: note: docs/specs/doc-standards/CONTEXT.md:6 the hand line for plugins.md... -> notes.md
+- Follow-up: note: docs/work/0924-icm-t8-migrate-this-repo-s-docs/handoff.md:44 in the... -> notes.md
+- Follow-up: note: docs/work/0924-icm-t8-migrate-this-repo-s-docs/handoff.md:1... -> notes.md
+- Follow-up: decide: .sdlc/CONTEXT.md:74 the hand line names... -> notes.md
