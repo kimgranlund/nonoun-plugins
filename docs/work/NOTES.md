@@ -1342,3 +1342,7 @@
 
 - note: `plugins/brand-design/skills/brand-corpus/references/corpus-architecture.md:196` adds a `00-meta` layer name next to the existing `00-sources` layer, but the "The layers, in full" section still lists only `00-sources`. The maintainer decision named `00-meta`, so this is not a defect.
 - note: `redck.py deviations` printed no process deviations; the criteria carry no `(red)` marker.
+
+## T-0935: brand-design: name the layers that never leave the maintainer face (2026-12-03)
+
+- note: `check.sh --changed` selected no jobs, so exit 0 there is vacuous for this diff; the real evidence is the selftest and packaging check.
