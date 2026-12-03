@@ -7,9 +7,8 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929, T-0930, T-0931 | ⏳ proposed |
-| T-0936 | [0936-brand-corpus-upgrade](0936-brand-corpus-upgrade/handoff.md) | brand-design: an upgrade command for a corpus on an older layout | feature | L3 | P2 | T-0937, T-0935, T-0939 | 🟡 claimed (branch lane/T-0936-t0936) |
 
-Closed: 899 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 900 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
@@ -171,3 +170,5 @@ Closed: 899 done, 30 dropped (git log or .NNNN-* folders)
 - decide: plugins/sdlc/scripts/onboard.py:1953 on this repo the dry run lists 14 Markdown referrers that `--rewrite-refs` would rewrite; the builder reports they include CHANGELOG.md release entries and spec prose that describes v1 paths. T8 should review that diff. (from T-0921: ICM T5: onboard.py migrate-context (copy, verify, remove) (2026-12-02))
 - decide: plugins/sdlc/scripts/lanes.py:1504-1512: the `--no-ticket` (ticketless) finish path returns before the new guard, so a live lane can still land stray host-loaded root files; the ticket scope (handoff scope lines) does not cover it. (from T-0938: lanes.py finish: refuse to land files outside the ticket's scope at the repo root (2026-12-03))
 - decide: plugins/sdlc/scripts/lanes.py:1370: a path counts as named when the handoff mentions it anywhere, including a Repro or Context line, so a handoff that merely quotes `.mcp.json` as an example would permit it; matches the stated "unless the handoff lists it" rule. (from T-0938: lanes.py finish: refuse to land files outside the ticket's scope at the repo root (2026-12-03))
+- decide: plugins/brand-design/scripts/corpus_upgrade.py:436 the real run needs `--apply`, and a run with no flag is a dry run, as in `corpus_migrate.py`. The handoff names only `--dry-run`; the builder flagged this, and the maintainer may want the real run as the default. (from T-0936: brand-design: an upgrade command for a corpus on an older layout (2026-12-03))
+- decide: plugins/brand-design/scripts/corpus_upgrade.py:228 an `os.remove` failure in the removal phase is not caught. The run ends in a traceback with some originals removed and the manifest still on the old layout, and a re-run refuses (`the upgrade would write 09-review/audit-q2.md, which already exists or is planned twice`), so recovery is by hand. No bytes are lost, and no shipped step moves files yet. (from T-0936: brand-design: an upgrade command for a corpus on an older layout (2026-12-03))

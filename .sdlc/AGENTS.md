@@ -73,7 +73,7 @@ Ticket lifecycle:
 
 - Evals: `../docs/work/evals/` holds the dated model and effort experiments and `table-lock.json`; read `../docs/work/evals/AGENTS.md` before changing a model or effort row in `plugins/sdlc-lite/scripts/run.sh` or `plugins/sdlc-lite/adapters/codex/models.json`.
 - Proposals: `../docs/work/proposals/` holds candidate changes that `proposals.py scan` mined from past runs; read `../docs/work/proposals/AGENTS.md` before scanning, accepting, rejecting, or promoting one.
-<!-- sdlc:managed:start v1 sha256:825da6517678 -->
+<!-- sdlc:managed:start v1 sha256:79421490905f -->
 # Work records
 
 This folder holds SDLC `config`, this router, and the git-ignored `runtime/` and `messages/`. Tickets, task records, `docs/work/ROADMAP.md`, and `docs/work/NOTES.md` are in the work root `docs/work/`. `tickets.py roadmap` (also run by `new` and `close`) generates this block: do not edit inside it; change a ticket's `handoff.md` front matter and rerun `roadmap`. `docs/work/ROADMAP.md` lists every ticket in dependency order. Closed `.NNNN-*` folders are history: open one only when asked.
@@ -88,12 +88,11 @@ This folder holds SDLC `config`, this router, and the git-ignored `runtime/` and
 - proposed: 1
   - T-0924 ICM T8: Migrate this repo's docs/ (docs/work/0924-icm-t8-migrate-this-repo-s-docs)
 - ready: 0
-- claimed: 1
-  - T-0936 brand-design: an upgrade command for a corpus on an older layout (docs/work/0936-brand-corpus-upgrade), claimed by nonoun-author 2026-12-03, branch lane/T-0936-t0936
+- claimed: 0
 - paused: 0
 - blocked: 1
   - T-0611 Rehearse a Pi host working tickets beside Claude and Codex (docs/work/0611-pi-host-rehearsal)
-- done: 899
+- done: 900
 - dropped: 30
 
 ## Procedures
