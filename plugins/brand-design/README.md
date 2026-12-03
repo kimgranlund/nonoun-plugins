@@ -36,7 +36,8 @@ seam: no seat judges its own work.
 | `scripts/brand_stamp.py` | Script | CLI + selftest | Stamps a corpus into a plugin/skill/MCP distributable, or (`project` form) in place into the corpus repo's own `.claude/` scaffold — a facts consult skill, `/ask-brand`, `agents/brand-liaison.md`, `.mcp.json` — per `file-brand` |
 | `scripts/build_sitemap.py` | Script | CLI + selftest | Builds the corpus site viewer's navigation, per `file-brand-corpus` |
 | `scripts/guidelines_ledger.py` | Script | CLI + selftest | The append-only choice ledger + card-projection interface (`card` subcommand) `make-brand-guidelines` writes through and the `design-skills:brand-decomposer` seam (`nonoun-skills` marketplace, optional, when installed) reads |
-| `scripts/corpus_migrate.py` | Script | CLI + selftest | Migrates a legacy corpus layout into the current numbered-layer convention |
+| `scripts/corpus_migrate.py` | Script | CLI + selftest | Converts a corpus between the flat and folder naming conventions at the same layout version |
+| `scripts/corpus_upgrade.py` | Script | CLI + selftest | Upgrades a corpus on an older layout to the current one, reading the `00-meta` manifest; dry run by default, never touches private layers |
 | `scripts/corpus_provenance.py` | Script | CLI + selftest | Reads/writes per-document `contributors`/`sources` provenance frontmatter, per `brand-corpus` |
 | `scripts/check_concepts.py` | Script | CLI + selftest | Checks a corpus for the Foundation Canon's rejected artifacts (archetypes, personas, vision/mission/values triplets, "brand DNA") |
 | `scripts/calibration_check_strategy.py`, `scripts/calibration_check_design.py`, `scripts/calibration_check_voice.py`, `scripts/calibration_check_muse.py` | Script | CLI + selftest | Promoted from `skills/check-brand-council/assets/calibration/` — per-sub-council calibration fixtures for `check-brand-council`'s blind phase, unmodified by the S3 council-generalization refactor (the regression proof) |
