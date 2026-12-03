@@ -10,6 +10,12 @@ rather than failing.
 Protocol: JSON-RPC 2.0 over newline-delimited stdin/stdout (initialize / tools/list / tools/call / ping).
 Stdlib only (Python 3.8+). Read-only: no tool writes, deletes, or executes anything. Tool-level
 failures are returned with isError:true so the model can tell a failure from real corpus content.
+
+Private layers never leave the maintainer face, through this server either: critic name maps (any
+`.name-map*` file) and the client-notes layer (`client-notes`, `NN-client-notes`, or flat
+`NN-client-notes--doc.md`) are never listed, searched, or read; a read of one answers "not found".
+`_is_private` below is the one home of that rule; brand_stamp.py imports it from this file, which
+travels as a single file into every stamped artifact.
 """
 import json
 import os
@@ -21,6 +27,24 @@ NAME, VERSION = "brand-corpus", "0.1.0"
 # alias (some hand-wired servers — e.g. an earlier Node build — used the ROOT name). See
 # skills/brand-corpus/references/mcp-wiring.md.
 CORPUS = (os.environ.get("BRAND_CORPUS_DIR") or os.environ.get("BRAND_CORPUS_ROOT") or "").strip()
+
+# The private layers (maintainer decision 2026-12-03): matched on NAMES only, never by opening a file.
+FLAT_DOC = re.compile(r"^(\d\d-[a-z][a-z0-9-]*)--(.+)\.md$")
+PRIVATE_LAYER = re.compile(r"^(?:\d\d-)?client-notes$")
+
+
+def _is_private(name):
+    """True for a path segment that never leaves the maintainer face: a critic name map (`.name-map*`) or the
+    client-notes layer (`client-notes`, `NN-client-notes`, or a flat `NN-client-notes--doc.md`). Case is
+    ignored, so a case-insensitive filesystem cannot serve `.NAME-MAP.md` past the rule."""
+    name = name.lower()
+    if name.startswith(".name-map"):
+        return True
+    m = FLAT_DOC.match(name)
+    if m and (PRIVATE_LAYER.match(m.group(1)) or m.group(2).startswith(".name-map")):
+        return True
+    return bool(PRIVATE_LAYER.match(name[:-3] if name.endswith(".md") else name))
+
 
 TOOLS = [
     {"name": "list_brand_documents",
@@ -54,17 +78,31 @@ def _safe(path):
     return None
 
 
+def _readable(path):
+    """`_safe`, plus the private-layer gate: None when any segment of the resolved path under the corpus
+    root is private (catches `x/../.name-map.md` and in-corpus symlink aliases). Every read tool uses it."""
+    full = _safe(path)
+    if full is None:
+        return None
+    rel = os.path.relpath(full, os.path.realpath(CORPUS))
+    if rel != "." and any(_is_private(seg) for seg in rel.split(os.sep)):
+        return None
+    return full
+
+
 def _md_files():
-    """List corpus prose files. Skips any entry whose realpath escapes the corpus (symlink/traversal),
-    so the enumeration surface never advertises a document the read guard would refuse (Simon's nit)."""
+    """List corpus prose files. Skips any entry whose realpath escapes the corpus (symlink/traversal) or
+    that the private-layer gate refuses, so the enumeration surface never advertises a document the read
+    guard would refuse (Simon's nit). Private dirs are pruned, never walked."""
     base = os.path.realpath(CORPUS)
     out = []
-    for root, _dirs, files in os.walk(base, followlinks=False):
+    for root, dirs, files in os.walk(base, followlinks=False):
+        dirs[:] = [d for d in dirs if not _is_private(d)]
         for f in sorted(files):
             if not f.lower().endswith((".md", ".mdx", ".txt")):
                 continue
             rel = os.path.relpath(os.path.join(root, f), base)
-            if _safe(rel) is None:
+            if _readable(rel) is None:
                 continue
             out.append(rel)
     return sorted(out)
@@ -108,7 +146,7 @@ def call(name, args):
             return ("Brand corpus documents:\n  (none found)", False)
         lines = []
         for p in files:
-            full = _safe(p)
+            full = _readable(p)
             who, src = _provenance(full) if full else ([], [])
             extra = (f"  — by {', '.join(who)}" if who else "") + (f"  ← {', '.join(src)}" if src else "")
             lines.append(f"  {p}{extra}")
@@ -120,7 +158,7 @@ def call(name, args):
         rx = re.compile(re.escape(q), re.I)
         hits = []
         for rel in _md_files():
-            full = _safe(rel)
+            full = _readable(rel)
             if not full:
                 continue
             try:
@@ -135,7 +173,7 @@ def call(name, args):
                 break
         return (f"search '{q}' — {len(hits)} match(es):\n" + ("\n".join(hits) if hits else "  (no matches)"), False)
     if name in ("fetch_brand_section", "outline_brand_document"):
-        full = _safe(args.get("path", ""))
+        full = _readable(args.get("path", ""))
         if not full or not os.path.isfile(full):
             return (f"{name}: '{args.get('path','')}' not found in the corpus.", True)
         try:
@@ -148,7 +186,7 @@ def call(name, args):
         return ("Outline:\n" + ("\n".join(heads) if heads else "  (no headings)"), False)
     if name == "get_brand_tokens":
         for cand in ("tokens.json", "design-tokens.json", "tokens.css", "01-foundation/tokens.json"):
-            full = _safe(cand)
+            full = _readable(cand)
             if full and os.path.isfile(full):
                 raw = open(full, encoding="utf-8", errors="replace").read()
                 body = raw[:20000] + ("\n…[truncated at 20000 chars]" if len(raw) > 20000 else "")
@@ -272,6 +310,49 @@ def selftest():
         txt, err = call("list_brand_documents", {})
         check(not err and "— by Muse" in txt and "← 00-sources/interview.md" in txt,
               "list_brand_documents did not surface provenance")
+
+        # private layers (T-0939): fixture names only; list, search and read never return them
+        priv = {".name-map.md": "PRIVTOKA", "01-foundation/.name-map.md": "PRIVTOKB",
+                "03-client-notes/kickoff.md": "PRIVTOKC", "client-notes/call.md": "PRIVTOKD",
+                "05-client-notes--intro.md": "PRIVTOKE"}
+        for rel, tok in priv.items():
+            os.makedirs(os.path.dirname(os.path.join(corpus, rel)), exist_ok=True)
+            open(os.path.join(corpus, rel), "w", encoding="utf-8").write(f"# Private\n{tok} hello\n")
+        def leaks():
+            """What list, search and every read path return of the private fixtures."""
+            out = []
+            listed = call("list_brand_documents", {})[0]
+            out += [rel for rel in priv if rel in listed]
+            found = call("search_brand", {"query": "PRIVTOK"})[0]
+            out += [tok for tok in priv.values() if tok in found]
+            reads = list(priv) + ["01-foundation/../.name-map.md", ".NAME-MAP.md"]
+            if symlinks_ok:
+                alias = os.path.join(corpus, "01-foundation", "alias.md")
+                if not os.path.lexists(alias):
+                    os.symlink(os.path.join(corpus, "03-client-notes", "kickoff.md"), alias)
+                reads.append("01-foundation/alias.md")
+            for tool in ("fetch_brand_section", "outline_brand_document"):
+                for rel in reads:
+                    txt, err = call(tool, {"path": rel})
+                    if not err:
+                        out.append(f"{tool}:{rel}")
+            return out
+        got = leaks()
+        check(got == [], f"private layer served: {got}")
+        txt, err = call("fetch_brand_section", {"path": "01-foundation/strategy.md"})
+        check(not err and "hello world" in txt, "private-layer gate refused a public doc")
+        check(_readable("") is not None, "private-layer gate refused the corpus root")
+        # negative control: the same probes with the filter disabled return the private layers
+        global _is_private
+        rule = _is_private
+        _is_private = lambda _name: False
+        try:
+            got_off = leaks()
+        finally:
+            _is_private = rule
+        check(all(r in got_off for r in priv) and all(t in got_off for t in priv.values())
+              and "fetch_brand_section:03-client-notes/kickoff.md" in got_off,
+              f"negative control: filter off did not serve the private layers: {got_off}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
