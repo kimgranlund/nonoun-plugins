@@ -2,11 +2,12 @@
 id: T-0938
 title: "lanes.py finish: refuse to land files outside the ticket's scope at the repo root"
 type: bug             # feature | bug | chore | spike | idea
-status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-03
+claimed_by: nonoun-author 2026-12-03
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
 
