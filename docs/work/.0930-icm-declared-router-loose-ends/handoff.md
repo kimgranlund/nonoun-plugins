@@ -2,7 +2,7 @@
 id: T-0930
 title: "Declared repos: carry .sdlc router hand text, fix stale router mentions"
 type: bug             # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0925, T-0920, T-0921, T-0926]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -48,3 +48,16 @@ From `.sdlc/runtime/tasks/0925-icm-t9-rename-the-sdlc-router-to-sdlc-context-m/v
 - The mailbox mentions above name the file each form uses, and the legacy mailbox and supervisor pairs are handled like the `layout: topics` pairs.
 - `grep -n 'router: .sdlc/AGENTS.md' plugins/sdlc/skills/handoff-format/SKILL.md` shows the declared form beside it; `onboard.py` v2 root block names `.sdlc/CONTEXT.md` (v1 bytes unchanged, `legacy-bytes` gate green); `sdlc-internals.md` and `wtroot.py` say which file each form reads.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 45df5aab0569
+- Changed: see commits
+- Commits: 45c7a2a T-0930: Declared repos: carry .sdlc router hand text, fix stale router mentions; 5771527 T-0930: record lane T-0930-t0930
+- Check: 1 Selftest case: declared switch carries hand text byte for byte, forwarder keeps none, negative co...: pass
+- Check: 2 `layout: topics` pairs reported in check, covered by selftest: pass
+- Check: 3 `tickets.py check` on a freshly declared repo names `tickets.py roadmap`: pass
+- Check: 4 Mailbox mentions name the file each form uses; legacy mailbox and supervisor pairs handled: pass
+- Check: 5 handoff-format shows the declared form, onboard v2 root block names `.sdlc/CONTEXT.md`, v1 bytes ...: pass
+- Check: 6 `check.sh --changed`, `check-packaging.py`, `git diff --check`: pass
+- Follow-up: note: the handoff-format roadmap.md and notes.md lines lost "never... -> notes.md

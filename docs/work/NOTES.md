@@ -1315,3 +1315,7 @@
 
 - note: plugins/sdlc/skills/onboard/SKILL.md:27 adds a bullet that describes `--init` writing the v2 folder-contract set. This is in T7's file scope (the design row cites the SKILL.md description and rule), but it describes T4-era writer behavior. Confirm that behavior has landed before this release ships.
 - note: when the build is committed, `check.sh --changed` with no base checks nothing. To make that criterion meaningful, name the base sha in it.
+
+## T-0930: Declared repos: carry .sdlc router hand text, fix stale router mentions (2026-12-02)
+
+- note: the handoff-format `roadmap.md` and `notes.md` lines lost "never hand-edited" and "never a ticket" to make room under the 18000-character cap (plugins/sdlc/skills/handoff-format/SKILL.md:40-41); an accepted trade the ticket allowed.
