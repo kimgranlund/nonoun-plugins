@@ -26,6 +26,11 @@ Usage:
                    in the same repo the scaffold points at, so linking to it is the non-surprising
                    default here; baking a repo's corpus into itself is the special case)
 
+Private layers never leave the maintainer face: critic name maps (any `.name-map*` file) and the
+client-notes layer (layer slug `client-notes`, with or without an `NN-` prefix, as a folder or a flat
+`NN-client-notes--` prefix) are never copied into any form. Each one found in the corpus is named on
+stderr and skipped (the stamp still succeeds), and `verify` fails a stamp that holds one.
+
 A bundled corpus is a baked SNAPSHOT — the editable source-of-truth lives in the consumer's workspace,
 never here. Mechanical scaffolding only; readiness/quality judgment lives in /file-brand + the
 brand-corpus skill. Stdlib only (Python 3.8+). The plugin form is built to pass plugins-factory's
@@ -42,6 +47,30 @@ import sys
 LAYER_DIR = re.compile(r"^\d\d-[a-z][a-z0-9-]*$")
 FLAT_DOC = re.compile(r"^(\d\d-[a-z][a-z0-9-]*)--(.+)\.md$")
 KEBAB = re.compile(r"[^a-z0-9]+")
+# The private layers (maintainer decision 2026-12-03): matched on NAMES only, never by opening a file.
+PRIVATE_LAYER = re.compile(r"^(?:\d\d-)?client-notes$")
+
+
+def _is_private(name):
+    """True for a path segment that never leaves the maintainer face: a critic name map (`.name-map*`) or the
+    client-notes layer (`client-notes`, `NN-client-notes`, or a flat `NN-client-notes--doc.md`)."""
+    if name.startswith(".name-map"):
+        return True
+    m = FLAT_DOC.match(name)
+    if m and (PRIVATE_LAYER.match(m.group(1)) or m.group(2).startswith(".name-map")):
+        return True
+    return bool(PRIVATE_LAYER.match(name[:-3] if name.endswith(".md") else name))
+
+
+def _private_paths(root):
+    """Relative paths under root whose own name is private (a private dir is reported once, not walked)."""
+    found = []
+    for dp, dirs, fs in os.walk(root):
+        for d in [d for d in dirs if _is_private(d)]:
+            found.append(os.path.relpath(os.path.join(dp, d), root))
+            dirs.remove(d)
+        found += [os.path.relpath(os.path.join(dp, f), root) for f in fs if _is_private(f)]
+    return sorted(found)
 
 
 def _kebab(s):
@@ -53,12 +82,16 @@ def read_corpus(corpus):
     for token files carried verbatim."""
     if not os.path.isdir(corpus):
         sys.exit(f"brand-stamp: corpus dir not found: {corpus}")
+    for rel in _private_paths(corpus):  # named on stderr, never copied into any form
+        sys.stderr.write(f"brand-stamp: skipped private path (never leaves the maintainer face): {rel}\n")
     docs, extras = [], []
     for entry in sorted(os.listdir(corpus)):
         full = os.path.join(corpus, entry)
+        if _is_private(entry):
+            continue
         if os.path.isdir(full) and LAYER_DIR.match(entry):                # folder convention
             for f in sorted(os.listdir(full)):
-                if f.endswith(".md"):
+                if f.endswith(".md") and not _is_private(f):
                     docs.append((entry, f[:-3], open(os.path.join(full, f), encoding="utf-8").read()))
         elif os.path.isfile(full):
             m = FLAT_DOC.match(entry)                                     # flat convention
@@ -513,6 +546,13 @@ def verify(root, form):
 
     _check_provenance(root, os.path.join(".claude", PROVENANCE) if form == "project" else PROVENANCE, form, p)
 
+    # Private layers never leave the maintainer face. The project form is checked under .claude/ only: the repo
+    # root legitimately holds the live corpus, private layers included.
+    scan = os.path.join(root, ".claude") if form == "project" else root
+    for rel in _private_paths(scan):
+        p.append(f"holds a private path (critic name maps and client notes never leave the maintainer face): "
+                 f"{os.path.relpath(os.path.join(scan, rel), root)}")
+
     if form in ("plugin", "mcp", "project"):  # the bundled server must match the canonical one (no silent drift)
         shipped = {"plugin": "bin/brand-corpus-mcp.py", "mcp": "brand-corpus-mcp.py",
                    "project": ".claude/scripts/brand-corpus-mcp.py"}[form]
@@ -527,7 +567,9 @@ def selftest():
     copy, a missing liaison agent in the project form, a removed or wrong provenance record). Each form is
     also stamped without its provenance record and compared: the record must be the only difference. Every
     form records its --stage as corpus_stage; per form, verify catches a removed and a wrong corpus_stage,
-    and the CLI exits 2 on a missing or out-of-range --stage."""
+    and the CLI exits 2 on a missing or out-of-range --stage. A fixture corpus holding critic name maps and
+    client notes stamps in every form with each one named on stderr and none copied; verify fails a stamp with
+    one planted in it, and passes a project repo whose live corpus (outside .claude/) holds them."""
     import shutil
     import tempfile
     fails = []
@@ -652,6 +694,64 @@ def selftest():
         snr, _ = emit_project(repo_corpus, "smoke3", other_root, True, stage=6)
         expect(os.path.isdir(os.path.join(snr, ".claude", "corpus")),
                "--snapshot did not bake a corpus copy under .claude/corpus/")
+
+        # private layers: a fixture corpus (built here, never the real name maps) holds a name map and client
+        # notes in every shape read_corpus would otherwise copy, plus shapes it ignores anyway
+        priv_repo = os.path.join(d, "private-repo")
+        os.makedirs(os.path.join(priv_repo, ".git"))
+        pc = os.path.join(priv_repo, "corpus")
+        shutil.copytree(corpus, pc)
+        fixtures = {".name-map.md": None, ".name-map-brand-forge.md.zip": None,
+                    "02-identity/.name-map.md": None, "02-identity/tone.md": "keep",
+                    "01-foundation--.name-map.md": None, "05-client-notes--call.md": None,
+                    "03-client-notes": "dir", "client-notes": "dir", ".name-map-tokens.json": None}
+        for rel, kind in fixtures.items():
+            if kind == "dir":
+                os.makedirs(os.path.join(pc, rel))
+                open(os.path.join(pc, rel, "kickoff.md"), "w").write("# fixture client note\n")
+            else:
+                os.makedirs(os.path.dirname(os.path.join(pc, rel)) or pc, exist_ok=True)
+                open(os.path.join(pc, rel), "w").write("# fixture\n")
+        private = sorted(r for r, k in fixtures.items() if k != "keep")
+        po = os.path.join(d, "private-out")
+
+        def stamp(fn, *a, **kw):
+            import contextlib
+            import io
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                r = fn(*a, **kw)[0]
+            return r, err.getvalue()
+
+        for form, (got, err) in (
+                ("plugin", stamp(emit_plugin, pc, po, "priv", False, "0.1.0", stage=1)),
+                ("skill", stamp(emit_skill, pc, po, "priv", stage=1)),
+                ("mcp", stamp(emit_mcp, pc, po, "priv", False, stage=1)),
+                ("project", stamp(emit_project, pc, "priv", None, True, stage=1))):
+            scan = os.path.join(got, ".claude") if form == "project" else got
+            expect(_private_paths(scan) == [], f"{form} form copied a private path: {_private_paths(scan)}")
+            expect(not any("client" in f or "name-map" in f for _, _, fs in os.walk(scan) for f in fs),
+                   f"{form} form wrote a client-notes or name-map file")
+            corpus_dir = {"plugin": "corpus", "skill": "references", "mcp": "corpus", "project": ".claude/corpus"}[form]
+            expect(os.path.isfile(os.path.join(got, corpus_dir, "02-identity", "tone.md")),
+                   f"{form} form dropped the non-private sibling 02-identity/tone.md")
+            index = open(os.path.join(got, corpus_dir, "INDEX.md"), encoding="utf-8").read()
+            expect("client-notes" not in index and "name-map" not in index, f"{form} form INDEX.md names a private path")
+            missed = [r for r in private if f"maintainer face): {r}\n" not in err]
+            expect(not missed, f"{form} form did not name these skipped paths on stderr: {missed}")
+            expect(verify(got, form) == [], f"{form} form stamped from the private fixture failed verify: {verify(got, form)}")
+            # negative controls: a name map and a client note planted into the stamp each fail verify
+            for plant in (os.path.join(corpus_dir, "02-identity", ".name-map.md"),
+                          os.path.join(corpus_dir, "03-client-notes", "kickoff.md")):
+                os.makedirs(os.path.dirname(os.path.join(got, plant)), exist_ok=True)
+                open(os.path.join(got, plant), "w").write("# planted\n")
+                expect(any("private path" in x for x in verify(got, form)), f"verify missed a planted {plant} in the {form} form")
+                os.remove(os.path.join(got, plant))
+            shutil.rmtree(os.path.join(got, corpus_dir, "03-client-notes"))
+            expect(verify(got, form) == [], f"{form} form did not verify clean after the planted files were removed")
+        # the project repo's own live corpus keeps its private files and still verifies (scan is .claude/ only)
+        expect(os.path.isfile(os.path.join(pc, ".name-map.md")) and verify(priv_repo, "project") == [],
+               f"a project stamp failed verify over private files in its live corpus: {verify(priv_repo, 'project')}")
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -664,7 +764,8 @@ def selftest():
           "broken plugin.json, a drifted bundled MCP, a missing project-form liaison agent, and a removed or wrong "
           "provenance record are each caught; the record is the only difference from a record-free stamp; every "
           "form records --stage as corpus_stage, verify catches a removed or wrong one, and a missing or "
-          "out-of-range --stage exits 2)")
+          "out-of-range --stage exits 2; name maps and client notes are named on stderr, never copied, and a "
+          "stamp holding one fails verify)")
     return 0
 
 

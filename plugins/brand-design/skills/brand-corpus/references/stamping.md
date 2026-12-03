@@ -6,6 +6,15 @@ A finished (or partial) brand corpus is **stamped** into one of four forms, chos
 
 Stamp against the corpus maturity stages (see `corpus-architecture.md`). A corpus needs a decided **01-foundation** (stage ≥ 1) to be worth stamping; below that you're shipping scaffolding. Stamping is allowed at any stage, but the stamp should **name the stage**, so the recipient knows whether they hold a seed or a stewarded brand. It does: `file-brand` passes the stage it assessed as a required `--stage 0..6`, and every form records it in `PROVENANCE.json` as `corpus_stage` (the number and its name from the stage table). The script records the stage and never derives it; `verify` checks only the field's shape, since the linked forms carry no corpus copy to re-check. Build down the stack before stamping ahead of it.
 
+## Private layers never leave the maintainer face
+
+Two kinds of corpus material are private and stay in the maintainer's own workspace (the corpus repo, or the `project` form's live in-repo corpus). No stamp form copies them:
+
+- **Critic name maps**: any file whose name starts `.name-map` (`.name-map.md`, `.name-map-*.zip`, …), the real-person attributions behind the named critics.
+- **The client-notes layer**: a layer whose slug is `client-notes`, with or without an `NN-` prefix, as a folder (`client-notes/`, `03-client-notes/`) or as flat files (`NN-client-notes--doc.md`). Client conversations and notes inform the brand; they are not part of it.
+
+The rule is mechanical and matched on names only. `brand_stamp.py` skips every such path in all four forms, names each one on stderr (`skipped private path …`), and still completes the stamp. `verify` fails any stamp that holds one: the whole output root for `plugin`/`skill`/`mcp`, and `.claude/` for `project` (the repo root keeps its live corpus, private layers included). A linked form copies nothing, so it has nothing to refuse; the MCP it points at reads the live corpus dir as it is.
+
 ## The form is the user's choice — always ask
 
 `file-brand` **always asks** which form; it never defaults. The four target different hosts and runtimes, so a wrong guess wastes the stamp.
@@ -83,7 +92,7 @@ Claude chat can run **skills** (with bundled files/sub-folders) and use **remote
 
 ## After stamping
 
-**Verify first, every form.** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" verify <root> --form {plugin|skill|mcp}` asserts the stamped artifact has the structure its form requires before you ship it — plugin: a valid `plugin.json`/`.mcp.json` + the bundled server + the skill; skill: `SKILL.md` frontmatter + a non-empty `references/` corpus **and no leaked MCP/scripts** (the cloud form must stay pure); mcp: the server + the `claude mcp add` recipe — plus a well-formed `PROVENANCE.json` (including `corpus_stage`) and a drift check that the bundled `brand-corpus-mcp.py` matches the canonical one. (CI runs `verify` on all three forms; `brand_stamp.py selftest` proves the gate.) Then:
+**Verify first, every form.** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" verify <root> --form {plugin|skill|mcp}` asserts the stamped artifact has the structure its form requires before you ship it — plugin: a valid `plugin.json`/`.mcp.json` + the bundled server + the skill; skill: `SKILL.md` frontmatter + a non-empty `references/` corpus **and no leaked MCP/scripts** (the cloud form must stay pure); mcp: the server + the `claude mcp add` recipe — plus a well-formed `PROVENANCE.json` (including `corpus_stage`), no private-layer path (see § Private layers), and a drift check that the bundled `brand-corpus-mcp.py` matches the canonical one. (CI runs `verify` on all three forms; `brand_stamp.py selftest` proves the gate.) Then:
 
 - **plugin**: `validate_plugin.py plugin <out>/plugin/<brand>-brand --strict` (it's authored to pass — the deep validation `verify` complements); then add it to a marketplace or install it. `/plugin-promote` for a hostile read first.
 - **skill**: upload `<out>/skill/<brand>-brand/` to Claude chat as a skill — it carries its own corpus.
