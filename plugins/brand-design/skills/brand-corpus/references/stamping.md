@@ -11,7 +11,7 @@ Stamp against the corpus maturity stages (see `corpus-architecture.md`). A corpu
 Two kinds of corpus material are private and stay in the maintainer's own workspace (the corpus repo, or the `project` form's live in-repo corpus). No stamp form copies them:
 
 - **Critic name maps**: any file whose name starts `.name-map` (`.name-map.md`, `.name-map-*.zip`, …), the real-person attributions behind the named critics.
-- **The client-notes layer**: a layer whose slug is `client-notes`, with or without an `NN-` prefix, as a folder (`client-notes/`, `03-client-notes/`) or as flat files (`NN-client-notes--doc.md`). Client conversations and notes inform the brand; they are not part of it.
+- **The client-notes, private and notes layers**: a layer whose slug is `client-notes`, `private` or `notes`, with or without an `NN-` prefix, as a folder (`client-notes/`, `03-client-notes/`, `private/`, `04-notes/`) or as flat files (`NN-client-notes--doc.md`, `NN-private--doc.md`, `NN-notes--doc.md`). Client conversations and working notes inform the brand; they are not part of it.
 
 The rule is mechanical and matched on names only. `brand_stamp.py` skips every such path in all four forms, names each one on stderr (`skipped private path …`), and still completes the stamp. `verify` fails any stamp that holds one: the whole output root for `plugin`/`skill`/`mcp`, and `.claude/` for `project` (the repo root keeps its live corpus, private layers included). A linked form copies nothing, so it has nothing to refuse; the MCP server it points at reads the live corpus dir but never lists, searches, or reads a private path (a read answers "not found"). The rule has one home, `_is_private` in `brand_corpus_mcp.py`, which `brand_stamp.py` imports.
 
@@ -72,7 +72,7 @@ Never treat the MCP's `search_brand`/`fetch_brand_section` output as if it were 
 
 ## Versioning — re-baking is a release
 
-A bundled corpus is a **baked snapshot**, and shipping it is a _release action_: when the corpus changes, re-stamp from the source workspace and **bump the version** (`brand_stamp.py plugin … --version 0.2.0`). The editable **source-of-truth corpus lives in the consumer's version-controlled workspace** — never inside the plugin (the install cache is read-only). The plugin / skill / mcp artifacts are derived, versioned outputs; the workspace is the canon.
+A bundled corpus is a **baked snapshot**, and shipping it is a _release action_: when the corpus changes, re-stamp from the source workspace and **bump the version** (`brand_stamp.py plugin … --stage <0..6> --version 0.2.0`). The editable **source-of-truth corpus lives in the consumer's version-controlled workspace** — never inside the plugin (the install cache is read-only). The plugin / skill / mcp artifacts are derived, versioned outputs; the workspace is the canon.
 
 ## Sizing the retrieval
 

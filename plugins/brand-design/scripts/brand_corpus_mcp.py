@@ -12,8 +12,8 @@ Stdlib only (Python 3.8+). Read-only: no tool writes, deletes, or executes anyth
 failures are returned with isError:true so the model can tell a failure from real corpus content.
 
 Private layers never leave the maintainer face, through this server either: critic name maps (any
-`.name-map*` file) and the client-notes layer (`client-notes`, `NN-client-notes`, or flat
-`NN-client-notes--doc.md`) are never listed, searched, or read; a read of one answers "not found".
+`.name-map*` file) and the client-notes, private and notes layers (`client-notes`, `private`, `notes`, with or
+without `NN-`, or flat `NN-client-notes--doc.md`) are never listed, searched, or read; a read of one answers "not found".
 `_is_private` below is the one home of that rule; brand_stamp.py imports it from this file, which
 travels as a single file into every stamped artifact.
 """
@@ -30,12 +30,13 @@ CORPUS = (os.environ.get("BRAND_CORPUS_DIR") or os.environ.get("BRAND_CORPUS_ROO
 
 # The private layers (maintainer decision 2026-12-03): matched on NAMES only, never by opening a file.
 FLAT_DOC = re.compile(r"^(\d\d-[a-z][a-z0-9-]*)--(.+)\.md$")
-PRIVATE_LAYER = re.compile(r"^(?:\d\d-)?client-notes$")
+PRIVATE_LAYER = re.compile(r"^(?:\d\d-)?(?:client-notes|private|notes)$")
 
 
 def _is_private(name):
     """True for a path segment that never leaves the maintainer face: a critic name map (`.name-map*`) or the
-    client-notes layer (`client-notes`, `NN-client-notes`, or a flat `NN-client-notes--doc.md`). Case is
+    client-notes, private or notes layer (`client-notes`, `private`, `notes`, each with or without `NN-`, or a flat
+    `NN-client-notes--doc.md`). Case is
     ignored, so a case-insensitive filesystem cannot serve `.NAME-MAP.md` past the rule."""
     name = name.lower()
     if name.startswith(".name-map"):
@@ -314,7 +315,9 @@ def selftest():
         # private layers (T-0939): fixture names only; list, search and read never return them
         priv = {".name-map.md": "PRIVTOKA", "01-foundation/.name-map.md": "PRIVTOKB",
                 "03-client-notes/kickoff.md": "PRIVTOKC", "client-notes/call.md": "PRIVTOKD",
-                "05-client-notes--intro.md": "PRIVTOKE"}
+                "05-client-notes--intro.md": "PRIVTOKE",
+                "private/a.md": "PRIVTOKF", "04-private/b.md": "PRIVTOKG", "notes/c.md": "PRIVTOKH",
+                "04-notes/d.md": "PRIVTOKI", "06-private--e.md": "PRIVTOKJ", "07-notes--f.md": "PRIVTOKK"}
         for rel, tok in priv.items():
             os.makedirs(os.path.dirname(os.path.join(corpus, rel)), exist_ok=True)
             open(os.path.join(corpus, rel), "w", encoding="utf-8").write(f"# Private\n{tok} hello\n")
@@ -353,6 +356,11 @@ def selftest():
         check(all(r in got_off for r in priv) and all(t in got_off for t in priv.values())
               and "fetch_brand_section:03-client-notes/kickoff.md" in got_off,
               f"negative control: filter off did not serve the private layers: {got_off}")
+        # T-0941: private and notes widen the rule; near-miss names stay public (negative control on the pattern)
+        for nm in ("private", "04-private", "notes", "04-notes", "06-private--e.md", "07-notes--f.md", "PRIVATE", "04-Notes"):
+            check(_is_private(nm), f"_is_private missed {nm}")
+        for nm in ("privateer", "05-notes-review", "01-foundation", "01-foundation--notes.md", "denotes", "08-evaluation"):
+            check(not _is_private(nm), f"_is_private caught the public name {nm}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

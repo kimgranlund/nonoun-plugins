@@ -27,8 +27,8 @@ Usage:
                    default here; baking a repo's corpus into itself is the special case)
 
 Private layers never leave the maintainer face: critic name maps (any `.name-map*` file) and the
-client-notes layer (layer slug `client-notes`, with or without an `NN-` prefix, as a folder or a flat
-`NN-client-notes--` prefix) are never copied into any form. Each one found in the corpus is named on
+client-notes, private and notes layers (layer slugs `client-notes`, `private`, `notes`, with or without an `NN-` prefix, as a folder or a flat
+`NN-<slug>--` prefix) are never copied into any form. Each one found in the corpus is named on
 stderr and skipped (the stamp still succeeds), and `verify` fails a stamp that holds one. The rule
 (`_is_private`) lives in brand_corpus_mcp.py, imported here, so the linked forms' MCP applies it too.
 
@@ -708,7 +708,9 @@ def selftest():
         fixtures = {".name-map.md": None, ".name-map-brand-forge.md.zip": None,
                     "02-identity/.name-map.md": None, "02-identity/tone.md": "keep",
                     "01-foundation--.name-map.md": None, "05-client-notes--call.md": None,
-                    "03-client-notes": "dir", "client-notes": "dir", ".name-map-tokens.json": None}
+                    "03-client-notes": "dir", "client-notes": "dir", ".name-map-tokens.json": None,
+                    "private": "dir", "04-private": "dir", "notes": "dir", "04-notes": "dir",
+                    "06-private--e.md": None, "07-notes--f.md": None}
         for rel, kind in fixtures.items():
             if kind == "dir":
                 os.makedirs(os.path.join(pc, rel))
@@ -736,6 +738,8 @@ def selftest():
             expect(_private_paths(scan) == [], f"{form} form copied a private path: {_private_paths(scan)}")
             expect(not any("client" in f or "name-map" in f for _, _, fs in os.walk(scan) for f in fs),
                    f"{form} form wrote a client-notes or name-map file")
+            expect(not any(n in ("private", "04-private", "notes", "04-notes", "06-private--e.md", "07-notes--f.md")
+                           for _, ds, fs in os.walk(scan) for n in ds + fs), f"{form} form wrote a private or notes layer")
             corpus_dir = {"plugin": "corpus", "skill": "references", "mcp": "corpus", "project": ".claude/corpus"}[form]
             expect(os.path.isfile(os.path.join(got, corpus_dir, "02-identity", "tone.md")),
                    f"{form} form dropped the non-private sibling 02-identity/tone.md")
@@ -746,12 +750,15 @@ def selftest():
             expect(verify(got, form) == [], f"{form} form stamped from the private fixture failed verify: {verify(got, form)}")
             # negative controls: a name map and a client note planted into the stamp each fail verify
             for plant in (os.path.join(corpus_dir, "02-identity", ".name-map.md"),
-                          os.path.join(corpus_dir, "03-client-notes", "kickoff.md")):
+                          os.path.join(corpus_dir, "03-client-notes", "kickoff.md"),
+                          os.path.join(corpus_dir, "04-private", "kickoff.md"),
+                          os.path.join(corpus_dir, "notes", "kickoff.md")):
                 os.makedirs(os.path.dirname(os.path.join(got, plant)), exist_ok=True)
                 open(os.path.join(got, plant), "w").write("# planted\n")
                 expect(any("private path" in x for x in verify(got, form)), f"verify missed a planted {plant} in the {form} form")
                 os.remove(os.path.join(got, plant))
-            shutil.rmtree(os.path.join(got, corpus_dir, "03-client-notes"))
+            for gone in ("03-client-notes", "04-private", "notes"):
+                shutil.rmtree(os.path.join(got, corpus_dir, gone), ignore_errors=True)
             expect(verify(got, form) == [], f"{form} form did not verify clean after the planted files were removed")
         # the project repo's own live corpus keeps its private files and still verifies (scan is .claude/ only)
         expect(os.path.isfile(os.path.join(pc, ".name-map.md")) and verify(priv_repo, "project") == [],
