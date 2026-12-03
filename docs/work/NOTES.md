@@ -1364,3 +1364,7 @@
 - note: plugins/brand-design/scripts/corpus_upgrade.py:377 the selftest cannot tell "manifest last" from "manifest written between verify and removal": that mutation stays green. The built order was confirmed by the trace only.
 - note: plugins/brand-design/scripts/corpus_upgrade.py:110 for a folder corpus with no manifest, `corpus_migrate.detect` counts `08-evaluation/.name-map.md` as a layer asset when it works out the convention, and stats it (name and stat, never opened), which is slightly short of the docstring's "never listed".
 - note: plugins/sdlc/scripts/check.sh:14 `--changed` selects no job for brand-design paths, so that gate cannot go red for this diff.
+
+## T-0940: corpus_upgrade.py: a failed removal stops cleanly and a rerun resumes (2026-12-03)
+
+- note: plugins/brand-design/scripts/corpus_upgrade.py:154 the resume rule now accepts a destination that is byte-identical to its source, which relaxes the T-0936 "planned path exists" refusal for that case.
