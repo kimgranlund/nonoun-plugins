@@ -8,8 +8,6 @@ priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
 claimed_by: nonoun-author 2026-12-02
-branch: lane/T-0934-t0934
-worktree: ../sdlc-lite.worktrees/T-0934-t0934
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
 
@@ -27,8 +25,6 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
-- Every stamp form's `PROVENANCE.json` carries the stage as `corpus-architecture.md` defines it, and `brand_stamp.py` verify checks it; the selftest covers all four forms, with a negative control where a missing or wrong stage is rejected. If the stage cannot be derived from the corpus deterministically, stop as `blocked` and name the choice.
-- `python3 plugins/brand-design/scripts/brand_stamp.py selftest` (or the script's own test entry) exits 0; `python3 scripts/check-packaging.py` exits 0; `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
-
-## Deferred
-Parked 2026-12-03: the solo (`.sdlc/runtime/tasks/0934-brand-stamp-stage/0934-solo-L2.md`) found no deterministic stage rule; every row of `corpus-architecture.md:105-115` is a judgment. Open choice for the maintainer: (A) a required `--stage 0..6` that `file-brand` step 2 passes from its existing assessment (verify checks the shape), (B) a structural lower bound from which layers exist, which can overstate a corpus over an undecided `01` (the cardinal anti-pattern at `corpus-architecture.md:117`), or (C) A with B as a sanity floor.
+- (Replan 1, maintainer decision 2026-12-03: option A.) `brand_stamp.py` takes a required `--stage 0..6` for every form and writes it to `PROVENANCE.json` as `corpus_stage` (number and its name from `corpus-architecture.md`'s stage table); a missing or out-of-range `--stage` exits 2 with a message. `verify` checks the field's shape; the selftest covers all four forms with a negative control for a missing and for a wrong stage.
+- `skills/file-brand/SKILL.md` step 2 passes the stage it assesses as `--stage`, and `skills/brand-corpus/references/stamping.md` says the stamp records it.
+- `python3 plugins/brand-design/scripts/brand_stamp.py selftest` (or the changed script's own selftest) exits 0; `python3 scripts/check-packaging.py` exits 0; `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
