@@ -1332,3 +1332,8 @@
 ## T-0933: migrate-context minimum names the writer release, not 1.2.0 (2026-12-02)
 
 - note: plugins/sdlc/scripts/onboard.py:1522 MIN_VERSION_LINE still says "whose readers accept CONTEXT.md", which undersells the router and mailbox reason now in the comment.
+
+## T-0934: brand-design: a stamp records the corpus stage it was taken at (2026-12-03)
+
+- fix-now: `.claude/agents/brand-liaison.md`, `.claude/scripts/`, `.claude/skills/`, `.mcp.json` (lane root): stray untracked project-stamp output from a builder run; delete them before the lane is committed or landed so they do not ship.
+- note: `bash plugins/sdlc/scripts/check.sh --changed` selects no jobs for plugins/brand-design paths, so criterion 3's check.sh clause cannot go red here; the selftest and packaging check carry the real coverage.
