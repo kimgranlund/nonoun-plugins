@@ -636,7 +636,8 @@ Describe what this topic covers.
 # The v2 folder-contract set (T-0920; shapes from docs/specs/repo-onboarding/icm-layout.md, CONTEXT.md shapes).
 # The root block differs from v1 only in its docs line; docs/CONTEXT.md is the docs/AGENTS.md block with step 3
 # naming the folder's CONTEXT.md. Starter text above each block is written once, on create.
-ROOT_CONTEXT_TEMPLATE = ROOT_AGENTS_TEMPLATE.replace(ROOT_DOCS_LINE, ROOT_CONTRACT_LINE)
+ROOT_CONTEXT_TEMPLATE = (ROOT_AGENTS_TEMPLATE.replace(ROOT_DOCS_LINE, ROOT_CONTRACT_LINE)  # T-0930: the router moved
+                         .replace('The `.sdlc/AGENTS.md` Folder layout', 'The `.sdlc/CONTEXT.md` Folder layout'))
 DOCS_STEP3 = ('3. When its folder has an `AGENTS.md`, add a link to it there, outside the generated managed block, since a '
               'hand edit inside the block fails its stamp. When the folder has none, the onboard setup lists it in the '
               'Contents of `docs/AGENTS.md`.')
@@ -2566,6 +2567,8 @@ def gate_folder_contracts(impl):
         _, block, _ = _parts(_text(root, 'AGENTS.md'), 'AGENTS.md')
         _expect_hash(block, 'declared fixture: AGENTS.md', CONTRACT_VERSION)
         expect(ROOT_CONTRACT_LINE in block.text, 'declared fixture: the root block does not link docs/CONTEXT.md')
+        expect('The `.sdlc/CONTEXT.md` Folder layout' in block.text and '.sdlc/AGENTS.md' not in block.text,
+               'declared fixture: the root block does not name the .sdlc/CONTEXT.md Folder layout (T-0930)')
         for path in contracts:
             text = _text(root, path)
             before, block, after = _parts(text, path)
