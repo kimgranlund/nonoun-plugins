@@ -217,6 +217,9 @@ steps are skipped` (exit 1). Each step skips itself when its effect is already t
   2. verdict  the newest verifier result there must say pass; anything else (fail, none) stops before any commit or
               merge: finish never closes without a pass verdict.
   3. commit   a dirty lane tree is committed as `<id>: <title>` (logs and lock files left out); else `commit: clean`.
+              First, a new or changed host-loaded root path (.mcp.json, .claude/**, .agents/**, .codex/**, AGENTS.md,
+              CLAUDE.md) in the lane, committed or not, that the ticket's handoff does not name (the path or a folder
+              of it below the top one) stops it: `scope: stopped: host-loaded root files ...` naming each (T-0938).
   4. land     fanout.py land <branch> --ticket <id> --integration finish/<lane> --lanes-dir <lanes root>/finish/<lane>
               --base <into> --rewrite-refs (--lane solo for a solo lane, --gate <land_gate:> when .sdlc/config sets it,
               default none): the merge with its conflict rules, the record carry, the gate and the ticket close stay
@@ -1364,6 +1367,36 @@ def script_why(r):
     return lines[-1] if lines else f'exit {r.returncode}'
 
 
+HOST_ROOT = re.compile(r'(\.mcp\.json|AGENTS\.md|CLAUDE\.md|\.(claude|agents|codex)/.+)')  # T-0938: host-loaded at the root
+
+
+def named_in(text, path):
+    """True when text names path, or a folder of it below the top one (`.claude/skills/x` names .claude/skills/x/SKILL.md),
+    as a whole path: not a part of a longer one."""
+    parts = path.split('/')
+    for i in range(len(parts), 1 if len(parts) > 2 else len(parts) - 1, -1):
+        p = '/'.join(parts[:i])
+        if re.search(r'(?<![\w./-])' + re.escape(p) + r'(?![\w-]|/[\w.-]|\.\w)', text):
+            return True
+    return False
+
+
+def stray_root(tree, into, handoff):
+    """T-0938: the new or changed host-loaded paths at the lane's root (HOST_ROOT), committed since it left into or
+    uncommitted, that the ticket's handoff does not name; a role's generated .mcp.json or .claude/ files never land
+    unasked."""
+    mb = out(tree, 'merge-base', 'HEAD', f'refs/heads/{into}')
+    paths = set(out(tree, 'diff', '--name-only', '--no-renames', '--diff-filter=d', mb, 'HEAD').splitlines()) if mb else set()
+    for l in porcelain(tree):
+        if 'D' not in l[:2]:
+            paths.add(l[3:].split(' -> ')[-1].strip('"'))
+    try:
+        text = Path(handoff).read_text()
+    except OSError:
+        text = ''
+    return sorted(p for p in paths if HOST_ROOT.fullmatch(p) and not named_in(text, p))
+
+
 def finished(top, target):
     """The archive ref of a lane that finish (or any landed close) already removed, else None."""
     for e in archive_entries(top):
@@ -1534,7 +1567,11 @@ def finish_steps(target, backup, transcript, verifier_transcript, cwd, say, solo
                     '; nothing merged')
     say(f'verdict: pass ({os.path.basename(newest)})')
 
-    # 3. commit: the lane's uncommitted work as `<id>: <title>`
+    # 3. commit: the lane's uncommitted work as `<id>: <title>`, never a host-loaded root file its handoff does not name
+    stray = stray_root(tree, into, folder / 'handoff.md')  # STRAY-ROOT
+    if stray:
+        return stop('scope', f'host-loaded root files the {tid} handoff does not name: {", ".join(stray)}; remove them '
+                    'from the lane, or name each in the handoff; nothing committed or merged')
     if porcelain(tree):
         r = git(tree, 'add', '-A', '--', '.', ':(exclude,glob)**/*.log', ':(exclude,glob)**/.run.lock',
                 ':(exclude,glob)**/*.running')
@@ -5142,6 +5179,28 @@ def case_status(script, base):
 
 
 # markers the mutant copies edit; each is joined so the selftest's own text does not contain the marked line
+def case_finish_stray_root(script, base):
+    """T-0938: a lane holding an unnamed .mcp.json (uncommitted) and AGENTS.md (in a lane commit) stops finish at scope
+    naming both, nothing committed or merged; once the handoff names them the same lane lands them."""
+    t, leaf, tree, b = finish_fixture(script, base, 'finish-stray')
+    t.work(tree, {'AGENTS.md': 'generated\n'})
+    t.write({'.mcp.json': '{}\n'}, cwd=tree)
+    main0, tip0 = t.g('rev-parse', 'main'), t.g('rev-parse', f'refs/heads/{b}')
+    rc, o = t.lanes('finish', leaf, env=FIN_ENV)
+    fails = [] if rc == 1 and 'scope: stopped: host-loaded root files the T-0001 handoff does not name: .mcp.json, ' \
+        'AGENTS.md;' in o else [f'stray root: want exit 1 and a scope stop naming .mcp.json and AGENTS.md, got {rc}: {o}']
+    if any(f'{s}:' in o for s in ('commit', 'land', 'settle', 'close')):
+        fails.append(f'stray root: a step after the scope stop ran: {o}')
+    if (t.g('rev-parse', 'main'), t.g('rev-parse', f'refs/heads/{b}')) != (main0, tip0) or t.ok('cat-file', '-e', 'main:.mcp.json'):
+        fails.append('stray root: main or the lane branch moved')
+    h = tree / '.sdlc' / '0001-fin' / 'handoff.md'
+    h.write_text(h.read_text() + '\n## Context\n- writes `.mcp.json` and the root AGENTS.md\n')
+    rc, o = t.lanes('finish', leaf, env=FIN_ENV)
+    if rc or f'finish: {leaf} done' not in o or not (t.ok('cat-file', '-e', 'main:.mcp.json') and t.ok('cat-file', '-e', 'main:AGENTS.md')):
+        fails.append(f'stray root: once the handoff names them want finish to land .mcp.json and AGENTS.md, got {rc}: {o}')
+    return fails
+
+
 MUTANTS = (
     ('HOST-OWNED', "host = wtroot.host_owned(d0['path'])" + '  # HOST-OWNED', 'host = None  # HOST-OWNED', case_host_owned,
      'host-owned tree listed', 'without the host-owned test sweep lists a Codex or agent-x tree'),
@@ -5190,6 +5249,8 @@ MUTANTS = (
      case_claims_check, 'claims ready', 'without the claims check ready pins a lane changing a path another lane owns'),
     ('MARKER-RANGE', 'hit = diff_markers(log)' + '  # MARKER-RANGE', 'hit = None  # MARKER-RANGE', case_finish_markers,
      'range marker landed', 'without the range marker guard a lane commit holding a conflict marker lands'),
+    ('STRAY-ROOT', "stray = stray_root(tree, into, folder / 'handoff.md')" + '  # STRAY-ROOT', 'stray = []  # STRAY-ROOT',
+     case_finish_stray_root, 'stray root: want exit 1', 'without the scope guard finish commits and lands an unnamed .mcp.json'),
 )
 
 
@@ -5794,6 +5855,9 @@ def run_selftest(script, src, base, cases):
         need('finish resume', case_finish_resume(script, base),
              'after a stop between merge and close a rerun closes and removes the lane with no second merge')
         need('finish fail', case_finish_fail(script, base), 'a fail verdict stops before any commit or merge')
+        need('finish stray root', case_finish_stray_root(script, base),
+             'an unnamed host-loaded root file (.mcp.json uncommitted, AGENTS.md committed) stops finish at scope naming '
+             'each, nothing committed or merged; named in the handoff, the lane lands (T-0938)')
         need('finish ignored', case_finish_ignored(script, base),
              'a skipped close still commits the lane close, an ignored tracked path included, and main is clean')
         need('finish moved', case_finish_moved(script, base),
