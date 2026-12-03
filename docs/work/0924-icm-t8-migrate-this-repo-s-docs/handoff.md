@@ -30,13 +30,15 @@ Build row T8 of the Full ICM migration: Migrate this repo's `docs/`.
 - A changed check or gate needs an observed negative control.
 - No CHANGELOG edits, no version bumps.
 
+
+## Scope notes
+- Precondition met 2026-12-03: release 1.0.24 (sdlc 1.4.0) is installed on this host, and the maintainer confirmed every host that works this repo runs it.
+- In scope besides `docs/`: the root `AGENTS.md` and `CLAUDE.md` managed blocks, `docs/layout.md` (the declaration), and the `.sdlc` router switch. After the migration, run `python3 plugins/sdlc/scripts/tickets.py --root .sdlc roadmap` so the router and the work root write their declared forms.
+
 ## Acceptance criteria
+- `python3 plugins/sdlc/scripts/onboard.py check` exits 0, `python3 plugins/sdlc/scripts/tickets.py --root .sdlc check` exits 0, and `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors on the migrated tree.
 - The diff changes no released `CHANGELOG.md` section (only `## Unreleased` may change) and no sentence in `docs/specs/repo-onboarding/design.md` or `icm-layout.md` that describes the 1.0.21 layout as history; revert any such hunk `--rewrite-refs` made (T-0921's trial rewrote both). List every non-Markdown referrer the command reports and fix each by hand.
 - The diff changes no closed `.NNNN-*` ticket folder and no report body under `docs/reports/` (only a home contract named with `--path`).
 - `docs_check.py` 0 errors, `onboard.py check` all current or present, `tickets.py check` clean. `git ls-files docs/AGENTS.md docs/CLAUDE.md 'docs/**/AGENTS.md' 'docs/**/CLAUDE.md'` prints only the two files in `docs/reports/supervisor-live-run/`
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `git diff --check` is clean.
 
-## Deferred
-Parked 2026-12-02 by the conductor (overnight run): the design runs T8 only after the writer release (T-0920 to T-0931) is released and installed here. The installed plugin (`~/.claude/plugins/cache/nonoun/sdlc/`) has no `CONTEXT.md` support in `docs_check.py`, `onboard.py` or `tickets.py`, so migrating now breaks every session's docs checks. Needs the maintainer: cut the release, install it, then run this ticket.
-
-Dry run 2026-12-03 on a throwaway clone at `a49e6c19` (after T-0931): `migrate-context --dry-run --rewrite-refs` exit 0, no refusal, 17 folder moves, 16 Markdown referrers marked `rewrite` (including `CHANGELOG.md`, `docs/specs/repo-onboarding/design.md` and `icm-layout.md`, which the history-prose criterion must revert), 4 non-Markdown referrers (`docs_check.py`, `reorg.py`, `tickets.py`, `verify_scope.py`) to check by hand. It prints the minimum: every host on an sdlc plugin newer than 1.2.0 (corrected by T-0933: newer than 1.3.0).
