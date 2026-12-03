@@ -24,6 +24,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `sdlc`: `lanes.py finish` stops before committing when a lane holds new or changed host-loaded files at the repo root (`.mcp.json`, `.claude/**`, `.agents/**`, `.codex/**`, root `AGENTS.md` or `CLAUDE.md`) that the ticket's handoff does not name, and it names each path (T-0938).
 - `brand-design`: `scripts/corpus_upgrade.py` upgrades a corpus to the current layout from the version in its `00-meta/corpus.json` (none means the oldest). It is a dry run unless `--apply`, copies, verifies, then removes, writes the manifest last, and never touches the private layers. `corpus_migrate.py` names its own job (T-0936).
 - `brand-design`: a removal that fails during `corpus_upgrade.py --apply` exits 1 naming the path, leaves the manifest on the old layout, and a rerun finishes (T-0940).
+- `brand-design`: the private layers are `client-notes`, `private` and `notes` (with or without `NN-`) plus critic name maps; the bundled calibration corpus carries its version manifest; every documented `brand_stamp.py` call passes `--stage` (T-0941).
 
 ## [1.0.23] - 2026-12-03
 
