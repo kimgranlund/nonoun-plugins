@@ -17,6 +17,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `sdlc`: `migrate-context` refuses before writing anything when the root managed block was edited by hand and links a path the move removes, removes a `CLAUDE.md` symbolic link along with its pair, and reports each `CLAUDE.md` it keeps (T-0931).
 - `sdlc`: `roots.py` holds the one reader of the `## Folder contracts` declaration, and `onboard.py` and `tickets.py` both use it (T-0932).
 - `sdlc`: `migrate-context` names the real minimum: every host needs an sdlc plugin newer than 1.3.0, because 1.3.0 reads `CONTEXT.md` folders but rejects a declared `.sdlc` router and mailbox (T-0933).
+- `brand-design`: every `file-brand` stamp records the corpus maturity stage. `brand_stamp.py` takes a required `--stage 0..6`, which `file-brand` passes from its assessment, writes it as `corpus_stage` in `PROVENANCE.json`, and `verify` checks it (T-0934).
 
 ## [1.0.23] - 2026-12-03
 
