@@ -10,7 +10,9 @@ It keeps the corpus's naming convention; to convert flat <-> folder at the same 
 
 A real run (--apply) copies every planned file to its new path, verifies each copy byte for byte, removes the
 originals only when every copy verified, and writes the manifest last. A failed verify removes the copies and
-leaves the corpus and its manifest as they were. Private layers (critic name maps, the client-notes layer; the
+leaves the corpus and its manifest as they were. A removal that fails stops the run with a message naming the path
+and exit 1, the manifest stays on the old layout, and a re-run with --apply (once the cause is cleared) finishes:
+a planned path that already holds a byte-identical copy of its source counts as copied. Private layers (critic name maps, the client-notes layer; the
 `_is_private` rule in brand_corpus_mcp.py) are never listed, opened, copied, moved or removed: the upgrade
 leaves them where they are. Hidden entries (a leading dot, such as .git) and symlinks are not walked.
 
@@ -19,7 +21,7 @@ Usage:
   corpus-upgrade <corpus-dir> --apply       # perform it: copy, verify, remove, then write the manifest
   corpus-upgrade selftest
 Exit 0 = upgraded, already current, or a clean dry run; 1 = refused (mixed or empty corpus without a manifest,
-two or a malformed manifest, a layout newer than this kit, a planned path that exists) or a failed verify;
+two or a malformed manifest, a layout newer than this kit, a planned path that exists) or a failed verify or removal;
 2 = usage error.
 Stdlib only; Python 3.8+.
 """
@@ -65,8 +67,11 @@ STEPS = {
     0: ("add the 00-meta corpus manifest (no file moves)", _step_0_to_1),
 }
 
-# Test seams: the selftest swaps these to prove a failed copy aborts before any removal.
+# Test seams: the selftest swaps these to prove a failed copy aborts before any removal, and that a failed removal
+# is caught (_REMOVE_ERRORS set to () is the negative control: the OSError then escapes as a traceback).
 _copy = shutil.copy2
+_remove = os.remove
+_REMOVE_ERRORS = (OSError,)
 
 
 def _today():
@@ -145,8 +150,13 @@ def plan(corpus):
         steps.append((v, summary, moves))
     net = sorted((o, cur) for o, cur in origin.items() if o != cur)
     dsts = [d for _s, d in net]
+    src_of = {d: s for s, d in net}
     for d in dsts:
-        if dsts.count(d) > 1 or os.path.lexists(os.path.join(corpus, d)):
+        # A destination that already holds a byte-identical copy of its source is a half-finished run to resume.
+        resumable = (os.path.isfile(os.path.join(corpus, d)) and not os.path.islink(os.path.join(corpus, d))
+                     and os.path.isfile(os.path.join(corpus, src_of[d]))
+                     and _sha(os.path.join(corpus, src_of[d])) == _sha(os.path.join(corpus, d)))
+        if dsts.count(d) > 1 or (os.path.lexists(os.path.join(corpus, d)) and not resumable):
             return {"error": f"the upgrade would write {d}, which already exists or is planned twice; refused"}
     return {"version": version, "target": LAYOUT_VERSION, "convention": convention, "manifest": manifest,
             "steps": steps, "moves": net, "private": private}
@@ -224,9 +234,18 @@ def upgrade(corpus, apply=False, out=print):
         out(f"corpus-upgrade: FAILED: {len(bad)} cop(y/ies) did not verify ({', '.join(bad)}); the copies were "
             "removed and the corpus and its manifest are unchanged.")
         return 1
+    removed = 0
     for src, _dst in p["moves"]:
-        os.remove(os.path.join(corpus, src))
-        _prune_empty(corpus, src)
+        try:
+            _remove(os.path.join(corpus, src))
+            _prune_empty(corpus, src)
+        except _REMOVE_ERRORS as e:
+            left = len(p["moves"]) - removed
+            out(f"corpus-upgrade: FAILED: could not remove {e.filename or os.path.join(corpus, src)}: "
+                f"{e.strerror or e}; {removed} original(s) removed, {left} left, every copy is in place and the "
+                f"manifest is still layout {p['version']}. Clear the cause and re-run with --apply to finish.")
+            return 1
+        removed += 1
     path = os.path.join(corpus, rel)
     os.makedirs(os.path.dirname(path) or corpus, exist_ok=True)
     tmp = path + ".tmp"
@@ -245,7 +264,7 @@ def upgrade(corpus, apply=False, out=print):
 def selftest():
     import contextlib
     import tempfile
-    global LAYOUT_VERSION, STEPS, _copy, _is_private
+    global LAYOUT_VERSION, STEPS, _copy, _is_private, _remove, _REMOVE_ERRORS
     fails = []
     quiet = lambda *_: None
 
@@ -349,7 +368,7 @@ def selftest():
         return [(f, "09-review--" + f[len("08-evaluation--"):]) for f in sorted(files)
                 if f.startswith("08-evaluation--")]
 
-    real = (LAYOUT_VERSION, STEPS, _copy, _is_private)
+    real = (LAYOUT_VERSION, STEPS, _copy, _is_private, _remove, _REMOVE_ERRORS)
     try:
         LAYOUT_VERSION, STEPS = real[0] + 1, dict(real[1])
         STEPS[real[0]] = ("rename 08-evaluation to 09-review (test only)", rename_eval)
@@ -391,6 +410,66 @@ def selftest():
                     expect(rc == 1 and snap(d) == before,
                            f"negative control {conv}: a failed verify still changed the corpus or its manifest")
 
+        # A removal that fails: exit 1 naming the path, no traceback, manifest on the old layout, a rerun finishes.
+        for conv, old, new, _priv, _priv_moved in cases:
+            first = old.replace("audit-q1", "audit-q0")       # sorts first, so it is removed before the failure
+            first_new = new.replace("audit-q1", "audit-q0")
+            for with_manifest in (True, False):
+                with tempfile.TemporaryDirectory() as d:
+                    build(d, conv, manifest=with_manifest)
+                    with open(os.path.join(d, first), "w", encoding="utf-8") as fh:
+                        fh.write("content of the first file\n")
+                    before = snap(d)
+                    stuck = os.path.join(d, old)
+
+                    def stuck_remove(path):
+                        if path == stuck:
+                            raise PermissionError(13, "Permission denied", path)
+                        real[4](path)
+                    msgs = []
+                    _remove = stuck_remove
+                    try:
+                        rc = upgrade(d, apply=True, out=msgs.append)
+                    finally:
+                        _remove = real[4]
+                    mid = snap(d)
+                    expect(rc == 1 and any(stuck in m and "FAILED" in m for m in msgs),
+                           f"removal failure {conv}: not exit 1 with a message naming {old}: {rc} {msgs}")
+                    expect(first not in mid and mid.get(first_new) is not None and old in mid,
+                           f"removal failure {conv}: the fixture did not stop part way (first removed, stuck kept)")
+                    expect(mid.get(MANIFEST[conv]) == before.get(MANIFEST[conv]),
+                           f"removal failure {conv}: the manifest changed")
+                    expect(manifest_of(d, conv).get("layout_version") != LAYOUT_VERSION,
+                           f"removal failure {conv}: the manifest was raised to the new layout")
+                    rc2 = upgrade(d, apply=True, out=quiet)
+                    after = snap(d)
+                    expect(rc2 == 0 and manifest_of(d, conv).get("layout_version") == LAYOUT_VERSION
+                           and old not in after and first not in after
+                           and after.get(new) == before[old] and after.get(first_new) == before[first]
+                           and _LINT.lint_corpus(d) == [],
+                           f"removal failure {conv}: the rerun did not reach the new layout")
+
+                # Negative control: without the handling the same failure is a traceback (an uncaught OSError).
+                with tempfile.TemporaryDirectory() as d:
+                    build(d, conv, manifest=with_manifest)
+                    stuck = os.path.join(d, old)
+
+                    def stuck_remove2(path):
+                        if path == stuck:
+                            raise PermissionError(13, "Permission denied", path)
+                        real[4](path)
+                    _remove, _REMOVE_ERRORS = stuck_remove2, ()
+                    try:
+                        escaped = False
+                        try:
+                            upgrade(d, apply=True, out=quiet)
+                        except OSError:
+                            escaped = True
+                    finally:
+                        _remove, _REMOVE_ERRORS = real[4], real[5]
+                    expect(escaped, f"negative control {conv}: without the handling the failed removal did not "
+                           "raise, so the removal-failure case proves nothing")
+
         # Negative control: with the private-layer rule off, the same run does move the private file, so the
         # rule is what keeps it in place.
         for conv, _old, _new, priv, priv_moved in cases:
@@ -405,7 +484,7 @@ def selftest():
                        f"negative control {conv}: with the private rule off {priv} stayed, so the private check "
                        "proves nothing")
     finally:
-        LAYOUT_VERSION, STEPS, _copy, _is_private = real
+        LAYOUT_VERSION, STEPS, _copy, _is_private, _remove, _REMOVE_ERRORS = real
 
     if fails:
         sys.stderr.write("corpus-upgrade selftest: FAIL\n")
@@ -415,7 +494,8 @@ def selftest():
     print(f"corpus-upgrade selftest: OK (layout 0 without a manifest and layout {LAYOUT_VERSION} upgrade in both "
           "conventions; dry run writes nothing; refusals for a newer, malformed, doubled, mixed or empty corpus; a "
           "test-only layout step moves files byte for byte and leaves private layers in place; negative controls: a "
-          "failed verify changes nothing, and the private rule switched off does move a private file)")
+          "failed verify changes nothing, a failed removal exits 1 naming the path, leaves the manifest on the old "
+          "layout and a rerun finishes (without the handling it is a traceback), and the private rule switched off does move a private file)")
     return 0
 
 
