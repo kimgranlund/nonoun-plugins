@@ -73,7 +73,7 @@ Ticket lifecycle:
 
 - Evals: `../docs/work/evals/` holds the dated model and effort experiments and `table-lock.json`; read `../docs/work/evals/AGENTS.md` before changing a model or effort row in `plugins/sdlc-lite/scripts/run.sh` or `plugins/sdlc-lite/adapters/codex/models.json`.
 - Proposals: `../docs/work/proposals/` holds candidate changes that `proposals.py scan` mined from past runs; read `../docs/work/proposals/AGENTS.md` before scanning, accepting, rejecting, or promoting one.
-<!-- sdlc:managed:start v1 sha256:99fa1e2e0909 -->
+<!-- sdlc:managed:start v1 sha256:b2075d79a081 -->
 # Work records
 
 This folder holds SDLC `config`, this router, and the git-ignored `runtime/` and `messages/`. Tickets, task records, `docs/work/ROADMAP.md`, and `docs/work/NOTES.md` are in the work root `docs/work/`. `tickets.py roadmap` (also run by `new` and `close`) generates this block: do not edit inside it; change a ticket's `handoff.md` front matter and rerun `roadmap`. `docs/work/ROADMAP.md` lists every ticket in dependency order. Closed `.NNNN-*` folders are history: open one only when asked.
@@ -85,12 +85,12 @@ This folder holds SDLC `config`, this router, and the git-ignored `runtime/` and
 
 ## Stages
 
-- proposed: 3
+- proposed: 2
   - T-0924 ICM T8: Migrate this repo's docs/ (docs/work/0924-icm-t8-migrate-this-repo-s-docs)
-  - T-0935 brand-design: name the layers that never leave the maintainer face (docs/work/0935-brand-private-layers)
   - T-0936 brand-design: an upgrade command for a corpus on an older layout (docs/work/0936-brand-corpus-upgrade)
 - ready: 0
-- claimed: 1
+- claimed: 2
+  - T-0935 brand-design: name the layers that never leave the maintainer face (docs/work/0935-brand-private-layers), claimed by nonoun-author 2026-12-03
   - T-0937 brand-design: a corpus records its layout and kit version (docs/work/0937-brand-corpus-version), claimed by nonoun-author 2026-12-03, branch lane/T-0937-t0937
 - paused: 0
 - blocked: 1
