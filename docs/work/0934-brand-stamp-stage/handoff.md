@@ -29,3 +29,6 @@ router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ## Acceptance criteria
 - Every stamp form's `PROVENANCE.json` carries the stage as `corpus-architecture.md` defines it, and `brand_stamp.py` verify checks it; the selftest covers all four forms, with a negative control where a missing or wrong stage is rejected. If the stage cannot be derived from the corpus deterministically, stop as `blocked` and name the choice.
 - `python3 plugins/brand-design/scripts/brand_stamp.py selftest` (or the script's own test entry) exits 0; `python3 scripts/check-packaging.py` exits 0; `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
+
+## Deferred
+Parked 2026-12-03: the solo (`.sdlc/runtime/tasks/0934-brand-stamp-stage/0934-solo-L2.md`) found no deterministic stage rule; every row of `corpus-architecture.md:105-115` is a judgment. Open choice for the maintainer: (A) a required `--stage 0..6` that `file-brand` step 2 passes from its existing assessment (verify checks the shape), (B) a structural lower bound from which layers exist, which can overstate a corpus over an undecided `01` (the cardinal anti-pattern at `corpus-architecture.md:117`), or (C) A with B as a sanity floor.
