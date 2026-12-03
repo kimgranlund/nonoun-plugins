@@ -2,7 +2,7 @@
 id: T-0931
 title: "migrate-context: edited root block, symlinked CLAUDE.md, kept-stub report"
 type: bug             # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0921, T-0930]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -37,3 +37,15 @@ From `.sdlc/runtime/tasks/0921-icm-t5-onboard-py-migrate-context-copy-verify-r/v
 ## Acceptance criteria
 - `onboard.py selftest` has a gate per case above, each with a negative control that fails on today's behaviour.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `python3 scripts/check-packaging.py` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-02 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 10b4f20288bf
+- Changed: see commits
+- Commits: 3c4312f T-0931: migrate-context: edited root block, symlinked CLAUDE.md, kept-stub report; de6ae0b T-0931: record lane T-0931-t0931
+- Check: 1 `onboard.py selftest` has a gate per case, each with a negative control that fails on today's beh...: pass
+- Check: 2 `bash plugins/sdlc/scripts/check.sh --changed` exits 0: pass
+- Check: 3 `python3 scripts/check-packaging.py` exits 0: pass
+- Check: 4 `git diff --check` is clean: pass
+- Follow-up: note: the case 3 gate asserts the exact kept docs/guides/CLAUDE.md: .. -> notes.md
+- Follow-up: note: the legacy-bytes and undeclared-repo gates still pass in the... -> notes.md
