@@ -2,11 +2,12 @@
 id: T-0936
 title: "brand-design: an upgrade command for a corpus on an older layout"
 type: feature        # feature | bug | chore | spike | idea
-status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L3             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: [T-0937, T-0935, T-0939]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
+claimed_by: nonoun-author 2026-12-03
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
 
