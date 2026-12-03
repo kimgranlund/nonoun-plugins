@@ -38,3 +38,5 @@ Build row T8 of the Full ICM migration: Migrate this repo's `docs/`.
 
 ## Deferred
 Parked 2026-12-02 by the conductor (overnight run): the design runs T8 only after the writer release (T-0920 to T-0931) is released and installed here. The installed plugin (`~/.claude/plugins/cache/nonoun/sdlc/`) has no `CONTEXT.md` support in `docs_check.py`, `onboard.py` or `tickets.py`, so migrating now breaks every session's docs checks. Needs the maintainer: cut the release, install it, then run this ticket.
+
+Dry run 2026-12-03 on a throwaway clone at `a49e6c19` (after T-0931): `migrate-context --dry-run --rewrite-refs` exit 0, no refusal, 17 folder moves, 16 Markdown referrers marked `rewrite` (including `CHANGELOG.md`, `docs/specs/repo-onboarding/design.md` and `icm-layout.md`, which the history-prose criterion must revert), 4 non-Markdown referrers (`docs_check.py`, `reorg.py`, `tickets.py`, `verify_scope.py`) to check by hand. It prints the minimum: every host on an sdlc plugin newer than 1.2.0.
