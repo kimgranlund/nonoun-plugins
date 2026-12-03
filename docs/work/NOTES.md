@@ -1350,3 +1350,8 @@
 ## T-0939: brand-design: the corpus MCP never serves the private layers (2026-12-03)
 
 - note: brand_corpus_mcp.py `_is_private` now lowercases the name, so brand_stamp.py also skips `.NAME-MAP.md` style names (stricter than before, consistent with the intent).
+
+## T-0938: lanes.py finish: refuse to land files outside the ticket's scope at the repo root (2026-12-03)
+
+- decide: plugins/sdlc/scripts/lanes.py:1504-1512: the `--no-ticket` (ticketless) finish path returns before the new guard, so a live lane can still land stray host-loaded root files; the ticket scope (handoff scope lines) does not cover it.
+- decide: plugins/sdlc/scripts/lanes.py:1370: a path counts as named when the handoff mentions it anywhere, including a Repro or Context line, so a handoff that merely quotes `.mcp.json` as an example would permit it; matches the stated "unless the handoff lists it" rule.

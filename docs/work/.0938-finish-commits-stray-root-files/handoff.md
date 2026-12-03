@@ -2,7 +2,7 @@
 id: T-0938
 title: "lanes.py finish: refuse to land files outside the ticket's scope at the repo root"
 type: bug             # feature | bug | chore | spike | idea
-status: claimed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -35,3 +35,13 @@ On 2026-12-03 a role ran `brand_stamp.py project` inside the T-0934 lane with th
 ## Acceptance criteria
 - A `lanes.py` selftest case: a lane with an unexpected `.mcp.json` stops `finish` with the path named; the same lane whose handoff names the file lands; a negative control shows today's behaviour committing it.
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
+
+## Outcome
+
+2026-12-03 · lane: solo L2 · verdict: closed by reason (delivered by the solo agent (level L2); one independent batched verifier passed before the merge; gate: full) · verifier: verifier-L2 (sonnet) · base: 5164dadc625e
+- Changed: see commits
+- Commits: dd0f576 T-0938: lanes.py finish: refuse to land files outside the ticket's scope at the repo root; 78beb71 T-0938: record lane T-0938-t0938
+- Check: 1 lanes.py selftest case (unexpected .mcp.json stops finish naming the path; handoff naming it land...: pass
+- Check: 2 `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` clean: pass
+- Follow-up: decide: plugins/sdlc/scripts/lanes.py:1504-1512: the --no-ticket ticketless... -> notes.md
+- Follow-up: decide: plugins/sdlc/scripts/lanes.py:1370: a path counts as named when the... -> notes.md
