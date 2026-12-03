@@ -6,14 +6,6 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ### Added
 
-- `brand-design`: every `file-brand` stamp (plugin, skill, mcp, project) writes `PROVENANCE.json`: `authored_by` (`brand-design` and its version), `stamped_with` (form and flags) and `stamped_at`. The stamp stays self-contained and otherwise byte-identical; `verify` requires a well-formed record (T-0915).
-- `context`: new `council-system` skill for authoring a council system: intake, seats, the roster as data, protocols, convergence, dissent, the trust boundary, enforcement, calibration, hosts and workflows, with roster and council templates (T-0912).
-- Design: `docs/specs/repo-onboarding/icm-layout.md` plans the move to Full ICM folder contracts (one root entry, `CONTEXT.md` per hub and working folder, plugin roots excepted) without breaking repos onboarded with 1.0.21 (T-0913).
-- `context`: new `corpus-kit` kit-authoring skill for plugins that build, evaluate and export a managed corpus: intake, the corpus model, the kit's jobs, the result home, stamping with provenance, hosts, upgrades and a review checklist. Run over `brand-design` at `v1.0.20`, the checklist flags the four defects found by hand in T-0900, T-0903, T-0910 and T-0915 (T-0916).
-- `context`: `context-system`'s `entry-files.md` states the Full ICM folder-contract rule once: one root entry, a `CONTEXT.md` per working and hub folder, no nested entry files except plugin roots, and a route row to every `CONTEXT.md`, since neither Claude Code nor Codex loads one on its own. `icm-architect` cites it (T-0914).
-- `context` and `dev-tools`: the skill-internal notes of `context-fog-of-war` and `closed-loop-run` are `CONTEXT.md` files, so no shipped skill folder holds an `AGENTS.md` (T-0927).
-- `context`: `context-fog-of-war` counts a `CONTEXT.md` folder contract as guidance in its static audit and its routing diagnostics (T-0928).
-- `sdlc`: readers accept a `CONTEXT.md` folder contract beside the 1.0.21 `AGENTS.md` + `CLAUDE.md` pair, and nothing new is written yet: `docs_check.py` and the entry-name tuples in `inventory.py`, `reorg.py`, `evals.py` and `check_links.py` (T-0917), `onboard.py check` (T-0918), and skill routes, lane owners, Read first and lane guidance in `steps.py`, `dispatch.py` and the planner and ui-designer agents (T-0919). Repos on the old layout report the same findings as before.
 - `sdlc`: in a repo whose `docs/layout.md` declares `## Folder contracts` with `CONTEXT.md`, `tickets.py` writes the work root's `CONTEXT.md` and leaves an existing `AGENTS.md` + `CLAUDE.md` pair in place; other repos are unchanged (T-0922).
 - `sdlc`: `onboard.py` ships a v2 folder-contract template set. A repo whose `docs/layout.md` declares `## Folder contracts` gets a root block linking `docs/CONTEXT.md` and a `CONTEXT.md` per home, and `setup --init` declares new repos. An undeclared repo renders the 1.0.21 files byte for byte, even when it holds a `docs/CONTEXT.md` (T-0920).
 - `sdlc`: in a declared repo the `.sdlc` router is `.sdlc/CONTEXT.md` and new tickets carry `router: .sdlc/CONTEXT.md`. A permanent forwarding `.sdlc/AGENTS.md` keeps old handoffs resolving, and they are never rewritten. `roots.py` holds the one reader of the declaration. Undeclared repos are unchanged (T-0925).
@@ -24,6 +16,21 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `sdlc`: switching a repo to folder contracts carries hand-written text from `.sdlc/AGENTS.md` into `.sdlc/CONTEXT.md` byte for byte, reports legacy topic, mailbox and supervisor pairs, and stamps an expiry notice with the protocol file that exists. Shipped text names the file each layout uses (T-0930).
 - `sdlc`: `migrate-context` refuses before writing anything when the root managed block was edited by hand and links a path the move removes, removes a `CLAUDE.md` symbolic link along with its pair, and reports each `CLAUDE.md` it keeps (T-0931).
 - `sdlc`: `roots.py` holds the one reader of the `## Folder contracts` declaration, and `onboard.py` and `tickets.py` both use it (T-0932).
+
+## [1.0.23] - 2026-12-03
+
+Report: [docs/reports/2026-12-03-release-1-0-23.md](docs/reports/2026-12-03-release-1-0-23.md). Marketplace release: `sdlc` 1.3.0, `context` 0.9.0, `dev-tools` 0.1.3 and `brand-design` 0.14.0; `design` 0.10.2 and `rsi` 0.2.9 are unchanged.
+
+### Added
+
+- `brand-design`: every `file-brand` stamp (plugin, skill, mcp, project) writes `PROVENANCE.json`: `authored_by` (`brand-design` and its version), `stamped_with` (form and flags) and `stamped_at`. The stamp stays self-contained and otherwise byte-identical; `verify` requires a well-formed record (T-0915).
+- `context`: new `council-system` skill for authoring a council system: intake, seats, the roster as data, protocols, convergence, dissent, the trust boundary, enforcement, calibration, hosts and workflows, with roster and council templates (T-0912).
+- Design: `docs/specs/repo-onboarding/icm-layout.md` plans the move to Full ICM folder contracts (one root entry, `CONTEXT.md` per hub and working folder, plugin roots excepted) without breaking repos onboarded with 1.0.21 (T-0913).
+- `context`: new `corpus-kit` kit-authoring skill for plugins that build, evaluate and export a managed corpus: intake, the corpus model, the kit's jobs, the result home, stamping with provenance, hosts, upgrades and a review checklist. Run over `brand-design` at `v1.0.20`, the checklist flags the four defects found by hand in T-0900, T-0903, T-0910 and T-0915 (T-0916).
+- `context`: `context-system`'s `entry-files.md` states the Full ICM folder-contract rule once: one root entry, a `CONTEXT.md` per working and hub folder, no nested entry files except plugin roots, and a route row to every `CONTEXT.md`, since neither Claude Code nor Codex loads one on its own. `icm-architect` cites it (T-0914).
+- `context` and `dev-tools`: the skill-internal notes of `context-fog-of-war` and `closed-loop-run` are `CONTEXT.md` files, so no shipped skill folder holds an `AGENTS.md` (T-0927).
+- `context`: `context-fog-of-war` counts a `CONTEXT.md` folder contract as guidance in its static audit and its routing diagnostics (T-0928).
+- `sdlc`: readers accept a `CONTEXT.md` folder contract beside the 1.0.21 `AGENTS.md` + `CLAUDE.md` pair, and nothing new is written yet: `docs_check.py` and the entry-name tuples in `inventory.py`, `reorg.py`, `evals.py` and `check_links.py` (T-0917), `onboard.py check` (T-0918), and skill routes, lane owners, Read first and lane guidance in `steps.py`, `dispatch.py` and the planner and ui-designer agents (T-0919). Repos on the old layout report the same findings as before.
 
 ## [1.0.22] - 2026-12-02
 
@@ -277,8 +284,6 @@ Report: [docs/reports/2026-10-31-release-1-0-4.md](docs/reports/2026-10-31-relea
 
 - `context` 0.5.1: `progressive-context` reads less. It starts from the task and its authoritative context, opens a reference only for an unresolved context mechanism, and treats evaluation, semantic handoff and the gap-analysis template as optional when local checks or formats suffice (T-0830).
 
-
-
 Report: [docs/reports/2026-10-31-release-1-0-3.md](docs/reports/2026-10-31-release-1-0-3.md). Marketplace release: `context` 0.5.0; `sdlc` stays 1.0.2, `design` 0.2.0 and `dev-tools` 0.1.0 are unchanged. 2 tickets (T-0828, T-0829).
 
 ### Added
@@ -289,15 +294,11 @@ Report: [docs/reports/2026-10-31-release-1-0-3.md](docs/reports/2026-10-31-relea
 
 - `context` 0.5.0: `progressive-context` is the rewrite for designing context systems (traversal, tier model, review rubric, semantic handoff, evaluation, schemas, scripts and tests); the earlier capability-contract guide and six other references stay linked (T-0829). Details in `plugins/context/CHANGELOG.md`.
 
-
-
 Report: [docs/reports/2026-10-30-release-1-0-2.md](docs/reports/2026-10-30-release-1-0-2.md). `sdlc` 1.0.2; `context`, `design` and `dev-tools` are unchanged. 1 ticket (T-0827).
 
 ### Changed
 
 - The live session agent picks a branch and a checkout when it is alone in a repository: it works on `live/<slug>` when the repository lands through pull requests (main tracks a remote and `.sdlc/config` has no `lane_landing: local`) or the user asks, gives a second parallel task its own lane, and closes a merged branch or lane. Its gate rule now names `${CLAUDE_PLUGIN_ROOT}/scripts/gate_lock.py` (T-0827).
-
-
 
 Report: [docs/reports/2026-10-30-release-1-0-1.md](docs/reports/2026-10-30-release-1-0-1.md). `sdlc` 1.0.1, `context` 0.4.0, `design` 0.2.0; `dev-tools` is unchanged. 4 tickets: a cross-harness plugin standard (T-0823) and three skill imports from the MacBook working copies (T-0824 to T-0826).
 
@@ -310,8 +311,6 @@ Report: [docs/reports/2026-10-30-release-1-0-1.md](docs/reports/2026-10-30-relea
 ### Changed
 
 - `sdlc` 1.0.1: repository links point at `kimgranlund/nonoun-plugins`, and the maintainer agent is `nonoun-author`. No behavior change.
-
-
 
 Report: [docs/reports/2026-10-30-release-1-0-0.md](docs/reports/2026-10-30-release-1-0-0.md). 10 tickets, T-0813 to T-0822: three session modes (factory, hybrid, live), the onboarding defaults that select them, and the rename to `sdlc` in marketplace `nonoun` in one clean break (T-0819). No aliases: the old names stop working.
 
