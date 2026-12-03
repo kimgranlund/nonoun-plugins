@@ -20,6 +20,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `brand-design`: every `file-brand` stamp records the corpus maturity stage. `brand_stamp.py` takes a required `--stage 0..6`, which `file-brand` passes from its assessment, writes it as `corpus_stage` in `PROVENANCE.json`, and `verify` checks it (T-0934).
 - `brand-design`: a corpus records its layout and kit version in `00-meta/corpus.json`, written by `brand_lint.py corpus-init` when a corpus is scaffolded and checked by `brand_lint.py` (T-0937).
 - `brand-design`: critic name maps (`.name-map*`) and the `client-notes` layer never leave the maintainer face: `brand_stamp.py` skips them in every form, names each on stderr, and `verify` fails a stamp that holds one (T-0935).
+- `brand-design`: the corpus MCP server never lists, searches or reads the private layers. The rule lives once in `brand_corpus_mcp.py`, and `brand_stamp.py` imports it (T-0939).
 
 ## [1.0.23] - 2026-12-03
 
