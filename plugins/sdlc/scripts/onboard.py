@@ -90,7 +90,6 @@ FROZEN_FORM = re.compile(r'^\s*[-*+]\s+' + TICKED + r'\s*$')
 DECIDE_FORM = re.compile(r'^\s*(\d+)\.\s+(.*\?)\s+yes\s*->\s*`([^`]+)`\s*$')
 LEVEL_FORM = re.compile(r'^\s*[-*+]\s+`([A-Z]+-\d+[a-z]?)`\s+(error|warning)\s*$')
 CAP_FORM = re.compile(r'^\s*[-*+]\s+`([A-Z]+-\d+[a-z]?)`\s+(\d+)\s*$')
-CONTRACT_FORM = re.compile(r'^\s*[-*+]\s+(`?)CONTEXT\.md\1\s*$')
 OTHERWISE_FORM = re.compile(r'^\s*otherwise\s*->\s*`([^`]+)`\s*$')
 TABLE_SPLIT = re.compile(r'(?<!\\)\|')
 SEPARATOR_CELL = re.compile(r'^:?-{3,}:?$')
@@ -151,6 +150,7 @@ def _cells(line):
 def _parse_layout_text(text, path, skip=frozenset(), docs=True):
     """docs=False reads a layout for another tree (.sdlc): kinds are free text and the required
     ## Homes and ## Frozen paths sections and the home cross-check do not apply."""
+    import roots  # function-local, as the other roots uses here
     homes, frozen, legacy, levels, grandfathered, caps, contracts = {}, [], [], {}, [], {}, []
     kinds, decide = {}, []
     otherwise = None
@@ -234,12 +234,8 @@ def _parse_layout_text(text, path, skip=frozenset(), docs=True):
             levels[m.group(1)] = m.group(2)
             continue
         if section == FOLDER_CONTRACTS:
-            if not CONTRACT_FORM.match(line):
-                if 'contracts-form' in skip:
-                    continue
+            if roots.contract_line_name(line) != CONTRACT and 'contracts-form' not in skip:
                 raise LayoutError(path, n, 'list line under %r is not - %s' % (FOLDER_CONTRACTS, CONTRACT))
-            if CONTRACT not in contracts:
-                contracts.append(CONTRACT)
             continue
         if section == CAPS:
             m = CAP_FORM.match(line)
@@ -280,6 +276,9 @@ def _parse_layout_text(text, path, skip=frozenset(), docs=True):
                     raise LayoutError(path, ln, 'row id %r under %r is not a home listed under %r' % (rid, KINDS, HOMES))
     if DECIDE in seen and otherwise is None and 'decide-form' not in skip:
         raise LayoutError(path, max(n, 1), '%r has no otherwise line' % DECIDE)
+    # the declaration is read by roots (T-0932), the one reader of the section, on the text outside code fences
+    if roots.contracts_declared_text('\n'.join(line for line, fenced in scan_lines(text) if not fenced)):
+        contracts.append(CONTRACT)
     return Layout(homes, frozen, kinds, tuple(decide) + ((('otherwise', otherwise),) if otherwise else ()), legacy,
                   levels, grandfathered, caps, tuple(contracts))
 

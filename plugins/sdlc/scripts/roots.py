@@ -61,20 +61,35 @@ def parse(config_text):
     return Config(tuple(work), tuple(troot), tuple(layout))
 
 
+def contract_line_name(line):
+    """The file name a `## Folder contracts` list line names (bullet and backticks stripped), or None when the
+    line is no list line. The one line-level reader: onboard's layout parser reads its list lines through it."""
+    if line.lstrip()[:1] not in ('-', '*', '+'):
+        return None
+    return line.strip().strip('-*+ \t').strip('`')
+
+
+def contracts_declared_text(text):
+    """True when layout text declares the full ICM form (T-0922, T-0925, T-0932): a `## Folder contracts` section
+    listing `- CONTEXT.md` (backticks allowed). The one text-level reader: contracts_declared reads a file through
+    it and onboard's layout parser reads the declaration from it, so the two cannot drift."""
+    section = False
+    for line in text.splitlines():
+        if line.startswith('#'):
+            section = bool(FOLDER_CONTRACTS_RE.fullmatch(line.rstrip()))
+        elif section and contract_line_name(line) == CONTRACT:
+            return True
+    return False
+
+
 def contracts_declared(top):
-    """True when <top>/docs/layout.md declares the full ICM form (T-0922, T-0925): a `## Folder contracts` section
-    listing `- CONTEXT.md` (backticks allowed). False when the file or the line is missing, so an undeclared repo
-    keeps the legacy AGENTS.md and CLAUDE.md pair. tickets.folder_contracts_declared reads through this."""
+    """True when <top>/docs/layout.md declares the full ICM form (T-0922, T-0925): contracts_declared_text of the
+    file. False when the file is missing, so an undeclared repo keeps the legacy AGENTS.md and CLAUDE.md pair.
+    tickets.folder_contracts_declared reads through this."""
     path = pathlib.Path(top) / LAYOUT_PATH
     if not path.is_file():
         return False
-    section = False
-    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
-        if line.startswith('#'):
-            section = bool(FOLDER_CONTRACTS_RE.fullmatch(line.rstrip()))
-        elif section and line.strip().strip('-* \t').strip('`') == CONTRACT and line.lstrip()[:1] in '-*':
-            return True
-    return False
+    return contracts_declared_text(path.read_text(encoding='utf-8', errors='replace'))
 
 
 def read_config(state):
@@ -272,6 +287,21 @@ def selftest():
             (top / LAYOUT_PATH).write_text(layout, encoding='utf-8')
             got = resolve(state, 'work_root: docs/work\n').router
             need(got == state / want, f'router {got} for layout {layout!r}')
+        # T-0932: the file reader and onboard's layout parser read the declaration through one text reader and agree
+        import onboard
+        base = '## Homes\n- `specs/`\n## Frozen paths\n'
+        for layout, want in ((base + '## Folder contracts\n- CONTEXT.md\n', True),
+                             (base, False),
+                             (base + '## Folder contracts\n- `CONTEXT.md`\n', True),
+                             (base + '## Folder contracts\n- AGENTS.md\n', False)):
+            (top / LAYOUT_PATH).write_text(layout, encoding='utf-8')
+            try:
+                theirs = onboard.declared(onboard.parse_layout(str(top / LAYOUT_PATH)))
+            except onboard.LayoutError:
+                theirs = False  # a list line naming another file is refused by onboard
+            need(contracts_declared(top) == want == contracts_declared_text(layout) == theirs,
+                 f'declaration readers disagree on {layout!r}: want {want}, file {contracts_declared(top)}, '
+                 f'onboard {theirs}')
         (top / LAYOUT_PATH).unlink()
         need(resolve(state, 'work_root: docs/work\n').router == state / 'AGENTS.md', 'no docs/layout.md: AGENTS.md')
         need(resolve(state, 'work_root: docs/work/  # moved\nlayout: flat\n') == r, 'trailing slash, comment, flat')
