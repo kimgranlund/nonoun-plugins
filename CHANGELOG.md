@@ -23,6 +23,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `sdlc`: the onboard skill and the factory agent carry the folder-contract standing authorization: the factory keeps an onboarded repo's entries current, but never runs `migrate-context` itself: migration goes to the maintainer. The skill says what `setup --init` writes in a new repo (T-0923).
 - `sdlc`: switching a repo to folder contracts carries hand-written text from `.sdlc/AGENTS.md` into `.sdlc/CONTEXT.md` byte for byte, reports legacy topic, mailbox and supervisor pairs, and stamps an expiry notice with the protocol file that exists. Shipped text names the file each layout uses (T-0930).
 - `sdlc`: `migrate-context` refuses before writing anything when the root managed block was edited by hand and links a path the move removes, removes a `CLAUDE.md` symbolic link along with its pair, and reports each `CLAUDE.md` it keeps (T-0931).
+- `sdlc`: `roots.py` holds the one reader of the `## Folder contracts` declaration, and `onboard.py` and `tickets.py` both use it (T-0932).
 
 ## [1.0.22] - 2026-12-02
 
