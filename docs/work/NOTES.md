@@ -1324,3 +1324,7 @@
 
 - note: the case 3 gate asserts the exact `kept docs/guides/CLAUDE.md: ...` stderr line, as the handoff's Expected asks.
 - note: the `legacy-bytes` and undeclared-repo gates still pass in the selftest, so undeclared repos keep their 1.0.21 bytes.
+
+## T-0932: onboard.py reads the folder-contracts declaration through roots.py (2026-12-02)
+
+- note: plugins/sdlc/scripts/onboard.py:391 `declared(layout)` still tests `CONTRACT in layout.contracts`; the declaration comes from roots via `_parse_layout_text`, so it is one reader, but the criterion wording "onboard.declared calls it" holds only indirectly.
