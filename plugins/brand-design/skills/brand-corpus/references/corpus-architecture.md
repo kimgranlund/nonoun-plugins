@@ -193,6 +193,28 @@ The flat ⟷ folder migration is mechanical, so it's a tool, not a chore. `pytho
 
 A new corpus is the manifest above instantiated in the chosen shape — flat: one `NN-layer--name.md` per row; folder: `NN-layer/name.md`. Pick by today's destination, not forever: `corpus_migrate.py` converts between them at any time.
 
+### The corpus manifest (`00-meta`)
+
+Every corpus records its layout and the kit that created it in one small JSON file in a `00-meta` layer: `00-meta/corpus.json` in the folder convention, `00-meta--corpus.json` in the flat one. It is metadata, not a brand document: no layer above reads it, it is not scored, and the Markdown tools (the MCP, `corpus_provenance.py`, `corpus_migrate.py`, the site viewer) skip it.
+
+```json
+{
+  "layout_version": 1,
+  "convention": "folder",
+  "kit": {"plugin": "brand-design", "version": "0.14.0"},
+  "created": "2026-12-03"
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `layout_version` | The corpus layout this kit wrote (positive integer; the layer set and naming rules on this page are layout 1). An upgrade tool reads it to tell an older corpus apart. |
+| `convention` | `flat` or `folder`; must match where the manifest sits. |
+| `kit` | `plugin` (`brand-design`) and `version`, the kit version from its `plugin.json` when the corpus was created. |
+| `created` | UTC date the manifest was written. |
+
+Write it when a corpus is created: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_lint.py" corpus-init <corpus> --convention {flat|folder}`. It keeps an existing manifest and never overwrites it. Check it with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_lint.py" --corpus <corpus>`: a missing manifest (`CORPUS-MANIFEST-MISSING`) or a malformed one (`CORPUS-MANIFEST-MALFORMED`: bad JSON, a missing or mistyped field, two manifests, or a `convention` that disagrees with its path) is a finding and exits 1. The kit version is checked for shape only, so a corpus created by an older kit still passes. `corpus_migrate.py` does not move the manifest; after a migration, re-create it in the new convention.
+
 ### 4 · Audit checklist → `08-evaluation`
 
 The completeness audit that feeds `08-evaluation` — score each item, and the failures are the remediation list:

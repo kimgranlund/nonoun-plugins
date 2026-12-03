@@ -41,6 +41,13 @@ Target corpus dir: `$ARGUMENTS` (default `./brand-corpus`, the same default `mak
    Give each page a frontmatter `title:` (else its first `# H1` is used). Add `<corpus>/README.md`
    whose H1 is the brand name — it becomes the site title + home hero. Keep the corpus root clean
    Markdown, browsable and diffable on its own — no app files mixed in.
+
+   A new corpus also gets its manifest, `00-meta/corpus.json`, which records its layout and kit
+   version (an existing one is kept), and the check must then exit 0:
+   ```sh
+   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_lint.py" corpus-init "<corpus>" --convention folder
+   python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_lint.py" --corpus "<corpus>"
+   ```
 4. **Generate the viewer**, in one command:
    ```sh
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/build_sitemap.py" --init "<corpus>"
