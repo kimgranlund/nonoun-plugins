@@ -24,5 +24,5 @@ One reader of the `## Folder contracts` declaration: `onboard.py` calls `roots.c
 - Behaviour unchanged: same accepted shapes (`- CONTEXT.md`, backticks allowed) and same rejection of other file names. No CHANGELOG edits.
 
 ## Acceptance criteria
-- `grep -n 'def declared' plugins/sdlc/scripts/onboard.py` shows it delegates to `roots.contracts_declared`; `onboard.py selftest` and `roots.py selftest` exit 0, and the existing negative for a `## Folder contracts` line naming another file still rejects.
+- (Replan 1, conductor, 2026-12-03: `roots.contracts_declared(top)` reads from disk, but `onboard.py` also tests layout text not yet written, `onboard.py:1866`.) `roots.py` has one text-level reader of the `## Folder contracts` section, `contracts_declared_text(text)`. `roots.contracts_declared(top)` reads the file and calls it, and `onboard.declared` calls it on the layout text. `onboard.py` keeps no parsing of that section's names of its own. `onboard.py selftest` and `roots.py selftest` exit 0, the existing negative for a `## Folder contracts` line naming another file still rejects, and a new `roots.py` selftest case shows that both entry points agree on 4 layouts (declared, undeclared, backticked, other file name).
 - `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
