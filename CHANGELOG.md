@@ -19,6 +19,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `sdlc`: `migrate-context` names the real minimum: every host needs an sdlc plugin newer than 1.3.0, because 1.3.0 reads `CONTEXT.md` folders but rejects a declared `.sdlc` router and mailbox (T-0933).
 - `brand-design`: every `file-brand` stamp records the corpus maturity stage. `brand_stamp.py` takes a required `--stage 0..6`, which `file-brand` passes from its assessment, writes it as `corpus_stage` in `PROVENANCE.json`, and `verify` checks it (T-0934).
 - `brand-design`: a corpus records its layout and kit version in `00-meta/corpus.json`, written by `brand_lint.py corpus-init` when a corpus is scaffolded and checked by `brand_lint.py` (T-0937).
+- `brand-design`: critic name maps (`.name-map*`) and the `client-notes` layer never leave the maintainer face: `brand_stamp.py` skips them in every form, names each on stderr, and `verify` fails a stamp that holds one (T-0935).
 
 ## [1.0.23] - 2026-12-03
 
