@@ -2,7 +2,7 @@
 
 Lookup material: runner, hook and host references. Read the file for the component you are changing.
 
-<!-- sdlc:managed:start v1 sha256:cebfe76c9a65 -->
+<!-- sdlc:managed:start v2 sha256:cebfe76c9a65 -->
 ## Contents
 
 - [claude-hooks.md](claude-hooks.md)

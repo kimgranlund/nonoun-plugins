@@ -136,3 +136,7 @@ otherwise -> `other/`
 ## Levels
 
 - `D-13` error
+
+## Folder contracts
+
+- CONTEXT.md

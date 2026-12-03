@@ -2,7 +2,7 @@
 
 The SDLC lane design, cost control, pillars, fleet config, solo lane contract and the gate lock admission design (for review) and the plan-verification design (built). Read for how lanes are chosen and how cost is controlled; the unbuilt sub-agent mode is in `planning/sdlc/`.
 
-<!-- sdlc:managed:start v1 sha256:3150b335b21a -->
+<!-- sdlc:managed:start v2 sha256:3150b335b21a -->
 ## Contents
 
 - [README.md](README.md)

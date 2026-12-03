@@ -1,7 +1,7 @@
 # new-skills
 
 Build briefs for new skills, one per skill. Read the brief named by the ticket that builds it.
-<!-- sdlc:managed:start v1 sha256:bcbdaf6e5350 -->
+<!-- sdlc:managed:start v2 sha256:bcbdaf6e5350 -->
 ## Contents
 
 - [classify-and-resolve.md](classify-and-resolve.md)

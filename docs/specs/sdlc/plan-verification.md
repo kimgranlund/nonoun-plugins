@@ -99,7 +99,7 @@ The shared reference makes each later use a read of one path and no copy.
 | `plugins/sdlc/scripts/check.py` | New item 48 and its docstring entry: plan-verification names `references/outcome-block.md`; plan-goal names `plan-verification`; no `harness:` reference; routed from the entry skill; each phrase removed is flagged. Item 31 stays for the three block-returning skills |
 | `plugins/sdlc/skills/sdlc/SKILL.md` | One routing row: capture an outcome, rubric and KPI before a plan, to plan-verification |
 | `docs/README.md` | One row for this design, then marked built |
-| `docs/specs/sdlc/README.md` and the managed block of `docs/specs/sdlc/AGENTS.md` | List this document; regenerate the block with `onboard.py` rather than hand edit |
+| `docs/specs/sdlc/README.md` and the managed block of `docs/specs/sdlc/CONTEXT.md` | List this document; regenerate the block with `onboard.py` rather than hand edit |
 | `docs/specs/sdlc/plan-verification.md` | The status line moves from design to built, with the build commit |
 
 Not changed: models and efforts, `docs_check.py`, the role agents, `tickets.py`, the fanout and loop skills, any version number (the release owner bumps it).
