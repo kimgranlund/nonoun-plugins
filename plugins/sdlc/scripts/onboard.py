@@ -1515,7 +1515,10 @@ def run_check(root, impl=None, out=None, err=None, resolver=None, warner=None):
 # `## Folder contracts` / `- CONTEXT.md` in docs/layout.md and refresh the managed blocks. Folders run deepest first,
 # so a hub's fresh block links child contracts that exist. Every step is safe to rerun: a CONTEXT.md left beside its
 # AGENTS.md is verified, not rewritten, and the declaration and the refresh run on every --apply.
-DUAL_READ_AFTER = '1.2.0'  # the last sdlc plugin version (plugin.json) whose readers reject CONTEXT.md
+# The last sdlc plugin version (plugin.json) that cannot read what the writer half leaves. 1.3.0 (release 1.0.23)
+# reads CONTEXT.md folders but not a declared `.sdlc` router or mailbox (its messages.py list rejects a declared
+# mailbox), so the minimum names 1.3.0, not 1.2.0 (T-0933).
+DUAL_READ_AFTER = '1.3.0'
 MIN_VERSION_LINE = ('minimum: every host working this repository runs an sdlc plugin newer than %s (plugin.json '
                     'version), whose readers accept CONTEXT.md; an older host fails docs_check.py after the move'
                     % DUAL_READ_AFTER)
@@ -3410,6 +3413,8 @@ def gate_migrate_context(run):
                          'referrer docs/reports/2026-01-02-b.md (1): write-once', 'skip docs/work/0001-demo: work record',
                          'skip docs/reports/2026-01-01-a: report evidence', 'skip docs/reports: frozen path'):
                 expect(want in out, 'the dry run does not print %r: %s' % (want, out))
+            expect('minimum: every host working this repository runs an sdlc plugin newer than 1.3.0 ' in out,
+                   'the dry run minimum line does not name 1.3.0: %s' % out)
         # Step 4: --apply with --rewrite-refs.
         with _copy_of(base) as root:
             kept = {p: _text(root, p) for p in ['docs/reports/AGENTS.md', 'docs/reports/CLAUDE.md',
