@@ -10,6 +10,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | T-0935 | [0935-brand-private-layers](0935-brand-private-layers/handoff.md) | brand-design: name the layers that never leave the maintainer face | feature | L2 | P2 | T-0934 | 🟡 claimed (branch lane/T-0935-t0935) |
 | T-0937 | [0937-brand-corpus-version](0937-brand-corpus-version/handoff.md) | brand-design: a corpus records its layout and kit version | feature | L2 | P2 | none | 🟡 claimed (branch lane/T-0937-t0937) |
 | T-0936 | [0936-brand-corpus-upgrade](0936-brand-corpus-upgrade/handoff.md) | brand-design: an upgrade command for a corpus on an older layout | feature | L3 | P2 | T-0937, T-0935 | ⏳ proposed |
+| T-0938 | [0938-finish-commits-stray-root-files](0938-finish-commits-stray-root-files/handoff.md) | lanes.py finish: refuse to land files outside the ticket's scope at the repo root | bug | L2 | P2 | none | ⏳ proposed |
 
 Closed: 895 done, 30 dropped (git log or .NNNN-* folders)
 
