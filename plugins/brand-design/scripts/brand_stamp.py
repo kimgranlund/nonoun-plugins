@@ -11,10 +11,12 @@ repo that already holds the corpus:
   project  <repo_root>/.claude/…            the corpus repo itself, stamped as its own Claude-ready seat
 
 Usage:
-  brand-stamp plugin  <corpus_dir> --name <brand> -o <out_dir> [--linked] [--version V]
-  brand-stamp skill   <corpus_dir> --name <brand> -o <out_dir>
-  brand-stamp mcp     <corpus_dir> --name <brand> -o <out_dir> [--linked]
-  brand-stamp project <corpus_dir> --name <brand> [--repo-root R] [--snapshot]
+  brand-stamp plugin  <corpus_dir> --name <brand> --stage N -o <out_dir> [--linked] [--version V]
+  brand-stamp skill   <corpus_dir> --name <brand> --stage N -o <out_dir>
+  brand-stamp mcp     <corpus_dir> --name <brand> --stage N -o <out_dir> [--linked]
+  brand-stamp project <corpus_dir> --name <brand> --stage N [--repo-root R] [--snapshot]
+      --stage      (every form, required) the corpus maturity stage 0..6 that file-brand assessed, from
+                   corpus-architecture.md's stage table; recorded in PROVENANCE.json as corpus_stage
       --linked     (plugin/mcp) point the MCP at a live corpus_dir instead of bundling a snapshot
       --version    (plugin) plugin.json version — bump on each re-stamp; baking a corpus is a release action
       --repo-root  (project) override the derived repo root (default: walk up from corpus_dir to the
@@ -103,6 +105,8 @@ def _write_json(path, obj):
 
 PROVENANCE = "PROVENANCE.json"   # one record per stamp; at the output root (project form: <repo>/.claude/)
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
+# The corpus maturity stages, as named in skills/brand-corpus/references/corpus-architecture.md's stage table.
+STAGES = {0: "Empty", 1: "Seed", 2: "Positioned", 3: "Identified", 4: "Expressed", 5: "Operational", 6: "Stewarded"}
 
 
 def _kit_version():
@@ -114,12 +118,16 @@ def _kit_version():
         sys.exit(f"brand-stamp: cannot read brand-design's version from {pj}: {e}")
 
 
-def _write_provenance(dest_dir, form, flags):
-    """Record which kit authored this output, how, and when. Static data: nothing reads it at run time."""
+def _write_provenance(dest_dir, form, flags, stage):
+    """Record which kit authored this output, how, when, and at which corpus stage. Static data: nothing
+    reads it at run time. The stage is the one file-brand assessed; the script records it, never derives it."""
+    if stage not in STAGES or isinstance(stage, bool):
+        sys.exit(f"brand-stamp: --stage must be an integer 0..6, got {stage!r}")
     _write_json(os.path.join(dest_dir, PROVENANCE), {
         "authored_by": {"plugin": "brand-design", "version": _kit_version()},
         "stamped_with": {"skill": "file-brand", "form": form, "flags": flags},
         "stamped_at": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+        "corpus_stage": {"number": stage, "name": STAGES[stage]},
     })
 
 
@@ -152,6 +160,12 @@ def _check_provenance(root, rel, form, p):
         datetime.date.fromisoformat(rec.get("stamped_at"))
     except (TypeError, ValueError):
         p.append(f"{rel}: stamped_at is not an ISO date: {rec.get('stamped_at')!r}")
+    cs = rec.get("corpus_stage")  # shape only: the stage is a judgment, and linked forms carry no corpus to re-check
+    if not isinstance(cs, dict):
+        p.append(f"{rel}: corpus_stage is missing or not an object: {cs!r}")
+    elif (not isinstance(cs.get("number"), int) or isinstance(cs.get("number"), bool)
+          or cs["number"] not in STAGES or cs.get("name") != STAGES[cs["number"]]):
+        p.append(f"{rel}: corpus_stage is not a stage 0..6 with its table name: {cs!r}")
 
 
 def _thin_skill(brand, docs, retrieval):
@@ -172,7 +186,7 @@ def _thin_skill(brand, docs, retrieval):
     )
 
 
-def emit_plugin(corpus, out, brand, linked, version, provenance=True):
+def emit_plugin(corpus, out, brand, linked, version, *, stage, provenance=True):
     name = f"{_kebab(brand)}-brand"
     root = os.path.join(out, "plugin", name)
     docs, extras = read_corpus(corpus)
@@ -209,11 +223,11 @@ def emit_plugin(corpus, out, brand, linked, version, provenance=True):
         "Query the bundled `brand-corpus` MCP (`list_brand_documents` / `search_brand` / "
         "`fetch_brand_section` / `outline_brand_document` / `get_brand_tokens`) to read the documents."))
     if provenance:
-        _write_provenance(root, "plugin", (["--linked"] if linked else []) + [f"--version={version}"])
+        _write_provenance(root, "plugin", (["--linked"] if linked else []) + [f"--version={version}"], stage)
     return root, len(docs)
 
 
-def emit_skill(corpus, out, brand, provenance=True):
+def emit_skill(corpus, out, brand, *, stage, provenance=True):
     name = f"{_kebab(brand)}-brand"
     root = os.path.join(out, "skill", name)
     docs, extras = read_corpus(corpus)
@@ -225,11 +239,11 @@ def emit_skill(corpus, out, brand, provenance=True):
         "`references/INDEX.md`) — read them directly, by layer. (The cloud form ships no MCP or scripts; the "
         "corpus travels with the skill.)"))
     if provenance:
-        _write_provenance(root, "skill", [])
+        _write_provenance(root, "skill", [], stage)
     return root, len(docs)
 
 
-def emit_mcp(corpus, out, brand, linked, provenance=True):
+def emit_mcp(corpus, out, brand, linked, *, stage, provenance=True):
     name = f"{_kebab(brand)}-brand-mcp"
     root = os.path.join(out, "mcp", name)
     docs, extras = read_corpus(corpus)
@@ -263,7 +277,7 @@ identical, only the transport differs.
 """
     open(os.path.join(root, "README.md"), "w", encoding="utf-8").write(readme)
     if provenance:
-        _write_provenance(root, "mcp", ["--linked"] if linked else [])
+        _write_provenance(root, "mcp", ["--linked"] if linked else [], stage)
     return root, len(docs)
 
 
@@ -364,7 +378,7 @@ def _brand_liaison_agent(brand, facts_name, corpus_rel):
     )
 
 
-def emit_project(corpus, brand, repo_root, snapshot, provenance=True):
+def emit_project(corpus, brand, repo_root, snapshot, *, stage, provenance=True):
     """Stamp the corpus repo itself as a Claude-ready seat: a facts consult skill, an /ask-brand
     command skill, a brand-liaison agent, and .mcp.json wiring — IN PLACE at repo_root/.claude
     (and repo_root/.mcp.json). `--linked` (live in-repo corpus) is the default; `--snapshot` bakes
@@ -396,7 +410,7 @@ def emit_project(corpus, brand, repo_root, snapshot, provenance=True):
         "args": [".claude/scripts/brand-corpus-mcp.py"],
         "env": {"BRAND_CORPUS_DIR": corpus_env}}}})
     if provenance:
-        _write_provenance(claude_dir, "project", ["--snapshot"] if snapshot else [])
+        _write_provenance(claude_dir, "project", ["--snapshot"] if snapshot else [], stage)
     return root, len(docs)
 
 
@@ -511,7 +525,9 @@ def selftest():
     """Stamp the stamp-smoke corpus in all four forms, verify each is clean, and confirm verify catches a
     representative defect per form (an MCP leak in the cloud form, a broken plugin.json, a drifted MCP
     copy, a missing liaison agent in the project form, a removed or wrong provenance record). Each form is
-    also stamped without its provenance record and compared: the record must be the only difference."""
+    also stamped without its provenance record and compared: the record must be the only difference. Every
+    form records its --stage as corpus_stage; per form, verify catches a removed and a wrong corpus_stage,
+    and the CLI exits 2 on a missing or out-of-range --stage."""
     import shutil
     import tempfile
     fails = []
@@ -528,29 +544,63 @@ def selftest():
                 out[os.path.relpath(full, root)] = open(full, "rb").read()
         return out
 
-    def only_record_added(with_root, bare_root, rel):
+    def only_record_added(with_root, bare_root, rel, stage):
         a, b = tree(with_root), tree(bare_root)
         rec = json.loads(a.pop(rel, b"null"))
-        return a == b and isinstance(rec, dict) and rec.get("authored_by", {}).get("version") == _kit_version()
+        return (a == b and isinstance(rec, dict) and rec.get("authored_by", {}).get("version") == _kit_version()
+                and rec.get("corpus_stage") == {"number": stage, "name": STAGES[stage]})
+
+    def stage_controls(root, rel, form):
+        """Negative controls on one form's record: corpus_stage removed, then wrong; the record is restored."""
+        path = os.path.join(root, rel)
+        good = open(path, "rb").read()
+        rec = json.loads(good)
+        del rec["corpus_stage"]
+        _write_json(path, rec)
+        expect(any("corpus_stage" in x for x in verify(root, form)), f"verify missed a removed corpus_stage in the {form} form")
+        for wrong in ({"number": 7, "name": "Stewarded"}, {"number": 2, "name": "Seed"}, {"number": True, "name": "Seed"}):
+            rec["corpus_stage"] = wrong
+            _write_json(path, rec)
+            expect(any("corpus_stage" in x for x in verify(root, form)),
+                   f"verify missed a wrong corpus_stage {wrong!r} in the {form} form")
+        open(path, "wb").write(good)
+
+    def cli_exit(argv):
+        import contextlib
+        import io
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                main(argv)
+        except SystemExit as e:
+            return e.code
+        return 0
 
     here = os.path.dirname(os.path.abspath(__file__))
     corpus = os.path.normpath(os.path.join(here, "..", "skills", "file-brand", "assets", "calibration", "corpus"))
     d = tempfile.mkdtemp(prefix="brand-stamp-selftest-")
     try:
-        pr, _ = emit_plugin(corpus, d, "smoke", False, "0.1.0")
+        pr, _ = emit_plugin(corpus, d, "smoke", False, "0.1.0", stage=1)
         expect(verify(pr, "plugin") == [], f"a freshly stamped plugin failed verify: {verify(pr, 'plugin')}")
-        sr, _ = emit_skill(corpus, d, "smoke")
+        sr, _ = emit_skill(corpus, d, "smoke", stage=2)
         expect(verify(sr, "skill") == [], f"a freshly stamped skill failed verify: {verify(sr, 'skill')}")
-        mr, _ = emit_mcp(corpus, d, "smoke", False)
+        mr, _ = emit_mcp(corpus, d, "smoke", False, stage=3)
         expect(verify(mr, "mcp") == [], f"a freshly stamped mcp failed verify: {verify(mr, 'mcp')}")
         bare = os.path.join(d, "bare")
-        for form, got, bare_root in (
-                ("plugin", pr, emit_plugin(corpus, bare, "smoke", False, "0.1.0", provenance=False)[0]),
-                ("skill", sr, emit_skill(corpus, bare, "smoke", provenance=False)[0]),
-                ("mcp", mr, emit_mcp(corpus, bare, "smoke", False, provenance=False)[0])):
-            expect(only_record_added(got, bare_root, PROVENANCE),
-                   f"{form} form: output differs from the record-free stamp beyond {PROVENANCE}, or its version is wrong")
-        lr, _ = emit_mcp(corpus, os.path.join(d, "linked"), "smoke", True)
+        for form, got, bare_root, stage in (
+                ("plugin", pr, emit_plugin(corpus, bare, "smoke", False, "0.1.0", stage=1, provenance=False)[0], 1),
+                ("skill", sr, emit_skill(corpus, bare, "smoke", stage=2, provenance=False)[0], 2),
+                ("mcp", mr, emit_mcp(corpus, bare, "smoke", False, stage=3, provenance=False)[0], 3)):
+            expect(only_record_added(got, bare_root, PROVENANCE, stage),
+                   f"{form} form: output differs from the record-free stamp beyond {PROVENANCE}, "
+                   f"or its version or corpus_stage is wrong")
+            stage_controls(got, PROVENANCE, form)
+        for form in ("plugin", "skill", "mcp", "project"):  # the CLI refuses a missing or out-of-range --stage
+            base = [form, corpus, "--name", "smoke"] + (["-o", os.path.join(d, "cli")] if form != "project" else [])
+            expect(cli_exit(base) == 2, f"{form}: a missing --stage did not exit 2")
+            expect(cli_exit(base + ["--stage", "7"]) == 2, f"{form}: --stage 7 did not exit 2")
+            expect(cli_exit(base + ["--stage", "-1"]) == 2, f"{form}: --stage -1 did not exit 2")
+        expect(not os.path.exists(os.path.join(d, "cli")), "a refused --stage still wrote output")
+        lr, _ = emit_mcp(corpus, os.path.join(d, "linked"), "smoke", True, stage=0)
         expect(json.load(open(os.path.join(lr, PROVENANCE)))["stamped_with"]["flags"] == ["--linked"],
                "the mcp --linked stamp did not record its --linked flag")
         os.remove(os.path.join(sr, PROVENANCE))  # negative control: record removed
@@ -573,15 +623,17 @@ def selftest():
         os.makedirs(os.path.join(repo, ".git"))
         repo_corpus = os.path.join(repo, "corpus")
         shutil.copytree(corpus, repo_corpus)
-        prr, _ = emit_project(repo_corpus, "smoke", None, False)
+        prr, _ = emit_project(repo_corpus, "smoke", None, False, stage=4)
         expect(prr == repo, f"project form did not derive the repo root from .git: got {prr}, expected {repo}")
         expect(verify(prr, "project") == [], f"a freshly stamped project failed verify: {verify(prr, 'project')}")
         bare_repo = os.path.join(d, "bare-repo")
         os.makedirs(os.path.join(bare_repo, ".git"))
         shutil.copytree(corpus, os.path.join(bare_repo, "corpus"))
-        emit_project(os.path.join(bare_repo, "corpus"), "smoke", None, False, provenance=False)
-        expect(only_record_added(prr, bare_repo, os.path.join(".claude", PROVENANCE)),
-               "project form: output differs from the record-free stamp beyond .claude/PROVENANCE.json")
+        emit_project(os.path.join(bare_repo, "corpus"), "smoke", None, False, stage=4, provenance=False)
+        expect(only_record_added(prr, bare_repo, os.path.join(".claude", PROVENANCE), 4),
+               "project form: output differs from the record-free stamp beyond .claude/PROVENANCE.json, "
+               "or its corpus_stage is wrong")
+        stage_controls(prr, os.path.join(".claude", PROVENANCE), "project")
         os.remove(os.path.join(prr, ".claude", PROVENANCE))
         expect(any("missing" in x and PROVENANCE in x for x in verify(prr, "project")),
                "verify missed a removed provenance record in the project form")
@@ -593,11 +645,11 @@ def selftest():
         # --repo-root override
         other_root = os.path.join(d, "other-root")
         os.makedirs(other_root)
-        orr, _ = emit_project(repo_corpus, "smoke2", other_root, False)
+        orr, _ = emit_project(repo_corpus, "smoke2", other_root, False, stage=5)
         expect(orr == other_root, "project form ignored an explicit --repo-root override")
 
         # --snapshot bakes a copy instead of linking to the live corpus_dir
-        snr, _ = emit_project(repo_corpus, "smoke3", other_root, True)
+        snr, _ = emit_project(repo_corpus, "smoke3", other_root, True, stage=6)
         expect(os.path.isdir(os.path.join(snr, ".claude", "corpus")),
                "--snapshot did not bake a corpus copy under .claude/corpus/")
     finally:
@@ -610,7 +662,9 @@ def selftest():
         return 1
     print("brand-stamp selftest: OK (all four forms stamp + verify clean; an MCP leak in the cloud form, a "
           "broken plugin.json, a drifted bundled MCP, a missing project-form liaison agent, and a removed or wrong "
-          "provenance record are each caught; the record is the only difference from a record-free stamp)")
+          "provenance record are each caught; the record is the only difference from a record-free stamp; every "
+          "form records --stage as corpus_stage, verify catches a removed or wrong one, and a missing or "
+          "out-of-range --stage exits 2)")
     return 0
 
 
@@ -618,10 +672,13 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="brand-stamp", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    stage_arg = dict(required=True, type=int, choices=range(7), metavar="0..6",
+                     help="the corpus maturity stage file-brand assessed (corpus-architecture.md's table)")
     for form in ("plugin", "skill", "mcp"):
         p = sub.add_parser(form)
         p.add_argument("corpus")
         p.add_argument("--name", required=True)
+        p.add_argument("--stage", **stage_arg)
         p.add_argument("-o", "--out", required=True)
         if form in ("plugin", "mcp"):
             p.add_argument("--linked", action="store_true",
@@ -632,6 +689,7 @@ def main(argv):
     pp = sub.add_parser("project")
     pp.add_argument("corpus")
     pp.add_argument("--name", required=True)
+    pp.add_argument("--stage", **stage_arg)
     pp.add_argument("--repo-root", default=None,
                      help="override the derived repo root (default: walk up from corpus to the nearest .git)")
     pp.add_argument("--snapshot", action="store_true",
@@ -654,19 +712,19 @@ def main(argv):
         print(f"brand-stamp verify ({args.form}): OK — {args.root}")
         return 0
     if args.cmd == "plugin":
-        root, n = emit_plugin(args.corpus, args.out, args.name, args.linked, args.version)
+        root, n = emit_plugin(args.corpus, args.out, args.name, args.linked, args.version, stage=args.stage)
         print(f"brand-stamp: plugin → {root} (v{args.version}, {n} doc(s), "
               f"{'linked' if args.linked else 'bundled'} corpus)")
         print(f"  → validate:  python3 <plugins-factory>/bin/validate_plugin.py plugin {root}")
     elif args.cmd == "skill":
-        root, n = emit_skill(args.corpus, args.out, args.name)
+        root, n = emit_skill(args.corpus, args.out, args.name, stage=args.stage)
         print(f"brand-stamp: skill → {root} ({n} doc(s) bundled in references/, + INDEX.md)")
         print("  → upload the skill folder to Claude chat (it carries its own corpus; no MCP/scripts).")
     elif args.cmd == "mcp":
-        root, n = emit_mcp(args.corpus, args.out, args.name, args.linked)
+        root, n = emit_mcp(args.corpus, args.out, args.name, args.linked, stage=args.stage)
         print(f"brand-stamp: mcp → {root} ({n} doc(s), {'linked' if args.linked else 'bundled'} corpus) — see README.md")
     else:
-        root, n = emit_project(args.corpus, args.name, args.repo_root, args.snapshot)
+        root, n = emit_project(args.corpus, args.name, args.repo_root, args.snapshot, stage=args.stage)
         print(f"brand-stamp: project → {root} ({n} doc(s), "
               f"{'snapshot baked to .claude/corpus/' if args.snapshot else 'linked to the live corpus_dir'})")
         print("  → verify:  python3 brand_stamp.py verify <repo_root> --form project")
