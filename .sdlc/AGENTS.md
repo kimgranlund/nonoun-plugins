@@ -73,7 +73,7 @@ Ticket lifecycle:
 
 - Evals: `../docs/work/evals/` holds the dated model and effort experiments and `table-lock.json`; read `../docs/work/evals/AGENTS.md` before changing a model or effort row in `plugins/sdlc-lite/scripts/run.sh` or `plugins/sdlc-lite/adapters/codex/models.json`.
 - Proposals: `../docs/work/proposals/` holds candidate changes that `proposals.py scan` mined from past runs; read `../docs/work/proposals/AGENTS.md` before scanning, accepting, rejecting, or promoting one.
-<!-- sdlc:managed:start v1 sha256:d77b4c4b4d3a -->
+<!-- sdlc:managed:start v1 sha256:69b130dd3ab9 -->
 # Work records
 
 This folder holds SDLC `config`, this router, and the git-ignored `runtime/` and `messages/`. Tickets, task records, `docs/work/ROADMAP.md`, and `docs/work/NOTES.md` are in the work root `docs/work/`. `tickets.py roadmap` (also run by `new` and `close`) generates this block: do not edit inside it; change a ticket's `handoff.md` front matter and rerun `roadmap`. `docs/work/ROADMAP.md` lists every ticket in dependency order. Closed `.NNNN-*` folders are history: open one only when asked.
@@ -89,7 +89,7 @@ This folder holds SDLC `config`, this router, and the git-ignored `runtime/` and
   - T-0924 ICM T8: Migrate this repo's docs/ (docs/work/0924-icm-t8-migrate-this-repo-s-docs)
 - ready: 0
 - claimed: 1
-  - T-0941 brand-design: private and notes layers stay private; calibration corpus has a manifest; --stage in examples (docs/work/0941-brand-private-notes-and-manifest), claimed by nonoun-author 2026-12-03
+  - T-0941 brand-design: private and notes layers stay private; calibration corpus has a manifest; --stage in examples (docs/work/0941-brand-private-notes-and-manifest), claimed by nonoun-author 2026-12-03, branch lane/T-0941-t0941
 - paused: 0
 - blocked: 1
   - T-0611 Rehearse a Pi host working tickets beside Claude and Codex (docs/work/0611-pi-host-rehearsal)

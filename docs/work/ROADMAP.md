@@ -7,7 +7,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929, T-0930, T-0931 | ⏳ proposed |
-| T-0941 | [0941-brand-private-notes-and-manifest](0941-brand-private-notes-and-manifest/handoff.md) | brand-design: private and notes layers stay private; calibration corpus has a manifest; --stage in examples | bug | L1 | P2 | T-0935, T-0937, T-0934, T-0939 | 🟡 claimed |
+| T-0941 | [0941-brand-private-notes-and-manifest](0941-brand-private-notes-and-manifest/handoff.md) | brand-design: private and notes layers stay private; calibration corpus has a manifest; --stage in examples | bug | L1 | P2 | T-0935, T-0937, T-0934, T-0939 | 🟡 claimed (branch lane/T-0941-t0941) |
 
 Closed: 901 done, 30 dropped (git log or .NNNN-* folders)
 
