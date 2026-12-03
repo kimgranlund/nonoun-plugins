@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+## [1.0.24] - 2026-12-03
+
+Report: [docs/reports/2026-12-03-release-1-0-24.md](docs/reports/2026-12-03-release-1-0-24.md). Marketplace release: `sdlc` 1.4.0 and `brand-design` 0.15.0; `context` 0.9.0, `dev-tools` 0.1.3, `design` 0.10.2 and `rsi` 0.2.9 are unchanged. Install on every host before any repo declares folder contracts.
+
 ### Added
 
 - `sdlc`: in a repo whose `docs/layout.md` declares `## Folder contracts` with `CONTEXT.md`, `tickets.py` writes the work root's `CONTEXT.md` and leaves an existing `AGENTS.md` + `CLAUDE.md` pair in place; other repos are unchanged (T-0922).
