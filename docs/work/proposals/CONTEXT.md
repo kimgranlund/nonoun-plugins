@@ -69,7 +69,7 @@ No move goes backward, and any other move is refused.
 - Scan: `python3 plugins/sdlc/scripts/proposals.py scan`. Add `--proposals <dir>` before `scan` for a look that writes elsewhere. It prints one line per new or updated proposal and ends `proposals scan: <n> new, <n> updated, <n> unchanged`.
 - List: `python3 plugins/sdlc/scripts/proposals.py list` prints id, status, occurrences, folder, and title per proposal.
 - Show: `python3 plugins/sdlc/scripts/proposals.py show <id>`.
-- Accept: add the eval first by following `docs/work/evals/AGENTS.md`, then `python3 plugins/sdlc/scripts/proposals.py accept <id> --eval docs/work/evals/<file>`. It refuses with no eval, a missing file, a file outside `docs/work/evals/`, or an invalid eval.
+- Accept: add the eval first by following `docs/work/evals/CONTEXT.md`, then `python3 plugins/sdlc/scripts/proposals.py accept <id> --eval docs/work/evals/<file>`. It refuses with no eval, a missing file, a file outside `docs/work/evals/`, or an invalid eval.
 - Reject: `python3 plugins/sdlc/scripts/proposals.py reject <id> --reason TEXT`.
 - Promote: `python3 plugins/sdlc/scripts/proposals.py promote <id>` files an idea ticket through `tickets.py new idea` and records its id.
 - Never edit a proposal's front matter by hand.

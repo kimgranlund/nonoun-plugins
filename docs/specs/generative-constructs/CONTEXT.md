@@ -2,7 +2,7 @@
 
 The Progressive Context specification set. Read when changing the Progressive Context plugin; the unbuilt browser and A2UI parts are in `planning/generative-constructs/`.
 
-<!-- sdlc:managed:start v1 sha256:b70110a057c3 -->
+<!-- sdlc:managed:start v2 sha256:b70110a057c3 -->
 ## Contents
 
 - [README.md](README.md)

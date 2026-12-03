@@ -141,7 +141,7 @@ Existing documents mostly have no front matter. The review counted 4 documents w
 - `docs/AGENTS.md` and `docs/CLAUDE.md` (`@AGENTS.md`) exist in every adopting repository: a routing table, no document list longer than a screen.
 - A home gets its own `AGENTS.md` and `CLAUDE.md` once it holds two or more documents, as the existing design says for topics. `assets/` and `archive/` are exempt, except `archive/AGENTS.md` is one line: do not read unless asked.
 - Today `onboard.py` writes no entry file under a listed home (`onboard.py` line 463 skips every path under a home, and `docs/specs/repo-onboarding/design.md` says a home gets no entry file in version 1). Build ticket 2 extends the setup model to write entries for homes and for topics nested under a home, and amends that sentence. That changes the `docs/AGENTS.md` output for every adopter, and row 6 of the upsert table replaces their managed blocks on the next setup.
-- `reports/AGENTS.md` carries a routing rule and no per-file list. Reports sort by name, so a list would only go stale. This keeps the "no giant index" rule.
+- `reports/CONTEXT.md` carries a routing rule and no per-file list. Reports sort by name, so a list would only go stale. This keeps the "no giant index" rule.
 
 ## The context registry pattern
 

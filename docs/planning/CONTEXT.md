@@ -2,11 +2,11 @@
 
 Proposals and plans that are not built. Each file carries `status:` front matter; when one is built, its content moves into `specs/` and it goes to `archive/`.
 
-<!-- sdlc:managed:start v1 sha256:f13c0116c575 -->
+<!-- sdlc:managed:start v2 sha256:4db142222cea -->
 ## Contents
 
-- [generative-constructs/](generative-constructs/AGENTS.md)
-- [repo-onboarding/](repo-onboarding/AGENTS.md)
+- [generative-constructs/](generative-constructs/CONTEXT.md)
+- [repo-onboarding/](repo-onboarding/CONTEXT.md)
 - [author-output-block-draft.md](author-output-block-draft.md)
 - [compaction-prompt.md](compaction-prompt.md)
 - [inner-loop-profile.md](inner-loop-profile.md)
