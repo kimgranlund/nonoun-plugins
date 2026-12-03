@@ -166,7 +166,7 @@ For a repo onboarded with 1.0.21 (`onboard.py`, `docs_check.py` and `tickets.py`
    - Copy: write `CONTEXT.md` from the text outside the old block, verbatim, plus a fresh managed block. A block with an unknown marker prefix (`sdlc-lite:managed` in `docs/other/AGENTS.md`) counts as hand-written text.
    - Verify: the carried bytes hash equal to the source's text outside the block, and every link target in the old file is linked in the new one. On a mismatch it stops, keeps both files, and exits 1.
    - Remove: only after the folder verifies, delete `AGENTS.md`, and delete `CLAUDE.md` only when its content is exactly the stub (managed `@AGENTS.md` block or a bare import line). A `CLAUDE.md` with other text keeps that text, loses only the import line, and is reported. A `CLAUDE.md` that is a symbolic link to the folder's `AGENTS.md` is listed in the plan and removed with the pair.
-   - Last, it writes `## Folder contracts` / `- CONTEXT.md` into `docs/layout.md`. An interrupted run leaves a mixed tree that dual-read accepts, and a rerun resumes.
+   - Last, it writes `## Folder contracts` / `- CONTEXT.md` into `docs/layout.md`. An interrupted run can leave `check` red, for example a root block that still links a removed `docs/AGENTS.md`; a rerun resumes to the declared, `check`-clean state (T-0921 selftest).
 5. Never touched: frozen paths unless named with `--path` (a home contract such as `docs/reports/AGENTS.md`), a report's evidence folder (`docs/reports/supervisor-live-run/AGENTS.md` stays), the work home's record folders, closed ticket folders, and `.sdlc/`. `--rewrite-refs` skips the same write-once set, so their old citations may dangle.
 6. No command deletes a consumer's entry file without `--apply`. Neither setup, nor check, nor the standing rule runs `migrate-context`.
 
@@ -202,6 +202,8 @@ In order; each is L3 or smaller. T-0914 (both context skills, already filed) run
 | T6 | tickets.py writes the work root's `CONTEXT.md` when declared | L2 | `tickets.py:2973`, `:3012`, `:3145`, `:3174`, `:2902` | `tickets.py selftest` covers both forms. `router_problems` raises no `no @AGENTS.md import` for a declared work root |
 | T7 | Standing authorization and onboard skill text | L1 | `onboard/SKILL.md`, `factory.md:28` | The quoted text above is in place; `check.py` passes |
 | T8 | Migrate this repo's `docs/` | L2 | `migrate-context --apply --rewrite-refs` over `docs/` (`docs/work/evals/` and `docs/work/proposals/` included), then once more with `--path docs/reports/AGENTS.md` for the frozen home's contract; referrers in `plugins/sdlc/AGENTS.md:61`, `.sdlc/AGENTS.md` hand text, `docs/planning/docs-schema/design.md:144` | `docs_check.py` 0 errors, `onboard.py check` all current or present, `tickets.py check` clean. `git ls-files docs/AGENTS.md docs/CLAUDE.md 'docs/**/AGENTS.md' 'docs/**/CLAUDE.md'` prints only the two files in `docs/reports/supervisor-live-run/` |
+
+Ticket ids: T1 `T-0917`, T2 `T-0918`, T3 `T-0919`, T4 `T-0920`, T5 `T-0921`, T6 `T-0922`, T7 `T-0923`, T8 `T-0924`, T9 `T-0925`, T10 `T-0926`, T11 `T-0927`. Added during the build: `T-0929` (hub links each home's `CONTEXT.md`), `T-0930` (declared `.sdlc` loose ends), `T-0931` (migrate edge cases), `T-0932` (one declaration reader in `roots.py`).
 
 Releases: T1 to T3 ship in one release; T4 to T7 ship in a later one; T8 runs after that release is installed here.
 
