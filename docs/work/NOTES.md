@@ -1346,3 +1346,7 @@
 ## T-0935: brand-design: name the layers that never leave the maintainer face (2026-12-03)
 
 - note: `check.sh --changed` selected no jobs, so exit 0 there is vacuous for this diff; the real evidence is the selftest and packaging check.
+
+## T-0939: brand-design: the corpus MCP never serves the private layers (2026-12-03)
+
+- note: brand_corpus_mcp.py `_is_private` now lowercases the name, so brand_stamp.py also skips `.NAME-MAP.md` style names (stricter than before, consistent with the intent).
