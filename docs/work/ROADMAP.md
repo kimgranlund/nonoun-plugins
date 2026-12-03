@@ -7,6 +7,10 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929, T-0930, T-0931 | ⏳ proposed |
+| T-0934 | [0934-brand-stamp-stage](0934-brand-stamp-stage/handoff.md) | brand-design: a stamp records the corpus stage it was taken at | bug | L2 | P2 | none | ⏳ proposed |
+| T-0935 | [0935-brand-private-layers](0935-brand-private-layers/handoff.md) | brand-design: name the layers that never leave the maintainer face | feature | L2 | P2 | none | ⏳ proposed |
+| T-0936 | [0936-brand-corpus-upgrade](0936-brand-corpus-upgrade/handoff.md) | brand-design: an upgrade command for a corpus on an older layout | feature | L2 | P2 | none | ⏳ proposed |
+| T-0937 | [0937-brand-corpus-version](0937-brand-corpus-version/handoff.md) | brand-design: a corpus records its layout and kit version | feature | L2 | P2 | none | ⏳ proposed |
 
 Closed: 894 done, 30 dropped (git log or .NNNN-* folders)
 
