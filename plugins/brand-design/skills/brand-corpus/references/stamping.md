@@ -13,7 +13,7 @@ Two kinds of corpus material are private and stay in the maintainer's own worksp
 - **Critic name maps**: any file whose name starts `.name-map` (`.name-map.md`, `.name-map-*.zip`, …), the real-person attributions behind the named critics.
 - **The client-notes layer**: a layer whose slug is `client-notes`, with or without an `NN-` prefix, as a folder (`client-notes/`, `03-client-notes/`) or as flat files (`NN-client-notes--doc.md`). Client conversations and notes inform the brand; they are not part of it.
 
-The rule is mechanical and matched on names only. `brand_stamp.py` skips every such path in all four forms, names each one on stderr (`skipped private path …`), and still completes the stamp. `verify` fails any stamp that holds one: the whole output root for `plugin`/`skill`/`mcp`, and `.claude/` for `project` (the repo root keeps its live corpus, private layers included). A linked form copies nothing, so it has nothing to refuse; the MCP it points at reads the live corpus dir as it is.
+The rule is mechanical and matched on names only. `brand_stamp.py` skips every such path in all four forms, names each one on stderr (`skipped private path …`), and still completes the stamp. `verify` fails any stamp that holds one: the whole output root for `plugin`/`skill`/`mcp`, and `.claude/` for `project` (the repo root keeps its live corpus, private layers included). A linked form copies nothing, so it has nothing to refuse; the MCP server it points at reads the live corpus dir but never lists, searches, or reads a private path (a read answers "not found"). The rule has one home, `_is_private` in `brand_corpus_mcp.py`, which `brand_stamp.py` imports.
 
 ## The form is the user's choice — always ask
 

@@ -29,7 +29,8 @@ Usage:
 Private layers never leave the maintainer face: critic name maps (any `.name-map*` file) and the
 client-notes layer (layer slug `client-notes`, with or without an `NN-` prefix, as a folder or a flat
 `NN-client-notes--` prefix) are never copied into any form. Each one found in the corpus is named on
-stderr and skipped (the stamp still succeeds), and `verify` fails a stamp that holds one.
+stderr and skipped (the stamp still succeeds), and `verify` fails a stamp that holds one. The rule
+(`_is_private`) lives in brand_corpus_mcp.py, imported here, so the linked forms' MCP applies it too.
 
 A bundled corpus is a baked SNAPSHOT — the editable source-of-truth lives in the consumer's workspace,
 never here. Mechanical scaffolding only; readiness/quality judgment lives in /file-brand + the
@@ -44,22 +45,25 @@ import re
 import shutil
 import sys
 
+import importlib.util
+
 LAYER_DIR = re.compile(r"^\d\d-[a-z][a-z0-9-]*$")
-FLAT_DOC = re.compile(r"^(\d\d-[a-z][a-z0-9-]*)--(.+)\.md$")
 KEBAB = re.compile(r"[^a-z0-9]+")
-# The private layers (maintainer decision 2026-12-03): matched on NAMES only, never by opening a file.
-PRIVATE_LAYER = re.compile(r"^(?:\d\d-)?client-notes$")
 
 
-def _is_private(name):
-    """True for a path segment that never leaves the maintainer face: a critic name map (`.name-map*`) or the
-    client-notes layer (`client-notes`, `NN-client-notes`, or a flat `NN-client-notes--doc.md`)."""
-    if name.startswith(".name-map"):
-        return True
-    m = FLAT_DOC.match(name)
-    if m and (PRIVATE_LAYER.match(m.group(1)) or m.group(2).startswith(".name-map")):
-        return True
-    return bool(PRIVATE_LAYER.match(name[:-3] if name.endswith(".md") else name))
+def _load_mcp():
+    """Load the sibling brand_corpus_mcp.py by path (works under `python3 -I`, which drops the script dir)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand_corpus_mcp.py")
+    spec = importlib.util.spec_from_file_location("brand_corpus_mcp", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# The private-layer rule (maintainer decision 2026-12-03) has one home, the corpus MCP server, which ships
+# as a single file into every stamped artifact; the stamp and the server apply the same `_is_private`.
+_MCP = _load_mcp()
+FLAT_DOC, _is_private = _MCP.FLAT_DOC, _MCP._is_private
 
 
 def _private_paths(root):
