@@ -7,7 +7,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0924 | [0924-icm-t8-migrate-this-repo-s-docs](0924-icm-t8-migrate-this-repo-s-docs/handoff.md) | ICM T8: Migrate this repo's docs/ | feature | L2 | P2 | T-0920, T-0921, T-0922, T-0923, T-0925, T-0926, T-0927, T-0914, T-0929, T-0930, T-0931 | ⏳ proposed |
-| T-0933 | [0933-migrate-minimum-version](0933-migrate-minimum-version/handoff.md) | migrate-context minimum names the writer release, not 1.2.0 | bug | L1 | P2 | T-0921, T-0926 | 🟡 claimed |
+| T-0933 | [0933-migrate-minimum-version](0933-migrate-minimum-version/handoff.md) | migrate-context minimum names the writer release, not 1.2.0 | bug | L1 | P2 | T-0921, T-0926 | 🟡 claimed (branch lane/T-0933-t0933) |
 
 Closed: 893 done, 30 dropped (git log or .NNNN-* folders)
 
