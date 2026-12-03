@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "brand-corpus": {
+      "command": "python3",
+      "args": [
+        ".claude/scripts/brand-corpus-mcp.py"
+      ],
+      "env": {
+        "BRAND_CORPUS_DIR": "plugins/brand-design/skills/file-brand/assets/calibration/corpus"
+      }
+    }
+  }
+}

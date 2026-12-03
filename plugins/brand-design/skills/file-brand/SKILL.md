@@ -49,7 +49,9 @@ project`). There is no default form.
 2. **Check readiness.** Invoke the `brand-corpus` skill to assess the corpus's maturity stage. A
    corpus stamps well only once `01-foundation` is decided (stage ≥ 1) — name the stage and what's
    missing. Stamping a stage-1 corpus is allowed, but say so plainly: that's shipping a seed, not
-   a brand. Confirm the corpus path and brand name before writing anything.
+   a brand. Pass the stage you assessed (0..6, from `corpus-architecture.md`'s stage table) to step
+   4 as `--stage`; the script records it and never derives it. Confirm the corpus path, brand name
+   and stage before writing anything.
 3. **Lint before ratifying.** Run `brand_lint.py` against the corpus's foundation and expression
    docs — e.g. `find <corpus> -name '*.md' | xargs python3
    "${CLAUDE_PLUGIN_ROOT}/scripts/brand_lint.py"` (or the specific docs about to ship). It is
@@ -59,15 +61,17 @@ project`). There is no default form.
    (fix, or ship with the finding on the record) before step 4, rather than silently stamping over
    it.
 4. **Stamp it.** `plugin`/`skill`/`mcp`: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py"
-   {plugin|skill|mcp} <corpus> --name <brand> -o <out>` (add `--linked` for `plugin`/`mcp`;
+   {plugin|skill|mcp} <corpus> --name <brand> --stage <N> -o <out>` (add `--linked` for `plugin`/`mcp`;
    `plugin` also takes `--version`). `project`: `python3
-   "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" project <corpus> --name <brand>` — no `-o`; it
+   "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" project <corpus> --name <brand> --stage <N>` — no `-o`; it
    derives the repo root from `<corpus>` (override with `--repo-root`), add `--snapshot` to bake a
    frozen copy instead of linking the live corpus.
    Every form also writes one provenance record, `PROVENANCE.json`, at the output root (`project`:
    `<repo_root>/.claude/PROVENANCE.json`): `authored_by` (`plugin: brand-design` and its
    `version`), `stamped_with` (`skill: file-brand`, the `form` and its `flags`, such as
-   `--linked`), and `stamped_at` (UTC date). It is static data; the output never needs
+   `--linked`), `stamped_at` (UTC date), and `corpus_stage` (the step 2 stage: its `number` and table
+   `name`, such as `{"number": 1, "name": "Seed"}`). `--stage` is required for every form; a missing
+   or out-of-range value exits 2. It is static data; the output never needs
    brand-design to run, and a newer kit reaches it only through a re-stamp.
 5. **Verify the output.** `plugin`/`skill`/`mcp`: `python3
    "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" verify <out>/<form>/<brand>-brand --form

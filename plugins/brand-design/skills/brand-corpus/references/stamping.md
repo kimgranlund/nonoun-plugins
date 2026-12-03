@@ -4,7 +4,7 @@ A finished (or partial) brand corpus is **stamped** into one of four forms, chos
 
 ## Readiness — don't stamp a snapshot of nothing
 
-Stamp against the corpus maturity stages (see `corpus-architecture.md`). A corpus needs a decided **01-foundation** (stage ≥ 1) to be worth stamping; below that you're shipping scaffolding. Stamping is allowed at any stage, but the stamp should **name the stage**, so the recipient knows whether they hold a seed or a stewarded brand. Build down the stack before stamping ahead of it.
+Stamp against the corpus maturity stages (see `corpus-architecture.md`). A corpus needs a decided **01-foundation** (stage ≥ 1) to be worth stamping; below that you're shipping scaffolding. Stamping is allowed at any stage, but the stamp should **name the stage**, so the recipient knows whether they hold a seed or a stewarded brand. It does: `file-brand` passes the stage it assessed as a required `--stage 0..6`, and every form records it in `PROVENANCE.json` as `corpus_stage` (the number and its name from the stage table). The script records the stage and never derives it; `verify` checks only the field's shape, since the linked forms carry no corpus copy to re-check. Build down the stack before stamping ahead of it.
 
 ## The form is the user's choice — always ask
 
@@ -83,7 +83,7 @@ Claude chat can run **skills** (with bundled files/sub-folders) and use **remote
 
 ## After stamping
 
-**Verify first, every form.** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" verify <root> --form {plugin|skill|mcp}` asserts the stamped artifact has the structure its form requires before you ship it — plugin: a valid `plugin.json`/`.mcp.json` + the bundled server + the skill; skill: `SKILL.md` frontmatter + a non-empty `references/` corpus **and no leaked MCP/scripts** (the cloud form must stay pure); mcp: the server + the `claude mcp add` recipe — plus a drift check that the bundled `brand-corpus-mcp.py` matches the canonical one. (CI runs `verify` on all three forms; `brand_stamp.py selftest` proves the gate.) Then:
+**Verify first, every form.** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/brand_stamp.py" verify <root> --form {plugin|skill|mcp}` asserts the stamped artifact has the structure its form requires before you ship it — plugin: a valid `plugin.json`/`.mcp.json` + the bundled server + the skill; skill: `SKILL.md` frontmatter + a non-empty `references/` corpus **and no leaked MCP/scripts** (the cloud form must stay pure); mcp: the server + the `claude mcp add` recipe — plus a well-formed `PROVENANCE.json` (including `corpus_stage`) and a drift check that the bundled `brand-corpus-mcp.py` matches the canonical one. (CI runs `verify` on all three forms; `brand_stamp.py selftest` proves the gate.) Then:
 
 - **plugin**: `validate_plugin.py plugin <out>/plugin/<brand>-brand --strict` (it's authored to pass — the deep validation `verify` complements); then add it to a marketplace or install it. `/plugin-promote` for a hostile read first.
 - **skill**: upload `<out>/skill/<brand>-brand/` to Claude chat as a skill — it carries its own corpus.
