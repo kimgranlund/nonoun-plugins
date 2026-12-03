@@ -21,6 +21,7 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 - `brand-design`: a corpus records its layout and kit version in `00-meta/corpus.json`, written by `brand_lint.py corpus-init` when a corpus is scaffolded and checked by `brand_lint.py` (T-0937).
 - `brand-design`: critic name maps (`.name-map*`) and the `client-notes` layer never leave the maintainer face: `brand_stamp.py` skips them in every form, names each on stderr, and `verify` fails a stamp that holds one (T-0935).
 - `brand-design`: the corpus MCP server never lists, searches or reads the private layers. The rule lives once in `brand_corpus_mcp.py`, and `brand_stamp.py` imports it (T-0939).
+- `sdlc`: `lanes.py finish` stops before committing when a lane holds new or changed host-loaded files at the repo root (`.mcp.json`, `.claude/**`, `.agents/**`, `.codex/**`, root `AGENTS.md` or `CLAUDE.md`) that the ticket's handoff does not name, and it names each path (T-0938).
 
 ## [1.0.23] - 2026-12-03
 
