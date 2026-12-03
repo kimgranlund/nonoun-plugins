@@ -1328,3 +1328,7 @@
 ## T-0932: onboard.py reads the folder-contracts declaration through roots.py (2026-12-02)
 
 - note: plugins/sdlc/scripts/onboard.py:391 `declared(layout)` still tests `CONTRACT in layout.contracts`; the declaration comes from roots via `_parse_layout_text`, so it is one reader, but the criterion wording "onboard.declared calls it" holds only indirectly.
+
+## T-0933: migrate-context minimum names the writer release, not 1.2.0 (2026-12-02)
+
+- note: plugins/sdlc/scripts/onboard.py:1522 MIN_VERSION_LINE still says "whose readers accept CONTEXT.md", which undersells the router and mailbox reason now in the comment.
