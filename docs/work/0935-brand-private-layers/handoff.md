@@ -5,7 +5,7 @@ type: feature        # feature | bug | chore | spike | idea
 status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L2             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
-depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
+depends: [T-0934]          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
 created: 2026-12-02
 router: .sdlc/AGENTS.md  # how to claim and close this ticket
 ---
@@ -24,7 +24,6 @@ K1.2: no statement of which corpus layers stay private; `file-brand` stamps on r
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
-- Set once the maintainer decides the open choice below.
-
-## Deferred
-Parked 2026-12-03 by the conductor: needs a product choice from the maintainer. Open choice: Which layers are private (for example critic name maps, client notes), and whether a stamp refuses or strips them.
+- (Maintainer decision 2026-12-03.) Critic name maps (`.name-map*` files) and the client-notes layer never leave the maintainer face: `brand_stamp.py` refuses to copy them into any form, names each skipped path on stderr, and `verify` fails a stamp that contains one. The selftest builds fixture files with those names (never reads real ones) and shows the refusal, with a negative control.
+- `skills/brand-corpus/references/stamping.md` (or `corpus-architecture.md`) names the private layers and the rule.
+- The changed script's own selftest exits 0; `python3 scripts/check-packaging.py` exits 0; `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.

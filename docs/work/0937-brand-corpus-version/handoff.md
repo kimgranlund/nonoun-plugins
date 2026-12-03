@@ -24,7 +24,6 @@ K7.3: stamps now record the kit version in `PROVENANCE.json` (T-0915), but the c
 - No CHANGELOG edits, no version bumps.
 
 ## Acceptance criteria
-- Set once the maintainer decides the open choice below.
-
-## Deferred
-Parked 2026-12-03 by the conductor: needs a product choice from the maintainer. Open choice: Where the version lives (a corpus manifest, `00-meta`, front matter) and whether `brand_lint.py` enforces it.
+- (Maintainer decision 2026-12-03.) A corpus records its layout and kit version in one small JSON manifest in its `00-meta` layer, written when a corpus is created (the script or skill step that scaffolds a corpus) and checked by `brand_lint.py`: a corpus without it, or with a malformed one, gets a lint finding; the lint selftest covers present, missing and malformed, with a negative control.
+- The corpus layout reference documents the manifest and its fields.
+- The changed script's own selftest exits 0; `python3 scripts/check-packaging.py` exits 0; `bash plugins/sdlc/scripts/check.sh --changed` exits 0; `git diff --check` is clean.
