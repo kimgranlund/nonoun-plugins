@@ -1523,6 +1523,7 @@ MIN_VERSION_LINE = ('minimum: every host working this repository runs an sdlc pl
 MANAGED_LINE = re.compile(r'^<!-- [A-Za-z0-9-]+:managed:(start|end)\b.*-->$')  # any writer's marker, sdlc-lite too
 RECORD_NAME = re.compile(r'^(?:\.|\d)|^archive$')  # a ticket or task folder, a closed one, or the archive
 MIGRATE_TMP = '.CONTEXT.md.migrate-tmp'
+KEPT_TEXT = 'kept %s: it holds other text; removed only its @AGENTS.md import\n'
 
 Scope = collections.namedtuple('Scope', 'frozen reports works named')
 Scope.__doc__ = ('frozen: the layout\'s frozen patterns. reports: docs/<home> of each reports-kind home. works: the '
@@ -1530,7 +1531,9 @@ Scope.__doc__ = ('frozen: the layout\'s frozen patterns. reports: docs/<home> of
 Move = collections.namedtuple('Move', 'folder old region source exists claude stub')
 Move.__doc__ = ('One folder to migrate. old: its AGENTS.md text. region: the managed region the CONTEXT.md gets (None: '
                 'no block). source: where region comes from. exists: a CONTEXT.md is already there (verify only). '
-                'claude: CLAUDE.md text or None. stub: removal plan for it (stub, text, none).')
+                'claude: CLAUDE.md text (\'\' for a link) or None. stub: removal plan for it (stub, text, none, link: a '
+                'symbolic link to the folder\'s AGENTS.md, removed with it).')
+REMOVED_STUBS = ('stub', 'link')
 
 
 class MigrateStop(Exception):
@@ -1722,7 +1725,7 @@ def _ref_maps(root, scope, moves=(), write_once=True):
         if m is None and os.path.lexists(os.path.join(base, 'AGENTS.md')):
             continue
         maps.append((folder + '/AGENTS.md', folder + '/' + CONTRACT))
-        claude_gone = (m.stub == 'stub') if m and m.claude is not None else not os.path.lexists(os.path.join(base, 'CLAUDE.md'))
+        claude_gone = (m.stub in REMOVED_STUBS) if m and m.claude is not None else not os.path.lexists(os.path.join(base, 'CLAUDE.md'))
         if claude_gone:
             maps.append((folder + '/CLAUDE.md', folder + '/' + CONTRACT))
     return maps
@@ -1783,7 +1786,28 @@ def _referrers(root, scope, maps, removed, rewrite):
     return out
 
 
-def _migrate_plan(root, layout, scope, write_once=True):
+def _links_to(full, target):
+    """True when full is a symbolic link that resolves to target."""
+    return os.path.islink(full) and os.path.realpath(full) == os.path.realpath(target)
+
+
+def _edited_root(root, maps):
+    """A refusal when the root AGENTS.md holds a managed block edited by hand (upsert row 4) that links a file the
+    migration removes or removed: the refresh leaves such a block, so its links would dangle (T-0931). None otherwise."""
+    full = os.path.join(root, 'AGENTS.md')
+    if not os.path.isfile(full) or os.path.islink(full):
+        return None
+    found = find_block(_read(full))
+    if found.status != 'block' or digest(found.block.text) == found.block.digest:
+        return None
+    gone = sorted(_link_set(found.block.text, '') & {src for src, _ in maps})
+    if not gone:
+        return None
+    return ('AGENTS.md: the managed block was edited by hand and links %s, which the move removes; restore the block '
+            'or run onboard.py setup --force, then rerun' % ', '.join(gone))
+
+
+def _migrate_plan(root, layout, scope, write_once=True, follow_links=True):
     """(moves, skipped, refusals) before anything is written."""
     v2 = layout._replace(contracts=(CONTRACT,))
     folders = sorted({p.rpartition('/')[0] for p in _entry_paths(root, False)
@@ -1823,6 +1847,9 @@ def _migrate_plan(root, layout, scope, write_once=True):
             region = _old_region(old)
             source = 'old block kept for its writer' if region else 'no block'
         claude_full = os.path.join(root, *folder.split('/'), 'CLAUDE.md')
+        if follow_links and _links_to(claude_full, full):
+            moves.append(Move(folder, old, region, source, CONTRACT in names, '', 'link'))
+            continue
         claude = _read(claude_full) if os.path.isfile(claude_full) and not os.path.islink(claude_full) else None
         moves.append(Move(folder, old, region, source, CONTRACT in names, claude,
                           _stub_kind(claude) if claude is not None else None))
@@ -1854,7 +1881,8 @@ def _declare(root):
 
 def _migrate(root, apply=False, rewrite_refs=False, paths=(), out=None, err=None, hook=None, tamper=None,
              dry_writes=False, check_hash=True, check_links=True, stop_on_mismatch=True, declare_first=False,
-             foreign=True, stub_only=True, tail_always=True, refresh=True, write_once=True):
+             foreign=True, stub_only=True, tail_always=True, refresh=True, write_once=True, edited_root=True,
+             follow_links=True, report_kept=True):
     """migrate-context. The keyword switches after tamper exist only for the selftest's defective variants; hook
     (step, folder) runs after each step, and tamper(folder, text) alters a copy before it is written."""
     out, err = out or sys.stdout, err or sys.stderr
@@ -1875,10 +1903,15 @@ def _migrate(root, apply=False, rewrite_refs=False, paths=(), out=None, err=None
     try:
         layout = parse_layout(layout_full)
         scope = _scope(root, layout, named)
-        moves, skipped, refusals = _migrate_plan(root, layout, scope, write_once)
+        moves, skipped, refusals = _migrate_plan(root, layout, scope, write_once, follow_links)
         removed = [m.folder + '/AGENTS.md' for m in moves] + [m.folder + '/CLAUDE.md' for m in moves
-                                                              if m.stub == 'stub' or (m.stub == 'text' and not stub_only)]
-        refs = _referrers(root, scope, _ref_maps(root, scope, moves, write_once), removed, rewrite_refs)
+                                                              if m.stub in REMOVED_STUBS
+                                                              or (m.stub == 'text' and not stub_only)]
+        maps = _ref_maps(root, scope, moves, write_once)
+        refs = _referrers(root, scope, maps, removed, rewrite_refs)
+        edited = _edited_root(root, maps) if edited_root else None
+        if edited:
+            refusals.append(edited)
     except LayoutError as e:
         err.write('%s:%d: %s\n' % (LAYOUT_PATH, e.line, e.reason))
         return 1
@@ -1889,7 +1922,8 @@ def _migrate(root, apply=False, rewrite_refs=False, paths=(), out=None, err=None
     out.write('migrate-context: %s\n%s\n' % ('apply' if write else 'dry run; nothing written', MIN_VERSION_LINE))
     for m in moves:
         claude = '' if m.claude is None else ' + %s/CLAUDE.md (%s)' % (m.folder, {
-            'stub': 'stub: removed', 'text': 'other text: kept, import removed', 'none': 'no import: kept'}[m.stub])
+            'stub': 'stub: removed', 'text': 'other text: kept, import removed', 'none': 'no import: kept',
+            'link': 'symbolic link to AGENTS.md: removed'}[m.stub])
         carried = _outside(m.old, foreign)
         out.write('move %s: %s/AGENTS.md%s -> %s/%s%s\n' % (m.folder, m.folder, claude, m.folder, CONTRACT,
                                                            ' (exists: verified, not rewritten)' if m.exists else ''))
@@ -1932,12 +1966,13 @@ def _migrate(root, apply=False, rewrite_refs=False, paths=(), out=None, err=None
                 status = 1
             if m.claude is not None:
                 claude = m.folder + '/CLAUDE.md'
-                if m.stub == 'stub' or (m.stub == 'text' and not stub_only):
+                if m.stub in REMOVED_STUBS or (m.stub == 'text' and not stub_only):
                     os.remove(os.path.join(root, *claude.split('/')))
                     out.write('removed %s\n' % claude)
                 elif m.stub == 'text':
                     _write_atomic(root, claude, _strip_import(m.claude))
-                    err.write('kept %s: it holds other text; removed only its @AGENTS.md import\n' % claude)
+                    if report_kept:
+                        err.write(KEPT_TEXT % claude)
                 else:
                     err.write('kept %s: it imports no AGENTS.md\n' % claude)
             os.remove(os.path.join(root, *m.folder.split('/'), 'AGENTS.md'))
@@ -3455,6 +3490,67 @@ def gate_migrate_context(run):
             expect(_snapshot(root) == before, 'collision: apply wrote files')
 
 
+@contextlib.contextmanager
+def _migrate_base():
+    """The migrate fixture after setup --init: an undeclared 1.0.21 repo with a v1 root block."""
+    with _fixture(MIGRATE_DOCS) as base:
+        _git(base, 'add', '-A')
+        rc, out, err = _call(run_setup, base, REAL, init=True)
+        expect(rc == 0, 'migrate fixture: setup exited %d: %s' % (rc, err.strip()))
+        _git(base, 'add', '-A')
+        yield base
+
+
+def gate_migrate_edited_root(run):
+    """T-0931 case 1: a root AGENTS.md whose managed block was edited by hand and links docs/AGENTS.md makes the dry
+    run and --apply refuse before anything is written (exit 1, the block named, both files kept, undeclared)."""
+    with _migrate_base() as root:
+        text = _text(root, 'AGENTS.md')
+        found = find_block(text)
+        expect(found.status == 'block' and 'docs/AGENTS.md' in found.block.text,
+               'edited root fixture: the root block does not link docs/AGENTS.md')
+        lines = _split_keep(text)
+        lines.insert(found.block.end, 'A hand edit inside the block.\n')
+        _put(root, 'AGENTS.md', ''.join(lines))
+        before = _snapshot(root)
+        for apply in (False, True):
+            rc, out, err = _mcall(run, root, apply=apply)
+            expect(rc == 1 and 'refuse AGENTS.md: the managed block was edited by hand' in err
+                   and 'docs/AGENTS.md' in err,
+                   'edited root (apply=%s): exited %d without the refusal: %s' % (apply, rc, err.strip()))
+            expect(_snapshot(root) == before, 'edited root (apply=%s): wrote files' % apply)
+        expect(_exists(root, 'docs/AGENTS.md') and not _is_declared(root), 'edited root: removed or declared')
+
+
+def gate_migrate_claude_link(run):
+    """T-0931 case 2: a CLAUDE.md that is a symbolic link to its folder's AGENTS.md is listed in the plan and removed
+    with the pair, so --apply leaves no dangling link and the repo checks clean."""
+    with _migrate_base() as base:
+        os.remove(os.path.join(base, 'docs', 'specs', 'CLAUDE.md'))
+        os.symlink('AGENTS.md', os.path.join(base, 'docs', 'specs', 'CLAUDE.md'))
+        _git(base, 'add', '-A')
+        with _copy_of(base) as root:
+            rc, out, err = _mcall(run, root)
+            expect(rc == 0 and 'docs/specs/CLAUDE.md (symbolic link to AGENTS.md: removed)' in out,
+                   'claude link: the dry run exited %d or does not list the link: %s %s' % (rc, out, err))
+            rc, out, err = _mcall(run, root, apply=True)
+            expect(rc == 0, 'claude link: apply exited %d: %s %s' % (rc, out.strip(), err.strip()))
+            link = os.path.join(root, 'docs', 'specs', 'CLAUDE.md')
+            expect(not os.path.lexists(link) and 'removed docs/specs/CLAUDE.md' in out,
+                   'claude link: docs/specs/CLAUDE.md is left (dangling: %s)' % os.path.islink(link))
+            _expect_check_clean(root, 'claude link')
+
+
+def gate_migrate_kept_report(run):
+    """T-0931 case 3: --apply reports a CLAUDE.md it keeps for its other text on stderr (design Upgrade path step 4)."""
+    with _migrate_base() as root:
+        rc, out, err = _mcall(run, root, apply=True)
+        expect(rc == 0, 'kept report: apply exited %d: %s %s' % (rc, out.strip(), err.strip()))
+        expect(_text(root, 'docs/guides/CLAUDE.md') == GUIDE_NOTE, 'kept report: docs/guides/CLAUDE.md lost its text')
+        want = (KEPT_TEXT % 'docs/guides/CLAUDE.md').rstrip('\n')
+        expect(want in err.splitlines(), 'kept report: stderr lacks %r: %s' % (want, err))
+
+
 GATES = [
     ('migrate-context', gate_migrate_context, _migrate, [
         ('writes without --apply', functools.partial(_migrate, dry_writes=True)),
@@ -3467,6 +3563,15 @@ GATES = [
         ('skips the declaration when nothing is left to move', functools.partial(_migrate, tail_always=False)),
         ('leaves the root block v1', functools.partial(_migrate, refresh=False)),
         ('migrates a work record and a report evidence folder', functools.partial(_migrate, write_once=False)),
+    ]),
+    ('migrate-edited-root', gate_migrate_edited_root, _migrate, [
+        ('applies past an edited root block', functools.partial(_migrate, edited_root=False)),
+    ]),
+    ('migrate-claude-link', gate_migrate_claude_link, _migrate, [
+        ('leaves a symlinked CLAUDE.md dangling', functools.partial(_migrate, follow_links=False)),
+    ]),
+    ('migrate-kept-report', gate_migrate_kept_report, _migrate, [
+        ('keeps a CLAUDE.md without reporting it', functools.partial(_migrate, report_kept=False)),
     ]),
     ('legacy-hint', gate_legacy_hint, REAL, [
         ('prints no hint', REAL._replace(hint=lambda root: [])),
