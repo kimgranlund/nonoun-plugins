@@ -878,6 +878,13 @@ def protocol_of(mbox):
     return CONTEXT_PROTOCOL if declared(mbox) else PROTOCOL
 
 
+def protocol_on_disk(mbox):
+    """The protocol: value for a message written by a command that writes no entry files (expire's notice, T-0930):
+    CONTEXT_PROTOCOL only when the repo is declared and <mailbox>/CONTEXT.md exists, else PROTOCOL, so a repo declared
+    after its mailbox was made never stamps a file that is not there yet."""
+    return CONTEXT_PROTOCOL if declared(mbox) and os.path.isfile(os.path.join(mbox, CONTRACT)) else PROTOCOL
+
+
 def declared_text(text, swaps):
     """text with each (old, new) of swaps replaced; refuses (RuntimeError) a swap that does not hit exactly once,
     so a template edit cannot silently leave a declared file naming the legacy entry."""
@@ -1363,7 +1370,7 @@ def cmd_expire(a):
             if state == 'read' and fields['follow_up_requested'] == 'true' and not has_reply(mbox, mid, fields):
                 outcome = NO_REPLY
                 notice = compose(receiver, fields['sender'], fields['topic'], 'false', TTL_UNIT['d'] * 7,
-                                 NO_REPLY.encode('utf-8'), re_id=mid, kind='ack', protocol=protocol_of(mbox))
+                                 NO_REPLY.encode('utf-8'), re_id=mid, kind='ack', protocol=protocol_on_disk(mbox))
             data = done_data(fields, body, receiver, {'outcome': outcome})
             plan.append((path, msg_path(mbox, 'done', receiver, mid), data, notice))
         done, notices = [], []
@@ -2738,6 +2745,31 @@ def case_entry_forms(h):
         st_fail(f'{DECLARED_FORM}: a reply in a declared repo is not stamped {ST_CONTEXT_PROTOCOL}')
 
 
+def case_expire_declared_late(h):
+    """T-0930: in a repo declared after its mailbox exists, expire (which writes no entry files) stamps its notice
+    with the legacy protocol while <mailbox>/CONTEXT.md is absent, and the CONTEXT.md protocol once a send wrote it.
+    The control: protocol_of alone (the declaration) would stamp CONTEXT.md before the file exists."""
+    b = Box(h)
+    mid, _ = b.send(topic='late declare', follow_up='true', body='ping')
+    b.ok('read', mid, '--receiver', 'bob')
+    fields, _ = b.load('read', 'bob', mid)
+    st_declare(b.repo)
+    if os.path.lexists(os.path.join(b.mbox, 'CONTEXT.md')):
+        st_fail('the fixture already holds CONTEXT.md before any declared send')
+    if protocol_of(b.mbox) != ST_CONTEXT_PROTOCOL:
+        st_fail('control: protocol_of does not follow the declaration, so this case cannot tell the two apart')
+    b.ok('expire', '--now', st_after(fields['expires']))
+    notices = [m for s, r, m in b.messages() if (s, r) == ('new', 'alice')]
+    got = b.load('new', 'alice', notices[0])[0]['protocol'] if len(notices) == 1 else None
+    if got != ST_PROTOCOL:
+        st_fail(f'an expire notice before CONTEXT.md exists is stamped {got!r}, expected {ST_PROTOCOL}')
+    if protocol_on_disk(b.mbox) != ST_PROTOCOL:
+        st_fail('protocol_on_disk names CONTEXT.md before the file exists')
+    b.send(topic='writes the declared entries')
+    if protocol_on_disk(b.mbox) != ST_CONTEXT_PROTOCOL:
+        st_fail('protocol_on_disk does not name CONTEXT.md once a declared send wrote it')
+
+
 def case_entry_forms_control(h):
     """T-0926 negative controls: a copy that always reads the repo as declared fails the undeclared check, and one
     that never does fails the declared check."""
@@ -3821,6 +3853,7 @@ SELFTEST_CASES = (
     ('entry files: scripted run without the reply is refused', case_entry_scripted_no_reply),
     ('entry files: a declared repo moves to CONTEXT.md with a forwarder; old messages untouched', case_entry_forms),
     ('control: a copy that misreads the declaration fails the entry-forms check', case_entry_forms_control),
+    ('expire: a repo declared after its mailbox stamps the file on disk', case_expire_declared_late),
     ('wait: a present message returns at once, state unchanged', case_wait_present),
     ('wait: wakes on a message sent mid-wait', case_wait_wakes),
     ('wait: timeout exits 3, state unchanged', case_wait_timeout),

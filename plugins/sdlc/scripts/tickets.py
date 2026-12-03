@@ -327,7 +327,9 @@ ticket dir and folder mode; every router links it in one line); the topics route
 send notes to `<R>/notes/notes.md`. When docs/layout.md declares folder contracts (T-0925) every managed AGENTS.md
 above is CONTEXT.md instead (work/ and notes/ without a stub), and <root>/AGENTS.md and tickets/AGENTS.md stay
 managed as forwarders to it (ROUTER_FORWARD, TICKETS_FORWARD) beside their CLAUDE.md stubs, for the write-once
-handoffs whose `router:` line names them; an undeclared repo's files are byte for byte the legacy ones. Every command that regenerates the roadmap (new, close, roadmap, archive, number)
+handoffs whose `router:` line names them; the first write of a missing CONTEXT.md moves the text outside its
+AGENTS.md's block into it byte for byte and leaves the forwarder as its block alone (T-0930); an undeclared repo's
+files are byte for byte the legacy ones. Every command that regenerates the roadmap (new, close, roadmap, archive, number)
 regenerates them. The block uses onboard.py's managed-block format and helpers (wrap_block, find_block,
 digest, has_import, _replace_region, _append_region; same scripts/ dir, standard library only): a missing
 AGENTS.md is created as the block alone, a file with no block gets it appended, a file with a block gets it
@@ -372,9 +374,12 @@ A `tickets_cmd: <command>` line in <root>/config names the repo's own launcher (
 check warns (exit 0) on a relative markdown link in <root>/AGENTS.md or <root>/CONTEXT.md, outside the managed block, whose target is
 missing while the same path with one component dotted exists (a link to a ticket folder that close renamed).
 write_roadmap also writes the mailbox entry files under <root>/messages/ through messages.write_entries, creating
-the folder: .gitignore, AGENTS.md, CLAUDE.md, and AGENTS.md and CLAUDE.md in each of new/, read/, done/. The
-router's Mailbox line links messages/AGENTS.md. check does not validate the entry files: they are git-ignored
-local state that a fresh clone lacks.
+the folder: .gitignore, AGENTS.md, CLAUDE.md, and AGENTS.md and CLAUDE.md in each of new/, read/, done/ (in a
+declared repo CONTEXT.md, the forwarder AGENTS.md, CLAUDE.md and <state>/CONTEXT.md). The router's Mailbox line
+names messages/AGENTS.md, or messages/CONTEXT.md when declared. check does not validate the entry files: they are
+git-ignored local state that a fresh clone lacks. In a declared repo check warns (exit 0) on each legacy entry pair
+left on disk that nothing writes any more: work/ and notes/ AGENTS.md and CLAUDE.md under `layout: topics`,
+messages/<state>/AGENTS.md and CLAUDE.md, and supervisor/AGENTS.md and CLAUDE.md (legacy_pair_warnings, T-0930).
 
 Depends entries take three forms. T-NNNN names a ticket that must exist. file:<path> names a file relative
 to the git toplevel of the ticket root (else the root's parent dir); the path is non-empty, not absolute, and
@@ -666,6 +671,31 @@ def link_warnings(root):
         path = root / name
         if path.is_file():
             out += _link_warnings(root, name, read_text(path))
+    return out
+
+
+def legacy_pair_warnings(root):
+    """One `warning:` line per folder that, in a declared repo (contract_name is CONTEXT.md), still holds a legacy
+    AGENTS.md or CLAUDE.md that nothing writes any more (T-0930): work/ and notes/ under `layout: topics`, the mailbox
+    stage folders messages/new, read and done, and supervisor/. The line names the files and the CONTEXT.md that
+    replaces them, or the command that writes it while it is missing. Nothing is deleted: a person moves any text
+    they wrote into CONTEXT.md and removes the pair. [] in an undeclared repo. Warnings only: check still passes."""
+    if contract_name(root) == 'AGENTS.md':
+        return []
+    dirs = [(d, 'roadmap') for d in ('work', 'notes') if layout_paths(root).layout == 'topics']
+    dirs += [(f'messages/{s}', 'roadmap') for s in ('new', 'read', 'done')] + [('supervisor', 'supervisor')]
+    out = []
+    for d, writer in dirs:
+        here = [n for n in ('AGENTS.md', 'CLAUDE.md') if (root / d / n).is_file()]
+        if not here:
+            continue
+        files = ', '.join(f'{d}/{n}' for n in here)
+        fix = (f'move any text you wrote into {d}/{onboard.CONTRACT}, then delete them'
+               if (root / d / onboard.CONTRACT).is_file() else
+               f'run tickets.py --root {root} roadmap to write {d}/{onboard.CONTRACT}' if writer == 'roadmap' else
+               f'run supervisor.py init to write {d}/{onboard.CONTRACT}')
+        out.append(f'warning: {files}: legacy entry files nothing writes now that folder contracts are declared; '
+                   f'{fix}')
     return out
 
 
@@ -3016,6 +3046,7 @@ This file forwards: the ticket procedures are in [`CONTEXT.md`](CONTEXT.md). Tic
 block: do not edit inside it.
 """  # T-0925: <T>/AGENTS.md beside <T>/CONTEXT.md under `ticket_root: tickets` in a declared repo
 
+ROUTER_MAILBOX = 'follow `messages/AGENTS.md` to send'  # T-0930: messages/CONTEXT.md in a declared repo
 ROUTER_HERE = '- Ticket folders: next to this file.'
 ROUTER_TICKETS = '- Ticket folders: `tickets/`; the same procedures are in `tickets/AGENTS.md`.'
 ROUTER_WORK = '- Ticket folders: `<T>/`, the work root `work_root:` in `<R>/config` names.'  # T-0623
@@ -3182,6 +3213,9 @@ def router_bodies(root, ts):
                                         f'`{name}`, `AGENTS.md`, `CLAUDE.md`, `by-hand.md`')
                               for b in (body.replace(ROUTER_TICKETS, ROUTER_TICKETS.replace('AGENTS.md', name), 1),
                                         tickets_body.replace('`../AGENTS.md`', f'`../{name}`', 1)))
+        if body.count(ROUTER_MAILBOX) != 1:
+            raise RuntimeError(f'router Mailbox swap hits {body.count(ROUTER_MAILBOX)} times, expected 1')
+        body = body.replace(ROUTER_MAILBOX, ROUTER_MAILBOX.replace('AGENTS.md', name))
         work_entry = work_entry.replace('/AGENTS.md', f'/{name}')
     out = {name: body.replace('<CMD>', cmd).replace('<R>', r).replace('<T>', t)}
     if name != 'AGENTS.md':
@@ -3224,14 +3258,27 @@ def write_router(root, ts):
     AGENTS.md: missing is created as the wrapped block alone; no block gets it appended (_append_region); a
     block gets it replaced (_replace_region); a malformed one is left alone (the preflight refuses first). A
     CLAUDE.md: missing becomes `@AGENTS.md`; without the import the line is appended; else untouched. A CONTEXT.md
-    or a forwarder (kind 'forward') is written as an AGENTS.md is (T-0925)."""
+    or a forwarder (kind 'forward') is written as an AGENTS.md is (T-0925). The switch (T-0930): a missing CONTEXT.md
+    whose forwarder AGENTS.md exists is built from that AGENTS.md, its block swapped for the router block (or the
+    router block appended when it has none), so text outside the block moves byte for byte, and the forwarder is
+    then written as its block alone."""
     bodies = router_bodies(root, ts)
-    for label, path, kind in router_files(root):
+    files = router_files(root)
+    forwarders = {path for _, path, kind in files if kind == 'forward'}
+    carried = set()
+    for label, path, kind in files:
         path.parent.mkdir(parents=True, exist_ok=True)
         old = read_text(path) if path.is_file() else None
         if kind != 'claude':
             region = onboard.wrap_block(bodies[label])
-            if old is None:
+            src = path.parent / 'AGENTS.md'
+            hand = read_text(src) if old is None and src in forwarders and src.is_file() else None
+            f = onboard.find_block(hand) if hand is not None else None
+            if f is not None and f.status != 'malformed':  # the preflight refuses a malformed one first
+                carried.add(src)
+                new = (onboard._replace_region(hand, f.block, region) if f.status == 'block'
+                       else onboard._append_region(hand, region))
+            elif old is None or path in carried:
                 new = region
             else:
                 f = onboard.find_block(old)
@@ -4296,6 +4343,7 @@ def cmd_check(root, numbered=False):
     out += undotted_warnings(td)
     out += hand_close_warnings(td, ts)
     out += link_warnings(root)
+    out += legacy_pair_warnings(root)
     out += top_level_warnings(root)
     out += delivered_warnings(root, ts)
     out += worktree_warnings(root, ts)
@@ -7065,6 +7113,24 @@ def selftest():
         old_bytes = old_h.read_bytes() if old_h.is_file() else b''
         with (fr / 'AGENTS.md').open('a', encoding='utf-8') as f:
             f.write('\nHand text kept.\n')
+        # T-0930: hand text above the block too, holding an old foreign block (plain text to find_block)
+        above = ('# Mine above\n\n<!-- sdlc-lite:managed:start v1 sha256:e6261359fb21 -->\nold\n'
+                 '<!-- sdlc-lite:managed:end -->\n\n')
+        (fr / 'AGENTS.md').write_text(above + tr_text(fr / 'AGENTS.md'), encoding='utf-8')
+        pre_switch = tr_text(fr / 'AGENTS.md')
+
+        def outside(text):
+            """(text above the managed block, text below it), or None without one block."""
+            f = onboard.find_block(text)
+            if f.status != 'block':
+                return None
+            lines = text.splitlines(keepends=True)
+            return ''.join(lines[:f.block.start]), ''.join(lines[f.block.end + 1:])
+
+        def carried(before, ctx, fwd, fwd_body):
+            """The switch moved every byte outside before's block into ctx, in place, and fwd is the block alone."""
+            return (outside(before) is not None and outside(before) == outside(ctx)
+                    and fwd == onboard.wrap_block(fwd_body) and outside(before) != ('', ''))
         expect(f'router undeclared: new stamps router: .sdlc/AGENTS.md and writes no .sdlc/CONTEXT.md: rc={rc} {err!r}',
                rc == 0 and b'\nrouter: .sdlc/AGENTS.md ' in old_bytes and not (fr / 'CONTEXT.md').exists()
                and '## Stages' in blk(fr / 'AGENTS.md'))
@@ -7079,9 +7145,25 @@ def selftest():
                and '## Stages' in rb and '  - T-0002  (docs/work/0002-b)\n' in rb
                and '`CONTEXT.md`, `AGENTS.md`, `CLAUDE.md`, `by-hand.md`' in rb
                and '](CONTEXT.md)' in fb_ and '## Stages' not in fb_ and '`.sdlc/AGENTS.md`' in fb_
-               and 'Hand text kept.' in tr_text(fr / 'AGENTS.md') and tr_text(fr / 'CLAUDE.md') == '@AGENTS.md\n'
+               and tr_text(fr / 'CLAUDE.md') == '@AGENTS.md\n'
                and '](../../.sdlc/CONTEXT.md)' in blk(fw / 'CONTEXT.md')
                and "'router: .sdlc/CONTEXT.md'" in tr_text(fr / BY_HAND))
+        fwd_body = router_bodies(fr, load(fw))['AGENTS.md']
+        ctx_after, fwd_after = tr_text(fr / 'CONTEXT.md'), tr_text(fr / 'AGENTS.md')
+        expect(f'router declared (T-0930): the switch carries the hand text above and below the block from '
+               f'.sdlc/AGENTS.md into .sdlc/CONTEXT.md byte for byte, and the forwarder keeps none of it: '
+               f'{outside(pre_switch)!r} {outside(ctx_after)!r} {fwd_after!r}',
+               carried(pre_switch, ctx_after, fwd_after, fwd_body) and 'Hand text kept.' not in fwd_after
+               and '# Mine above' not in fwd_after)
+        dropped = onboard.wrap_block(router_bodies(fr, load(fw))[onboard.CONTRACT])  # negative control: text dropped
+        kept_in_fwd = pre_switch.replace(outside(pre_switch)[1], '') if outside(pre_switch) else pre_switch
+        expect('router declared (T-0930) control: the carry check fails when the hand text is dropped or stays '
+               'in the forwarder',
+               not carried(pre_switch, dropped, fwd_after, fwd_body)
+               and not carried(pre_switch, ctx_after, kept_in_fwd, fwd_body))
+        run(fr, 'roadmap')
+        expect('router declared (T-0930): a second roadmap leaves CONTEXT.md and the forwarder byte for byte',
+               tr_text(fr / 'CONTEXT.md') == ctx_after and tr_text(fr / 'AGENTS.md') == fwd_after)
         cited = parse(old_bytes.decode('utf-8')) or {}
         via = fr.parent / str(cited.get('router', ''))
         expect(f'router declared: the old handoff is byte for byte untouched and its router: .sdlc/AGENTS.md resolves '
@@ -7148,6 +7230,60 @@ def selftest():
                f'rc2={rc2} {err2!r}',
                rc == 0 and rc2 == 0 and all((tp2 / d / 'CONTEXT.md').is_file() and not (tp2 / d / 'AGENTS.md').exists()
                                             and not (tp2 / d / 'CLAUDE.md').exists() for d in ('work', 'notes')))
+        # T-0930: an undeclared topics repo with a mailbox and a supervisor folder switches: check names roadmap,
+        # roadmap carries tickets/AGENTS.md hand text into tickets/CONTEXT.md, and check warns on every legacy pair
+        sw = pathlib.Path(tmp) / 'router-switch' / '.sdlc'
+        sw.mkdir(parents=True)
+        (sw / 'config').write_text('ticket_root: tickets\nlayout: topics\n', encoding='utf-8')
+        run(sw, 'new', ('chore', 'a'))
+        with (sw / 'tickets' / 'AGENTS.md').open('a', encoding='utf-8') as f:
+            f.write('\n## Tickets by hand\n\nKept.\n')
+        (sw / 'supervisor').mkdir()
+        for n in ('AGENTS.md', 'CLAUDE.md'):
+            (sw / 'supervisor' / n).write_text(f'legacy {n}\n', encoding='utf-8')
+        undecl = {p.relative_to(sw).as_posix(): p.read_bytes() for p in sorted(sw.rglob('*')) if p.is_file()}
+        rc, out, err = run(sw, 'roadmap')
+        rc2, out2, err2 = run(sw, 'check')
+        expect(f'router undeclared (T-0930): roadmap is a byte no-op, the Mailbox line names messages/AGENTS.md, and '
+               f'check warns on no legacy pair: rc={rc} rc2={rc2} {out2!r} {err2!r}',
+               rc == 0 and rc2 == 0 and legacy_pair_warnings(sw) == [] and 'legacy entry files' not in out2 + err2
+               and {p.relative_to(sw).as_posix(): p.read_bytes() for p in sorted(sw.rglob('*')) if p.is_file()} == undecl
+               and 'follow `messages/AGENTS.md` to send' in blk(sw / 'AGENTS.md'))
+        pre_tickets = tr_text(sw / 'tickets' / 'AGENTS.md')
+        (sw.parent / 'docs').mkdir()
+        (sw.parent / 'docs' / 'layout.md').write_text(declared, encoding='utf-8')
+        rc, out, err = run(sw, 'check')
+        expect(f'router switch (T-0930): check on a freshly declared repo fails naming tickets.py roadmap as the fix: '
+               f'rc={rc} {err!r}',
+               rc == 1 and f'CONTEXT.md: router block missing; run tickets.py --root {sw} roadmap' in err
+               and all(ln.endswith(f'run tickets.py --root {sw} roadmap') for ln in err.splitlines() if ln))
+        rc, out, err = run(sw, 'roadmap')
+        rc2, out2, err2 = run(sw, 'check')
+        warn = [ln for ln in (out2 + '\n' + err2).splitlines() if 'legacy entry files' in ln]
+        expect(f'router switch (T-0930): roadmap carries tickets/AGENTS.md hand text into tickets/CONTEXT.md, the '
+               f'Mailbox line names messages/CONTEXT.md, and check passes warning on the work/, notes/, mailbox stage '
+               f'and supervisor pairs: rc={rc} rc2={rc2} {warn!r}',
+               rc == 0 and rc2 == 0
+               and carried(pre_tickets, tr_text(sw / 'tickets' / 'CONTEXT.md'), tr_text(sw / 'tickets' / 'AGENTS.md'),
+                           router_bodies(sw, load(sw / 'tickets'))['tickets/AGENTS.md'])
+               and 'follow `messages/CONTEXT.md` to send' in blk(sw / 'CONTEXT.md')
+               and 'messages/AGENTS.md` to send' not in blk(sw / 'CONTEXT.md')
+               and len(warn) == 6
+               and any(ln.startswith('warning: work/AGENTS.md, work/CLAUDE.md:') and 'into work/CONTEXT.md, then delete'
+                       in ln for ln in warn)
+               and any(ln.startswith('warning: messages/new/AGENTS.md, messages/new/CLAUDE.md:') for ln in warn)
+               and any(ln.startswith('warning: supervisor/AGENTS.md, supervisor/CLAUDE.md:')
+                       and 'run supervisor.py init to write supervisor/CONTEXT.md' in ln for ln in warn))
+        (sw / 'supervisor' / 'CONTEXT.md').write_text('x\n', encoding='utf-8')
+        for d in ('work', 'notes'):
+            for n in ('AGENTS.md', 'CLAUDE.md'):
+                (sw / d / n).unlink()
+        warn = legacy_pair_warnings(sw)
+        expect(f'router switch (T-0930): a removed pair stops warning and supervisor/ names the delete once its '
+               f'CONTEXT.md exists: {warn!r}',
+               len(warn) == 4 and not any('work/' in ln[:20] or 'notes/' in ln[:20] for ln in warn)
+               and any(ln.startswith('warning: supervisor/') and 'into supervisor/CONTEXT.md, then delete' in ln
+                       for ln in warn))
         (ww / 'ROADMAP.md').unlink()
         rc, out, err = run(wr, 'roadmap')
         names = sorted(os.listdir(ww)) if ww.is_dir() else []
