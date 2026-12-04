@@ -7,9 +7,8 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
 | T-0942 | [0942-finish-no-ticket-guard](0942-finish-no-ticket-guard/handoff.md) | lanes.py finish --no-ticket: guard stray host-loaded root files too | bug | L1 | P2 | none | 🟡 claimed (branch lane/T-0942-t0942) |
-| T-0944 | [0944-corpus-migrate-keeps-manifest](0944-corpus-migrate-keeps-manifest/handoff.md) | brand-design: corpus_migrate.py carries the 00-meta manifest across conventions | bug | L1 | P2 | none | 🟡 claimed (branch lane/T-0944-t0944) |
 
-Closed: 904 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 905 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
