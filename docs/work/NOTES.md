@@ -1377,3 +1377,7 @@
 - note: docs/work/0924-icm-t8-migrate-this-repo-s-docs/handoff.md:44 in the Claude Code shell `grep` is a function that runs ugrep 7.8.4, and `grep -v -E ... >/dev/null` returned 1 on input with selected lines, so the negated span with grep's stdout discarded exited 0 on a tree that printed `missing`. As written, and under `command grep`, the span exits 1 there. Run it as written.
 - note: docs/work/0924-icm-t8-migrate-this-repo-s-docs/handoff.md:1 `tickets.py check` warns that T-0924 is open while commit 492639fd on origin/main starts with `T-0924:` and suggests closing it as delivered. That commit is `T-0924: record the post-T-0931 dry run`, a handoff edit, not this build.
 - decide: .sdlc/CONTEXT.md:74 the hand line names `plugins/sdlc-lite/scripts/run.sh` and `plugins/sdlc-lite/adapters/codex/models.json`, and no `plugins/sdlc-lite` folder exists (the plugin is `plugins/sdlc`). The path predates this build, which changed only the evals link on that line. Fix the path?
+
+## T-0943: docs: drop hand lists the generated Contents now repeat (2026-12-04)
+
+- note: docs/other/CONTEXT.md:5 the removed block was a legacy `sdlc-lite:managed` v1 block, not hand text; removing it is in the spirit of the Goal and the v2 managed block is untouched.
