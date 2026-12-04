@@ -69,6 +69,7 @@
 - [Release 1.0.15](reports/2026-11-27-release-1-0-15.md): `sdlc` 1.1.1, `context` 0.8.1 and `design` 0.8.1, with skill descriptions inside the claude.ai limits and a packaging gate for them.
 - [Release 1.0.16](reports/2026-11-27-release-1-0-16.md): `design` 0.9.0 with the `ui-colors` named-color DTCG reference.
 - [Release 1.0.17](reports/2026-11-27-release-1-0-17.md): `design` 0.10.0 with `ui-colors` `settings.pageTint`, accent ramps re-based on an anchored page.
+- [Release 1.0.25](reports/2026-12-04-release-1-0-25.md): `sdlc` 1.4.1 guards ticketless lanes against stray root files, `brand-design` 0.15.1 carries the corpus manifest through `corpus_migrate.py`; this repo's `docs/` now uses `CONTEXT.md` folder contracts.
 - [Release 1.0.24](reports/2026-12-03-release-1-0-24.md): `sdlc` 1.4.0 writes `CONTEXT.md` folder contracts in a declared repo and adds `onboard.py migrate-context`, `brand-design` 0.15.0 records the corpus stage, keeps private layers out of stamps and the MCP, and adds a corpus version manifest and `corpus_upgrade.py`.
 - [Release 1.0.23](reports/2026-12-03-release-1-0-23.md): `sdlc` 1.3.0 reads `CONTEXT.md` folder contracts beside the 1.0.21 pair (dual-read, nothing written), `context` 0.9.0 with `council-system` and `corpus-kit`, `brand-design` 0.14.0 stamps record provenance, `dev-tools` 0.1.3.
 - [Release 1.0.22](reports/2026-12-02-release-1-0-22.md): `sdlc` 1.2.0 with one talk format for its session agents, `brand-design` 0.13.0 with one-critic asks, `dev-tools` 0.1.2 with corrected Codex guidance.
