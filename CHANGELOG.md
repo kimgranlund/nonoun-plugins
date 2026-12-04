@@ -4,6 +4,10 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+### Changed
+
+- `sdlc`: the lane lifecycle reference and `sdlc-internals.md` describe the `finish` stray-root guards and `--allow-root` (T-0945).
+
 ## [1.0.25] - 2026-12-04
 
 Report: [docs/reports/2026-12-04-release-1-0-25.md](docs/reports/2026-12-04-release-1-0-25.md). Marketplace release: `sdlc` 1.4.1 and `brand-design` 0.15.1; `context` 0.9.0, `dev-tools` 0.1.3, `design` 0.10.2 and `rsi` 0.2.9 are unchanged.
