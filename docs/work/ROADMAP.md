@@ -6,6 +6,7 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
+| T-0945 | [0945-finish-guards-docs](0945-finish-guards-docs/handoff.md) | Document the finish stray-root guards | chore | L1 | P2 | none | 🟡 claimed (branch lane/T-0945-t0945) |
 
 Closed: 906 done, 30 dropped (git log or .NNNN-* folders)
 
