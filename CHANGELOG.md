@@ -7,6 +7,12 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 ### Changed
 
 - This repository's `docs/` uses folder contracts: a `CONTEXT.md` per hub and working folder, declared in `docs/layout.md`, with the `.sdlc` router at `.sdlc/CONTEXT.md` (T-0924).
+- This repository's `docs/goals`, `docs/kpi` and `docs/other` contracts list their entries once, in the generated block (T-0943).
+
+### Added
+
+- `sdlc`: `lanes.py finish --no-ticket` also stops on stray host-loaded root files; `--allow-root` lands them on purpose (T-0942).
+- `brand-design`: `corpus_migrate.py` moves the `00-meta` corpus manifest between the flat and folder conventions and updates its `convention` field (T-0944).
 
 ## [1.0.24] - 2026-12-03
 
