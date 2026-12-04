@@ -10,7 +10,9 @@ calls migration between them MECHANICAL:
 This is that mechanical migration, made a tool: it detects the current shape, refuses a MIXED corpus (both
 conventions present is a corpus defect the architecture says to reconcile first), and renames every layer asset to
 the target shape. **Dry-run by default** — it prints the moves and changes nothing until `--apply`. Layer prefixes
-and the per-asset name are preserved exactly; only the separator (`--` ⟷ `/`) changes.
+and the per-asset name are preserved exactly; only the separator (`--` ⟷ `/`) changes. The 00-meta corpus manifest
+(`brand_lint.py corpus-init`) moves with the corpus: `00-meta--corpus.json` ⟷ `00-meta/corpus.json`, its
+`convention` field set to the target shape and its other fields kept.
 
 Usage:
   corpus-migrate <corpus-dir> --to folder [--apply]   # flat  → folder  (NN-layer--x.md → NN-layer/x.md)
@@ -19,11 +21,14 @@ Usage:
   corpus-migrate selftest
   corpus-migrate --help
 Exit 0 = clean (or a clean dry-run); 1 = a mixed-corpus defect / nothing to do with --apply; 2 = usage error.
-Job: naming-convention conversion (flat <-> folder) at the same layout version. It does not change the layout
-version or move the 00-meta manifest; to bring a corpus on an older layout up to the current one, use
+Job: naming-convention conversion (flat <-> folder) at the same layout version. It moves the 00-meta manifest to
+the target convention's path and updates its convention field; it does not change the layout version. A corpus
+with no manifest stays without one. It refuses (exit 1, nothing moved) when the manifest cannot be read as a JSON
+object or the target manifest path already exists. To bring a corpus on an older layout up to the current one, use
 corpus_upgrade.py.
 Stdlib only; Python 3.8+.
 """
+import json
 import os
 import re
 import sys
@@ -33,6 +38,8 @@ LAYERS = ("00-sources", "01-foundation", "02-positioning", "03-identity", "04-ex
           "05-voice", "06-product", "07-guidelines", "08-evaluation")
 _LAYER_RE = "|".join(re.escape(layer) for layer in LAYERS)
 FLAT_RE = re.compile(rf"^({_LAYER_RE})--(.+)\.md$")        # 01-foundation--the-position.md
+# The 00-meta corpus manifest path per convention (the same paths as brand_lint.MANIFEST).
+MANIFEST = {"folder": os.path.join("00-meta", "corpus.json"), "flat": "00-meta--corpus.json"}
 
 
 def _flat_assets(d):
@@ -78,6 +85,33 @@ def _planned_moves(d, to):
     return [(p, os.path.join(d, f"{layer}--{name}.md")) for p, layer, name in folder], shape, folder
 
 
+def _plan_manifest(d, to):
+    """(src, dst, manifest dict, error): the manifest move for a migration to `to`; src is None when there is none."""
+    src_rel = MANIFEST["flat" if to == "folder" else "folder"]
+    src, dst = os.path.join(d, src_rel), os.path.join(d, MANIFEST[to])
+    if not os.path.isfile(src):
+        return None, dst, None, None
+    if os.path.exists(dst):
+        return src, dst, None, f"both {src_rel} and {MANIFEST[to]} exist; a corpus keeps one manifest"
+    try:
+        with open(src, encoding="utf-8") as fh:
+            m = json.load(fh)
+    except (OSError, ValueError) as e:
+        return src, dst, None, f"{src_rel} is not valid JSON: {e}"
+    if not isinstance(m, dict):
+        return src, dst, None, f"{src_rel} is not a JSON object"
+    return src, dst, m, None
+
+
+def _move_manifest(src, dst, manifest, to):
+    """Write the manifest at its new path with convention set to `to`, then remove the old file."""
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    manifest["convention"] = to
+    with open(dst, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(manifest, indent=2) + "\n")
+    os.remove(src)
+
+
 def migrate(d, to, apply=False, out=print):
     if to not in ("flat", "folder"):
         out(f"corpus-migrate: --to must be 'flat' or 'folder', got {to!r}")
@@ -93,14 +127,22 @@ def migrate(d, to, apply=False, out=print):
     if not moves:
         out(f"corpus-migrate: no layer assets found to migrate to {to} (looked for the eight NN-layer assets).")
         return 0
+    msrc, mdst, manifest, merr = _plan_manifest(d, to)
+    if merr:
+        out(f"corpus-migrate: refused, nothing moved: {merr}")
+        return 1
     verb = "would move" if not apply else "moved"
     for src, dst in moves:
         out(f"  {verb}  {os.path.relpath(src, d)}  →  {os.path.relpath(dst, d)}")
         if apply:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             os.replace(src, dst)
+    if msrc:
+        out(f"  {verb}  {os.path.relpath(msrc, d)}  →  {os.path.relpath(mdst, d)}  (convention: {to})")
+        if apply:
+            _move_manifest(msrc, mdst, manifest, to)
     if apply and to == "flat":
-        for layer in LAYERS:                              # tidy now-empty layer dirs after folder→flat
+        for layer in LAYERS + ("00-meta",):               # tidy now-empty layer dirs after folder→flat
             ld = os.path.join(d, layer)
             if os.path.isdir(ld) and not os.listdir(ld):
                 os.rmdir(ld)
@@ -120,8 +162,15 @@ def report(d, out=print):
 
 
 def selftest():
+    import importlib.util
     import tempfile
     fails = []
+    spec = importlib.util.spec_from_file_location(
+        "brand_lint", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand_lint.py"))
+    lint = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lint)
+    codes = lambda d: {f[0] for f in lint.lint_corpus(d)}
+    quiet = lambda *_: None
 
     def expect(c, m):
         if not c:
@@ -153,13 +202,71 @@ def selftest():
         expect(detect(d)[0] == "mixed", "a mixed corpus was not detected")
         expect(migrate(d, "folder", apply=True, out=lambda *_: None) == 1, "a mixed corpus was not refused")
 
+    # the 00-meta manifest moves with the corpus, per direction, and lints clean at its new path
+    import contextlib
+    import io
+    for src, dst, files in (("flat", "folder", ("01-foundation--the-position.md", "05-voice--tone.md")),
+                            ("folder", "flat", ("01-foundation/the-position.md", "05-voice/tone.md"))):
+        tag = f"{src}→{dst}"
+        with tempfile.TemporaryDirectory() as d:
+            for fn in files:
+                os.makedirs(os.path.dirname(os.path.join(d, fn)), exist_ok=True)
+                open(os.path.join(d, fn), "w").write("x")
+            with contextlib.redirect_stdout(io.StringIO()):
+                lint.corpus_init(d, src)
+            before = json.load(open(os.path.join(d, MANIFEST[src])))
+            expect(codes(d) == set(), f"{tag}: the fixture manifest does not lint before migrating")
+            # dry-run: the manifest stays put
+            migrate(d, dst, apply=False, out=quiet)
+            expect(os.path.isfile(os.path.join(d, MANIFEST[src])), f"{tag}: a dry-run moved the manifest")
+            migrate(d, dst, apply=True, out=quiet)
+            expect(os.path.isfile(os.path.join(d, MANIFEST[dst])), f"{tag}: the manifest is not at the new path")
+            expect(not os.path.exists(os.path.join(d, MANIFEST[src])), f"{tag}: the manifest was left at the old path")
+            after = json.load(open(os.path.join(d, MANIFEST[dst])))
+            expect(after.get("convention") == dst, f"{tag}: convention not updated: {after.get('convention')!r}")
+            expect({k: v for k, v in after.items() if k != "convention"} ==
+                   {k: v for k, v in before.items() if k != "convention"}, f"{tag}: other manifest fields changed")
+            expect(codes(d) == set(), f"{tag}: brand_lint --corpus flags the migrated corpus: {lint.lint_corpus(d)}")
+            if dst == "flat":
+                expect(not os.path.isdir(os.path.join(d, "00-meta")), f"{tag}: left an empty 00-meta dir")
+        # negative control: the same migration with no manifest move leaves the missing-manifest finding
+        with tempfile.TemporaryDirectory() as d:
+            for fn in files:
+                os.makedirs(os.path.dirname(os.path.join(d, fn)), exist_ok=True)
+                open(os.path.join(d, fn), "w").write("x")
+            with contextlib.redirect_stdout(io.StringIO()):
+                lint.corpus_init(d, src)
+            real = globals()["_move_manifest"]
+            globals()["_move_manifest"] = lambda *_a: None
+            try:
+                migrate(d, dst, apply=True, out=quiet)
+            finally:
+                globals()["_move_manifest"] = real
+            os.remove(os.path.join(d, MANIFEST[src]))    # the stranded manifest the unfixed tool left behind
+            expect(codes(d) == {"CORPUS-MANIFEST-MISSING"}, f"{tag}: negative control lost the missing-manifest finding")
+    # a corpus with no manifest stays without one; an unreadable or doubled manifest is refused with nothing moved
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, "01-foundation--the-position.md"), "w").write("x")
+        migrate(d, "folder", apply=True, out=quiet)
+        expect(not any(os.path.exists(os.path.join(d, m)) for m in MANIFEST.values()), "a manifest appeared from nowhere")
+    for label, body, extra in (("malformed", "{not json", None), ("non-object", "[1]", None),
+                               ("doubled", "{}", os.path.join("00-meta", "corpus.json"))):
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "01-foundation--the-position.md"), "w").write("x")
+            open(os.path.join(d, MANIFEST["flat"]), "w").write(body)
+            if extra:
+                os.makedirs(os.path.join(d, "00-meta"))
+                open(os.path.join(d, extra), "w").write("{}")
+            expect(migrate(d, "folder", apply=True, out=quiet) == 1, f"a {label} manifest was not refused")
+            expect(os.path.isfile(os.path.join(d, "01-foundation--the-position.md")), f"a {label} manifest refusal still moved assets")
     if fails:
         sys.stderr.write("corpus-migrate selftest: FAIL\n")
         for m in fails:
             sys.stderr.write(f"  - {m}\n")
         return 1
     print("corpus-migrate selftest: OK (flat↔folder round-trips losslessly, preserves non-layer files, tidies empty "
-          "layer dirs, dry-run is read-only, a mixed corpus is refused as a defect)")
+          "layer dirs, dry-run is read-only, a mixed corpus is refused as a defect, the 00-meta manifest follows the "
+          "corpus per direction with its convention updated and lints clean, a bad or doubled manifest is refused)")
     return 0
 
 
