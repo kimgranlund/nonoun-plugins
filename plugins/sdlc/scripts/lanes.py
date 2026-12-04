@@ -5,13 +5,15 @@
                 [--root .sdlc] [--path DIR] [--branch NAME] [--no-claim | --claim [--by AGENT]] [--dry-run]
   lanes.py close <name|path> [--into REF] [--discard] [--dry-run]
   lanes.py finish <name|path> [--backup REMOTE/REF] [--transcript JSONL] [--verifier-transcript JSONL]
-                  [--solo-agent-id ID] [--verifier-agent-id ID] [--no-ticket]
+                  [--solo-agent-id ID] [--verifier-agent-id ID] [--no-ticket [--allow-root]]
                                            --no-ticket (T-0821): a lane with no local ticket commits, merges into a scratch
                                            tree at into, runs the land gate there, fast-forwards into and closes the lane;
                                            no record, verdict or ticket close; a hash_bound: path needs a pass verdict
                                            from --verifier-agent-id (its transcript's final message or the file it names);
                                            T-0872: refuses conflict markers, regenerates lane_generated: conflicts, runs
-                                           lane_after_land:, and lands into the record's into, main or not (Finish)
+                                           lane_after_land:, and lands into the record's into, main or not (Finish);
+                                           T-0942: stops at scope before the commit on a new or changed host-loaded root
+                                           file (stray_root), unless --allow-root lands it on purpose
   lanes.py ready [<name|path>] [--ticket ID] [--notify-cmd CMD]   pin the review sha, unlock, and tell the factory (default: the current lane)
   lanes.py sweep [--apply]                 a dry run by default; --apply closes every landed plugin lane
   lanes.py list [--all] [--stale [--fail]] [--json]
@@ -244,6 +246,9 @@ steps are skipped` (exit 1). Each step skips itself when its effect is already t
   --no-ticket (T-0821, T-0872 for #92): a lane whose record lists no local ticket (a live or integration lane) lands into
   the record's into, which may be any local branch (a live lane opened --into <b>), with no record, verdict or close:
   verdict (a hash_bound: path needs --verifier-agent-id with a pass), commit (`lane <lane>`), land, settle, lane, backup.
+    stray root (T-0942)  a ticketless lane has no handoff to name a host-loaded root path (HOST_ROOT), so a new or changed one
+                  stops before the commit step (`scope: stopped: host-loaded root files ...; nothing committed or merged`)
+                  unless --allow-root is given.
     marker guard  a line `<<<<<<< ` or `>>>>>>> ` (MARKER_RE, agents/planner.md's pattern: `^\+\+?(<<<<<<<|>>>>>>>)( |$)`
                   over a diff; a bare ======= alone is a setext heading, not a marker) added by the staged change stops
                   the commit step (`commit: stopped: conflict marker in <path> (staged): <line>; nothing committed`), and
@@ -1391,7 +1396,7 @@ def stray_root(tree, into, handoff):
         if 'D' not in l[:2]:
             paths.add(l[3:].split(' -> ')[-1].strip('"'))
     try:
-        text = Path(handoff).read_text()
+        text = Path(handoff).read_text() if handoff else ''
     except OSError:
         text = ''
     return sorted(p for p in paths if HOST_ROOT.fullmatch(p) and not named_in(text, p))
@@ -1470,17 +1475,17 @@ def agent_flags(agent_id, transcript):
 
 
 def finish(target, backup=None, transcript=None, verifier_transcript=None, cwd='.', say=print, solo_agent_id=None,
-           verifier_agent_id=None, no_ticket=False):
+           verifier_agent_id=None, no_ticket=False, allow_root=False):
     """Finish one lane end to end (see the docstring, finish); say prints each step's line. Returns the exit code, 1
     at least when the previous background backup push failed (T-0802): read before this run's own push rewrites the log."""
     prev = failed_backup(Ctx(cwd).top)
-    rc = finish_steps(target, backup, transcript, verifier_transcript, cwd, say, solo_agent_id, verifier_agent_id, no_ticket)
+    rc = finish_steps(target, backup, transcript, verifier_transcript, cwd, say, solo_agent_id, verifier_agent_id, no_ticket, allow_root)
     if prev:
         say(f'backup: previous push failed (exit {prev[0]}), see {prev[1]}')
     return rc or (1 if prev else 0)
 
 
-def finish_steps(target, backup, transcript, verifier_transcript, cwd, say, solo_agent_id, verifier_agent_id, no_ticket=False):
+def finish_steps(target, backup, transcript, verifier_transcript, cwd, say, solo_agent_id, verifier_agent_id, no_ticket=False, allow_root=False):
     ctx = Ctx(cwd)
     top = ctx.top
     lanes = discover(ctx)
@@ -1514,7 +1519,7 @@ def finish_steps(target, backup, transcript, verifier_transcript, cwd, say, solo
             return stop('lane', f'--no-ticket takes a lane with no local ticket; the record lists {", ".join(ids)}')
         if not has_ref(top, f'refs/heads/{into}'):
             return stop('lane', f'the lane lands into {into}, which is no local branch')
-        return finish_ticketless(ctx, lanes, d, stop, say, backup, verifier_agent_id, verifier_transcript)
+        return finish_ticketless(ctx, lanes, d, stop, say, backup, verifier_agent_id, verifier_transcript, allow_root)
     if into != ctx.main:
         return stop('lane', f'the lane lands into {into}, not {ctx.main} (the branch of the main checkout {top})')
     if len(ids) != 1:
@@ -1698,7 +1703,7 @@ def claims_stop(ctx, lanes, d, say):
     return None
 
 
-def finish_ticketless(ctx, lanes, d, stop, say, backup, verifier_agent_id, verifier_transcript):
+def finish_ticketless(ctx, lanes, d, stop, say, backup, verifier_agent_id, verifier_transcript, allow_root=False):
     """finish --no-ticket (T-0821): a lane with no local ticket (a live session's lane) lands behind the land gate with
     no record, verdict or ticket close. A lane touching a hash_bound: path stops unless --verifier-agent-id names a
     verifier whose verdict is pass. Steps: commit (refused when the staged change adds a conflict marker), land (refused
@@ -1727,6 +1732,12 @@ def finish_ticketless(ctx, lanes, d, stop, say, backup, verifier_agent_id, verif
         say(f'verdict: pass (agent {verifier_agent_id}, hash_bound paths {", ".join(hits)})')
     else:
         say('verdict: none needed (no ticket, no hash_bound path)')
+
+    # T-0942: no handoff can name a host-loaded root file here, so it lands only on purpose (--allow-root)
+    stray = [] if allow_root else stray_root(tree, into, None)  # STRAY-ROOT-NT
+    if stray:
+        return stop('scope', f'host-loaded root files with no ticket handoff to name them: {", ".join(stray)}; remove them '
+                    'from the lane, or land them on purpose with --allow-root; nothing committed or merged')
 
     if porcelain(tree):
         r = git(tree, 'add', '-A', '--', '.', ':(exclude,glob)**/*.log', ':(exclude,glob)**/.run.lock',
@@ -3169,6 +3180,7 @@ def main(argv=None):
     p.add_argument('--verifier-agent-id', metavar='ID', help='record the verifier from its sub-agent transcript and prune it (T-0800)')
     p.add_argument('--solo-agent-id', metavar='ID', help='record the solo from its sub-agent transcript and prune it (T-0800)')
     p.add_argument('--no-ticket', action='store_true', help='land a lane with no ticket behind the land gate, no verdict and no close (T-0821)')
+    p.add_argument('--allow-root', action='store_true', help='with --no-ticket, land new or changed host-loaded root files (.mcp.json, .claude/**, AGENTS.md ...) on purpose (T-0942)')
     p = sub.add_parser('ready')
     p.add_argument('target', nargs='?')
     p.add_argument('--ticket')
@@ -3244,7 +3256,8 @@ def main(argv=None):
             return r['rc']
         if a.cmd == 'finish':
             return finish(a.target, backup=a.backup, transcript=a.transcript, verifier_transcript=a.verifier_transcript,
-                          solo_agent_id=a.solo_agent_id, verifier_agent_id=a.verifier_agent_id, no_ticket=a.no_ticket)
+                          solo_agent_id=a.solo_agent_id, verifier_agent_id=a.verifier_agent_id, no_ticket=a.no_ticket,
+                          allow_root=a.allow_root)
         if a.cmd == 'ready':
             r = ready(a.target, ticket=a.ticket, notify_cmd=a.notify_cmd)
             print(r['message'])
@@ -5201,6 +5214,30 @@ def case_finish_stray_root(script, base):
     return fails
 
 
+def case_finish_no_ticket_stray(script, base):
+    """T-0942: a --no-ticket lane holding an uncommitted .mcp.json and a committed AGENTS.md stops at scope naming both,
+    nothing committed or merged; --allow-root lands them."""
+    t = Fixture(base, script, 'fin-nt-stray')
+    t.commit('track .sdlc', {'.gitignore': '.worktrees/\n.sdlc/runtime/\n', '.sdlc/config': 'land_gate: test -e live.txt\n'})
+    leaf, tree, b = t.open('live', None, '--kind', 'integration')
+    t.work(tree, {'live.txt': 'live\n', 'AGENTS.md': 'generated\n'})
+    t.write({'.mcp.json': '{}\n'}, cwd=tree)
+    main0, tip0 = t.g('rev-parse', 'main'), t.g('rev-parse', f'refs/heads/{b}')
+    rc, o = t.lanes('finish', leaf, '--no-ticket', env=FIN_ENV)
+    fails = [] if rc == 1 and 'scope: stopped: host-loaded root files with no ticket handoff to name them: .mcp.json, ' \
+        'AGENTS.md;' in o else [f'no-ticket stray root: want exit 1 and a scope stop naming .mcp.json and AGENTS.md, got {rc}: {o}']
+    if fails:
+        return fails  # the guard missed: the lane landed, nothing more to compare
+    if any(f'{s}:' in o for s in ('commit', 'land', 'settle')):
+        fails.append(f'no-ticket stray root: a step after the scope stop ran: {o}')
+    if (t.g('rev-parse', 'main'), t.g('rev-parse', f'refs/heads/{b}')) != (main0, tip0) or t.ok('cat-file', '-e', 'main:.mcp.json'):
+        fails.append('no-ticket stray root: main or the lane branch moved')
+    rc, o = t.lanes('finish', leaf, '--no-ticket', '--allow-root', env=FIN_ENV)
+    if rc or f'finish: {leaf} done' not in o or not (t.ok('cat-file', '-e', 'main:.mcp.json') and t.ok('cat-file', '-e', 'main:AGENTS.md')):
+        fails.append(f'no-ticket stray root: with --allow-root want finish to land .mcp.json and AGENTS.md, got {rc}: {o}')
+    return fails
+
+
 MUTANTS = (
     ('HOST-OWNED', "host = wtroot.host_owned(d0['path'])" + '  # HOST-OWNED', 'host = None  # HOST-OWNED', case_host_owned,
      'host-owned tree listed', 'without the host-owned test sweep lists a Codex or agent-x tree'),
@@ -5251,6 +5288,9 @@ MUTANTS = (
      'range marker landed', 'without the range marker guard a lane commit holding a conflict marker lands'),
     ('STRAY-ROOT', "stray = stray_root(tree, into, folder / 'handoff.md')" + '  # STRAY-ROOT', 'stray = []  # STRAY-ROOT',
      case_finish_stray_root, 'stray root: want exit 1', 'without the scope guard finish commits and lands an unnamed .mcp.json'),
+    ('STRAY-ROOT-NT', "stray = [] if allow_root else stray_root(tree, into, None)" + '  # STRAY-ROOT-NT',
+     'stray = []  # STRAY-ROOT-NT', case_finish_no_ticket_stray, 'no-ticket stray root: want exit 1',
+     'without the guard finish --no-ticket commits and lands an unnamed .mcp.json'),
 )
 
 
@@ -5848,7 +5888,7 @@ def run_selftest(script, src, base, cases):
         need('sweep merge.lock', case_sweep_mergelock(script, base),
              'a held merge.lock keeps a landed lane as merging; once released sweep closes it')
 
-    @cases(112)
+    @cases(115)
     def finish():
         need('finish pass', case_finish_pass(script, base),
              'a pass verdict commits, lands through the gate, settles, closes, backs up and removes the lane; a rerun is done')
@@ -5876,6 +5916,8 @@ def run_selftest(script, src, base, cases):
              'list --overlap names each lane touching a path, committed or uncommitted, and not one that does not (T-0821)')
         need('finish no ticket', case_finish_no_ticket(script, base),
              'finish --no-ticket lands a ticketless lane behind the gate, refuses a hash_bound path and a ticket lane (T-0821)')
+        need('finish no ticket stray root', case_finish_no_ticket_stray(script, base),
+             'finish --no-ticket stops at scope on an unnamed host-loaded root file, nothing committed or merged; --allow-root lands it (T-0942)')
         need('live lane', case_live_lane(script, base),
              'kind live opens with no ticket and locked; overlap names it, who skips it, ready pins refs/sdlc/ready/<leaf>, '
              'finish --no-ticket lands it; fanout and solo still refuse no ticket (T-0870)')
@@ -5903,7 +5945,7 @@ def run_selftest(script, src, base, cases):
              'claims check refuses an owned path, warns on an append one and passes its own; ready, finish and finish '
              '--no-ticket stop with nothing pinned, committed or merged; released, ready pins and finish lands (T-0875)')
 
-    @cases(49)
+    @cases(52)
     def mutants():
         for marker, line, repl, case, tell, why in MUTANTS:
             if src.count(line) != 1:
