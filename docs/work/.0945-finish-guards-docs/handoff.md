@@ -2,7 +2,7 @@
 id: T-0945
 title: "Document the finish stray-root guards"
 type: chore           # feature | bug | chore | spike | idea
-status: claimed        # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+status: done        # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
 size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
 priority: P2         # P1 | P2 | P3
 depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
@@ -34,3 +34,14 @@ The lane docs describe the two `lanes.py finish` guards that stop a land on stra
 
 ## Constraints
 - No em dashes. Keep each addition under 120 words.
+
+## Outcome
+
+2026-12-04 · lane: solo L1 · verdict: closed by reason (delivered by the solo agent (level L1); the ticket's own checks and the fanout gates passed; gate: full) · verifier: verifier-L1 (opus) · base: 1e074e213f44
+- Changed: see commits
+- Commits: 8c47561 T-0945: Document the finish stray-root guards; 26c65c3 T-0945: record lane T-0945-t0945
+- Check: 1 allow-root in both docs: pass
+- Check: 2 T-0938 in lane-lifecycle.md and T-0942 in sdlc-internals.md: pass
+- Check: 3 diff lists only the two docs: pass
+- Check: 4 docs_check 0 errors, diff --check clean: pass
+- Check: 5 claims match lanes.py: pass
