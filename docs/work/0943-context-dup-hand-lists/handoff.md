@@ -1,0 +1,21 @@
+---
+id: T-0943
+title: "docs: drop hand lists the generated Contents now repeat"
+type: chore           # feature | bug | chore | spike | idea
+status: proposed     # proposed | ready | claimed | paused | blocked | done | dropped (build progress lives in /board)
+size: L1             # L1 | L2 | L3 | L4 (L5 reserved)
+priority: P2         # P1 | P2 | P3
+depends: []          # T-NNNN, file:<path>, cap:<name>; e.g. [T-0002]
+created: 2026-12-04
+router: .sdlc/CONTEXT.md  # how to claim and close this ticket
+---
+
+## Goal
+`docs/goals/CONTEXT.md`, `docs/kpi/CONTEXT.md` and `docs/other/CONTEXT.md` list their entries once: the generated Contents block, without the hand-written list above it that repeats it (T-0924 verifier note).
+
+## Constraints
+- Change only text outside the managed blocks; keep any hand line that says something the block does not. No CHANGELOG edits.
+
+## Acceptance criteria
+- In each of the three files, no entry is linked both in the hand text and in the managed Contents block.
+- `python3 plugins/sdlc/scripts/docs_check.py` reports 0 errors; `python3 plugins/sdlc/scripts/onboard.py check | grep -E '^(stale|missing|broken-link)'` prints nothing; `git diff --check` is clean.
