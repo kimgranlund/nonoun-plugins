@@ -20,7 +20,7 @@ The marketplace is named `nonoun-work` (install ids `<plugin>@nonoun-work`) and 
 - Do:
   1. Set `"name": "nonoun-work"` in `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` (keep parity). Plugin names stay as they are.
   2. Replace `nonoun-plugins` with `nonoun-work` and `<plugin>@nonoun` with `<plugin>@nonoun-work` in every live tracked file (manifests `homepage`/`repository`, READMEs, skills, references, evals, planning docs). Also marketplace commands such as `marketplace update nonoun` or `marketplace upgrade nonoun`.
-  3. `plugins/sdlc/scripts/plugin_min.py`: `CACHE` defaults to `~/.claude/plugins/cache/nonoun-work/sdlc` and falls back to `~/.claude/plugins/cache/nonoun/sdlc` when the new one does not exist (hosts mid-migration); `UPDATE` names `nonoun-work`. Add a selftest case for the fallback; update the module docstring.
+  3. `plugins/sdlc/scripts/plugin_min.py`: `CACHE` defaults to `~/.claude/plugins/cache/nonoun-work/sdlc` and falls back to `~/.claude/plugins/cache/nonoun/sdlc` when the new one does not exist (hosts mid-migration); `UPDATE` names `nonoun-work`. Add a regression case for the fallback; update the module docstring.
 - Non-goals: no GitHub rename, no local folder rename, no changelog edit, no version bump. Do not edit history: released `CHANGELOG.md` sections, `docs/reports/`, closed ticket folders `docs/work/.NNNN-*`.
 - Done when: the criteria below pass.
 
@@ -33,7 +33,7 @@ The marketplace is named `nonoun-work` (install ids `<plugin>@nonoun-work`) and 
 - `git grep -l 'nonoun-plugins' | grep -vE '^(CHANGELOG\.md|docs/reports/|docs/work/\.|docs/work/0946-)'` prints nothing.
 - `git grep -lE '[a-z-]+@nonoun([^-a-z]|$)' | grep -vE '^(CHANGELOG\.md|docs/reports/|docs/work/\.|docs/work/0946-)'` prints nothing.
 - `git grep -nE 'marketplace (update|upgrade|remove) nonoun([^-]|$)|cache/nonoun/' | grep -vE '^(CHANGELOG\.md|docs/reports/|docs/work/\.|docs/work/0946-)'` prints only the `plugin_min.py` fallback line and its selftest.
-- `python3 plugins/sdlc/scripts/plugin_min.py selftest` exits 0, and its new case fails when the fallback is removed (show the mutant run).
+- A regression case for the cache fallback, next to the existing `SDLC_PLUGIN_CACHE` cases (`dispatch.py selftest` or `plugins/sdlc/scripts/run-selftest.sh`), passes and fails when the fallback is removed (show the mutant run).
 - `python3 scripts/check-packaging.py`, `python3 plugins/sdlc/scripts/codex_roles.py generate --check` and `bash plugins/sdlc/scripts/check.sh --changed $SDLC_BASE_SHA` exit 0; `git diff --check` is clean.
 
 ## Constraints
