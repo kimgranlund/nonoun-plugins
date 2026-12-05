@@ -4,9 +4,16 @@ SDLC releases (named SDLC Lite before 1.0.0), newest first, in [Keep a Changelog
 
 ## [Unreleased]
 
+## [1.0.26] - 2026-12-05
+
+Report: [docs/reports/2026-12-05-release-1-0-26.md](docs/reports/2026-12-05-release-1-0-26.md). Marketplace release: `sdlc` 1.5.0, `brand-design` 0.15.2 and `rsi` 0.2.10; `context` 0.9.0, `dev-tools` 0.1.3 and `design` 0.10.2 are unchanged.
+
+Upgrade: the marketplace is now `nonoun-work`, served from `kimgranlund/nonoun-work` (the GitHub repo `kimgranlund/nonoun-plugins` was renamed and redirects). Install ids change from `<plugin>@nonoun` to `<plugin>@nonoun-work`, so each host removes the `nonoun` marketplace, adds `kimgranlund/nonoun-work`, and reinstalls its plugins; `enabledPlugins` entries naming `@nonoun` are replaced.
+
 ### Changed
 
 - `sdlc`: the lane lifecycle reference and `sdlc-internals.md` describe the `finish` stray-root guards and `--allow-root` (T-0945).
+- Marketplace renamed to `nonoun-work` and every live reference points at `kimgranlund/nonoun-work`; `sdlc` `plugin_min.py` reads the plugin cache at `cache/nonoun-work/sdlc` and falls back to `cache/nonoun/sdlc` while a host migrates (T-0946).
 
 ## [1.0.25] - 2026-12-04
 
