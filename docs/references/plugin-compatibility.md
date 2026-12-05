@@ -15,7 +15,7 @@ Both catalogs point to the same six roots under `./plugins/`. Every plugin has t
 
 ## Validation evidence (2026-12-02, Codex live, rsi hooks, T-0904)
 
-Codex CLI 0.166.0 and Claude Code 2.1.334, in a throwaway git project outside this repo. Codex setup: `codex plugin marketplace add <lane checkout>`, `codex plugin add rsi@nonoun`, both undone afterwards with `config.toml` byte-identical to its pre-run copy (`90-undo.log`). Logs are under `.sdlc/runtime/tasks/0904-rsi-hooks-codex/`.
+Codex CLI 0.166.0 and Claude Code 2.1.334, in a throwaway git project outside this repo. Codex setup: `codex plugin marketplace add <lane checkout>`, `codex plugin add rsi@nonoun-work`, both undone afterwards with `config.toml` byte-identical to its pre-run copy (`90-undo.log`). Logs are under `.sdlc/runtime/tasks/0904-rsi-hooks-codex/`.
 
 Decision: Codex does not load rsi's hooks. They guard the Claude-only rsi agents, and the `PreToolUse` matchers name Claude tools (`SendMessage|TeamCreate`, `WebFetch`). The hooks file moved, unchanged, from `hooks/hooks.json` to `adapters/claude/hooks.json`, the SDLC layout; [rsi guidance](../../plugins/rsi/AGENTS.md) gives the manual Codex step for each hook.
 
@@ -28,9 +28,9 @@ Decision: Codex does not load rsi's hooks. They guard the Claude-only rsi agents
 
 ## Validation evidence (2026-12-02, Codex live, brand-corpus MCP, T-0903)
 
-Codex CLI 0.166.0 in a throwaway git project outside this repo, with `brand-design@nonoun` installed from the lane checkout (`01-marketplace-add.log`, `02-plugin-add.log`, config diff in `03-config-diff.log`). Logs are under `.sdlc/runtime/tasks/0903-brand-corpus-mcp-codex/`. The Codex manifest now names `./.codex-mcp.json`: `python3 scripts/brand_corpus_mcp.py`, `cwd: "."`, `env_vars: ["BRAND_CORPUS_DIR"]`.
+Codex CLI 0.166.0 in a throwaway git project outside this repo, with `brand-design@nonoun-work` installed from the lane checkout (`01-marketplace-add.log`, `02-plugin-add.log`, config diff in `03-config-diff.log`). Logs are under `.sdlc/runtime/tasks/0903-brand-corpus-mcp-codex/`. The Codex manifest now names `./.codex-mcp.json`: `python3 scripts/brand_corpus_mcp.py`, `cwd: "."`, `env_vars: ["BRAND_CORPUS_DIR"]`.
 
-- [V] Registration: `codex mcp list` shows `brand-corpus` with args `scripts/brand_corpus_mcp.py` and cwd resolved to the installed plugin root `~/.codex/plugins/cache/nonoun/brand-design/0.11.9/.` (`05-mcp-list.log`).
+- [V] Registration: `codex mcp list` shows `brand-corpus` with args `scripts/brand_corpus_mcp.py` and cwd resolved to the installed plugin root `~/.codex/plugins/cache/<marketplace>/brand-design/0.11.9/.` (the marketplace was named `nonoun` then) (`05-mcp-list.log`).
 - [V] Startup with `BRAND_CORPUS_DIR` unset: app-server `mcpServerStatus/list` reports `serverInfo` `brand-corpus` 0.1.0, no `toolsError`, and the five tools `fetch_brand_section`, `get_brand_tokens`, `list_brand_documents`, `outline_brand_document`, `search_brand` (`06-appserver-mcp-status.json`).
 - [V] Tool call with `BRAND_CORPUS_DIR` set in the environment: `codex exec` called `list_brand_documents` and got `strategy.md` from a one-file scratch corpus, with no shell command (`08-mcp-call-approved.last.txt`, `08-mcp-call-approved.jsonl`). Under `-s read-only` with approval `never` the same call was refused for approval (`07-mcp-call.last.txt`), which is Codex policy, not a startup failure.
 - [V] Undo: plugin and marketplace removed, `config.toml` restored byte-identical to the pre-run copy (the bypass run had added a trusted-project entry for the throwaway project), empty `~/.codex/plugins/cache/nonoun` removed (`90-undo.log`).
@@ -38,14 +38,14 @@ Codex CLI 0.166.0 in a throwaway git project outside this repo, with `brand-desi
 
 ## Validation evidence (2026-12-02, Codex live, T-0901)
 
-Codex CLI 0.166.0, logged in, in a throwaway git project outside this repo. Setup: `codex plugin marketplace add <lane checkout>`, `codex plugin add brand-design@nonoun`, `codex plugin add rsi@nonoun` (`.sdlc/runtime/tasks/0901-codex-live-new-plugins/02-plugin-add.log`, config diff in `03-config-diff.log`); all three were undone afterwards (`90-undo.log`). Logs are under `.sdlc/runtime/tasks/0901-codex-live-new-plugins/`.
+Codex CLI 0.166.0, logged in, in a throwaway git project outside this repo. Setup: `codex plugin marketplace add <lane checkout>`, `codex plugin add brand-design@nonoun-work`, `codex plugin add rsi@nonoun-work` (`.sdlc/runtime/tasks/0901-codex-live-new-plugins/02-plugin-add.log`, config diff in `03-config-diff.log`); all three were undone afterwards (`90-undo.log`). Logs are under `.sdlc/runtime/tasks/0901-codex-live-new-plugins/`.
 
 - [V] `brand-design` skill discovery: `codex exec --json -s read-only` asked to list brand-design and rsi skills; all 20 `brand-design:*` skills listed (`10-list-skills.last.txt`, `10-list-skills.jsonl`).
 - [V] One `brand-design` skill invoked: `codex exec` with a brand-methodology prompt chose `brand-design:brand-methodology-rules`, ran `cat` on its `SKILL.md` in the Codex plugin cache, and quoted its heading `# Brand Methodology` (`11-brand-skill.last.txt`, `11-brand-skill.jsonl`).
 - [V] `brand-corpus` MCP: registered under Codex (`codex mcp list`, `05-mcp-list.log`) but fails to start. `codex exec` with `RUST_LOG` debug logging shows `python3` launched with the literal path `${CLAUDE_PLUGIN_ROOT}/scripts/brand_corpus_mcp.py` (`13-mcp.stderr.log`); app-server `mcpServerStatus/list` reports `MCP startup failed: handshaking with MCP server failed` (`14-appserver-hooks-mcp.json`), and the model found no brand-corpus tool (`13-mcp.last.txt`). Fixed in T-0903, below.
 - [V] `rsi` skill discovery: the same listing run showed `rsi:council-protocol`, `rsi:council-review`, and `rsi:stance-catalog` (`10-list-skills.last.txt`). The other three (`council-convene`, `council-frame`, `council-solve`) set `allow_implicit_invocation: false` in `agents/openai.yaml`, so they are absent from implicit discovery by design; explicit `$` invocation was not run.
 - [V] One `rsi` skill invoked: `codex exec` with a participant-gates prompt chose `rsi:council-protocol`, ran `cat` on its `SKILL.md`, quoted `# council-protocol`, and returned the three hard gates (`12-rsi-skill.last.txt`, `12-rsi-skill.jsonl`).
-- [V] `rsi` hooks under Codex: app-server `hooks/list` for the throwaway project (driver `appserver_probe.py`, output `14-appserver-hooks-mcp.json`) returns all five `hooks/hooks.json` hooks with `source: plugin`, `pluginId: rsi@nonoun`, `${CLAUDE_PLUGIN_ROOT}` expanded to the cache path, `enabled: true`, and `trustStatus: untrusted`. Codex loads the file by convention even though the Codex manifest names no hooks. Fixed in T-0904, below.
+- [V] `rsi` hooks under Codex: app-server `hooks/list` for the throwaway project (driver `appserver_probe.py`, output `14-appserver-hooks-mcp.json`) returns all five `hooks/hooks.json` hooks with `source: plugin`, `pluginId: rsi@nonoun-work`, `${CLAUDE_PLUGIN_ROOT}` expanded to the cache path, `enabled: true`, and `trustStatus: untrusted`. Codex loads the file by convention even though the Codex manifest names no hooks. Fixed in T-0904, below.
 - [U] Whether the `rsi` hooks fire under Codex once trusted was not run: trusting them would write further user config, and the `PreToolUse` matchers name Claude tools (`SendMessage|TeamCreate`, `WebFetch`).
 
 ## Validation evidence (2026-12-02, rsi import, T-0898)

@@ -36,7 +36,7 @@ frontmatter that survives a corpus with no git.
 ## gates
 Forge event: the brand-forge → brand-design migration campaign, Phase 3 Track D (2026-08-19) —
 ported from brand-forge's shipped `brand-corpus` skill (source
-`/Users/kimba/Projects/nonoun/nonoun-plugins/brand-forge`, frozen SHA
+`/Users/kimba/Projects/nonoun/nonoun-work/brand-forge`, frozen SHA
 `1e0d2d9e554b547f59260f63e31b4af2575196b0`, 2026-06-20), not authored fresh through make-skill's
 P0-P5 ladder. Track D re-verified the shipped body against pack-writing-rules (axes declared,
 consult table added, stale `bin/`/skill/command names repaired to their current forms, snapshot

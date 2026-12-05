@@ -5756,6 +5756,15 @@ def selftest(spec=None, listing=False):
         p = subprocess.run(old_prep, cwd=str(pm), env=dict(stale_env, SDLC_ALLOW_STALE_PLUGIN='1'), capture_output=True, text=True)
         case('stale: SDLC_ALLOW_STALE_PLUGIN=1 runs the older cache folder with the warning only',
              p.returncode == 0 and p.stderr.count(line) == 1 and 'refusing' not in p.stderr)
+        # T-0946: the default cache is nonoun-work/sdlc, falling back to the pre-rename nonoun/sdlc when only that exists.
+        croot = tmp / 'cache-root'
+        (croot / 'nonoun' / 'sdlc').mkdir(parents=True)
+        case('plugin_min: default cache falls back to nonoun/sdlc when nonoun-work/sdlc is missing',
+             plugin_min.default_cache(croot) == croot / 'nonoun' / 'sdlc')
+        (croot / 'nonoun-work' / 'sdlc').mkdir(parents=True)
+        case('plugin_min: default cache is nonoun-work/sdlc when it exists',
+             plugin_min.default_cache(croot) == croot / 'nonoun-work' / 'sdlc'
+             and plugin_min.default_cache(tmp / 'no-root') == tmp / 'no-root' / 'nonoun-work' / 'sdlc')
         case('plugin_min compares numerically per part', plugin_min.below('0.9.0', '0.10.0') and not plugin_min.below('0.10.0', '0.9.0')
              and plugin_min.below('0.23.1', '0.24') and not plugin_min.below('1.0', '1.0.0'))
 

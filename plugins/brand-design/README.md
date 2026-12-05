@@ -1,7 +1,7 @@
 # brand-design — build and evaluate brands grounded in cultural authority
 
 Migrated and overhauled from the standalone `brand-forge` plugin (source
-`/Users/kimba/Projects/nonoun/nonoun-plugins/brand-forge`, frozen SHA
+`/Users/kimba/Projects/nonoun/nonoun-work/brand-forge`, frozen SHA
 `1e0d2d9e554b547f59260f63e31b4af2575196b0`, 2026-06-20) via a five-phase campaign
 (`.claude/overhaul-run-2026-08-19-brand-design.md` at the repo root carries the full run ledger).
 Three seats: an aspirational **Muse** (the pull toward an ideal, `make-brand-muse`/`muse-agent`), a

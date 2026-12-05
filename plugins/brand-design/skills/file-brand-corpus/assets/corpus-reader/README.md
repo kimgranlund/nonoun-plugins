@@ -71,7 +71,7 @@ Rendering uses marked + **DOMPurify** + highlight.js + mermaid, pinned via CDN i
 
 ## Diagrams (Mermaid)
 
-A ` ```mermaid ` fenced block is rendered client-side via the pinned `mermaid@11.15.0` (under `securityLevel: "strict"`). Beyond the everyday `flowchart`/`sequenceDiagram`/`classDiagram`/`stateDiagram-v2`, the engine supports advanced types — `journey`, `gantt`, `erDiagram`, `sankey-beta`, `kanban`, `architecture-beta`, `treeView-beta`, `venn-beta`, `ishikawa-beta`, `wardley-beta`, `eventmodeling`. The `-beta` suffix is part of the keyword for several of them, and `strict` mode means no `click`/interactivity and no HTML in labels. Authoring them well is non-obvious, so the catalog repo (`nonoun-plugins`) carries a dedicated reference + rubric under `docs/mermaid/`:
+A ` ```mermaid ` fenced block is rendered client-side via the pinned `mermaid@11.15.0` (under `securityLevel: "strict"`). Beyond the everyday `flowchart`/`sequenceDiagram`/`classDiagram`/`stateDiagram-v2`, the engine supports advanced types — `journey`, `gantt`, `erDiagram`, `sankey-beta`, `kanban`, `architecture-beta`, `treeView-beta`, `venn-beta`, `ishikawa-beta`, `wardley-beta`, `eventmodeling`. The `-beta` suffix is part of the keyword for several of them, and `strict` mode means no `click`/interactivity and no HTML in labels. Authoring them well is non-obvious, so the catalog repo (`nonoun-work`) carries a dedicated reference + rubric under `docs/mermaid/`:
 
 - `docs/mermaid/advanced-mermaid-reference.md` — per-type syntax, the exact keywords/versions, and the reader-compatibility contract.
 - `docs/mermaid/mermaid-rubric.md` — score a diagram for fit · validity · renderability · legibility · accessibility · portability.

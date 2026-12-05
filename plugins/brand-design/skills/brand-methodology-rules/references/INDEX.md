@@ -4,7 +4,7 @@
 linear reads. Every file below appears in the top-level skill file's consult table; every
 consult-table row names a real file here.
 
-**Provenance:** ported from brand-forge (source: `/Users/kimba/Projects/nonoun/nonoun-plugins/brand-forge`,
+**Provenance:** ported from brand-forge (source: `/Users/kimba/Projects/nonoun/nonoun-work/brand-forge`,
 frozen SHA `1e0d2d9e554b547f59260f63e31b4af2575196b0`, 2026-06-20) as part of the brand-forge →
 brand-design migration campaign, Phase 3 Track D (2026-08-19). This INDEX itself is new in Track D —
 the ported top-level skill file linked these nine files inline; the axis grouping below is drawn

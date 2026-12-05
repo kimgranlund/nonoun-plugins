@@ -40,7 +40,7 @@ aspires, Team makes, Council reviews) with one invariant: no seat judges its own
 Forge event: the brand-forge → brand-design migration campaign, Phase 3 Track D (2026-08-19) —
 ported from brand-forge's shipped `brand-methodology` skill, renamed `brand-methodology-rules` in
 an earlier phase of this campaign (source
-`/Users/kimba/Projects/nonoun/nonoun-plugins/brand-forge`, frozen SHA
+`/Users/kimba/Projects/nonoun/nonoun-work/brand-forge`, frozen SHA
 `1e0d2d9e554b547f59260f63e31b4af2575196b0`, 2026-06-20), not authored fresh through make-skill's
 P0-P5 ladder. Track D re-verified against pack-writing-rules — 9 reference files exceeded the
 flat-consult-table threshold, so this pack is the one of the four that gained a

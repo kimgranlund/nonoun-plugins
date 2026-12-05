@@ -39,7 +39,7 @@ captured as a typed, append-only choice in a ledger; the ledger assembles into c
 ## gates
 Forge event: the brand-forge → brand-design migration campaign, Phase 3 Track D (2026-08-19) —
 ported from brand-forge's shipped `brand-guidelines` skill (source
-`/Users/kimba/Projects/nonoun/nonoun-plugins/brand-forge`, frozen SHA
+`/Users/kimba/Projects/nonoun/nonoun-work/brand-forge`, frozen SHA
 `1e0d2d9e554b547f59260f63e31b4af2575196b0`, 2026-06-20), not authored fresh through make-skill's
 P0-P5 ladder. Track D re-verified against pack-writing-rules (axes declared — 2, below the 3-7
 floor and flagged rather than padded — consult table added, stale `bin/guidelines-ledger`/command

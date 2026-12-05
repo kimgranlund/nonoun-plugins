@@ -15,7 +15,7 @@ value refuses too, so a typo never silently disables the gate.
 
 T-0596: `solo_run.py run` refuses the same way, and on claude the check also reads the installed plugin whose hooks
 run in the session: $CLAUDE_PLUGIN_ROOT's manifest when set, else the newest version folder under the plugin cache
-($SDLC_PLUGIN_CACHE, default ~/.claude/plugins/cache/nonoun/sdlc). A factory running a source checkout's
+($SDLC_PLUGIN_CACHE, default ~/.claude/plugins/cache/nonoun-work/sdlc). A factory running a source checkout's
 scripts sees the checkout's version while the hooks come from that install, so either one below plugin_min refuses,
 and the line names which (the running plugin or the hook plugin). No install found means only the running plugin is
 checked.
@@ -26,6 +26,9 @@ the warning. SDLC_ALLOW_STALE_PLUGIN=1 lets it run with the warning only. A scri
 only warns. T-0877: lanes.py, tickets.py, steps.py and messages.py run the same check from main(), so a session agent
 whose prompt pins an older scripts path is refused whichever script it calls; their read-only subcommands (list, who,
 status, blockers, check) only warn, and the refusal line names the restart that loads the newer version.
+
+T-0946: the marketplace is `nonoun-work`. The default cache falls back to ~/.claude/plugins/cache/nonoun/sdlc, the
+pre-rename marketplace folder, when the nonoun-work folder does not exist (a host mid-migration).
 """
 import argparse
 import json
@@ -39,10 +42,24 @@ PLUGIN = Path(__file__).resolve().parent.parent
 LINE_RE = re.compile(r'\s*plugin_min\s*:\s*(\S*)\s*(?:#.*)?')
 VERSION_RE = re.compile(r'\d+(\.\d+)*')
 MANIFEST = {'claude': '.claude-plugin/plugin.json', 'codex': '.codex-plugin/plugin.json'}
-CACHE = Path.home() / '.claude' / 'plugins' / 'cache' / 'nonoun' / 'sdlc'
+CACHE_ROOT = Path.home() / '.claude' / 'plugins' / 'cache'
+CACHE = CACHE_ROOT / 'nonoun-work' / 'sdlc'
 READ_ONLY = frozenset({'list', 'who', 'status', 'blockers', 'check'})  # T-0877: subcommands the stale check only warns for
-UPDATE = {'claude': 'claude plugin marketplace update nonoun && claude plugin update sdlc@nonoun, then start a fresh session',
-          'codex': 'codex plugin marketplace upgrade nonoun, then start a fresh Codex session'}
+UPDATE = {'claude': 'claude plugin marketplace update nonoun-work && claude plugin update sdlc@nonoun-work, then start a fresh session',
+          'codex': 'codex plugin marketplace upgrade nonoun-work, then start a fresh Codex session'}
+
+
+def default_cache(root=None):
+    """The sdlc plugin cache under root (default CACHE_ROOT): nonoun-work/sdlc, or the pre-rename nonoun/sdlc when only
+    that one exists (T-0946, a host mid-migration)."""
+    root = Path(root) if root else CACHE_ROOT
+    new, old = root / 'nonoun-work' / 'sdlc', root / 'nonoun' / 'sdlc'
+    return old if not new.exists() and old.exists() else new
+
+
+def cache_dir():
+    """$SDLC_PLUGIN_CACHE when set, else default_cache()."""
+    return Path(os.environ.get('SDLC_PLUGIN_CACHE') or default_cache())
 
 
 def parts(version):
@@ -101,7 +118,7 @@ def hook_plugin():
     root = os.environ.get('CLAUDE_PLUGIN_ROOT')
     if root:
         return Path(root), 'CLAUDE_PLUGIN_ROOT'
-    cache = Path(os.environ.get('SDLC_PLUGIN_CACHE') or CACHE)
+    cache = cache_dir()
     try:
         found = [d for d in cache.iterdir() if VERSION_RE.fullmatch(d.name) and (d / MANIFEST['claude']).is_file()]
     except OSError:
@@ -110,12 +127,12 @@ def hook_plugin():
 
 
 def newer_installed(plugin=PLUGIN):
-    """(have, newest, path) when a version folder in the plugin cache ($SDLC_PLUGIN_CACHE, default CACHE) is above the
+    """(have, newest, path) when a version folder in the plugin cache ($SDLC_PLUGIN_CACHE, default default_cache()) is above the
     running manifest version, else None. A folder holding an .orphaned_at file is a superseded install and is skipped (T-0679)."""
     have = running(plugin, 'claude')[0]
     if have is None:
         return None
-    cache = Path(os.environ.get('SDLC_PLUGIN_CACHE') or CACHE)
+    cache = cache_dir()
     try:
         found = [d for d in cache.iterdir() if VERSION_RE.fullmatch(d.name) and (d / MANIFEST['claude']).is_file()
                  and not (d / '.orphaned_at').exists()]
@@ -137,8 +154,8 @@ def stale_line(plugin=PLUGIN):
 
 
 def in_cache(plugin=PLUGIN):
-    """True when plugin is a version folder of the plugin cache ($SDLC_PLUGIN_CACHE, default CACHE), not a source checkout."""
-    cache = Path(os.environ.get('SDLC_PLUGIN_CACHE') or CACHE)
+    """True when plugin is a version folder of the plugin cache ($SDLC_PLUGIN_CACHE, default default_cache()), not a source checkout."""
+    cache = cache_dir()
     return Path(os.path.realpath(plugin)).parent == Path(os.path.realpath(cache))
 
 
