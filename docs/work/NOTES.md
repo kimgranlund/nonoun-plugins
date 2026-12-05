@@ -1381,3 +1381,8 @@
 ## T-0943: docs: drop hand lists the generated Contents now repeat (2026-12-04)
 
 - note: docs/other/CONTEXT.md:5 the removed block was a legacy `sdlc-lite:managed` v1 block, not hand text; removing it is in the spirit of the Goal and the v2 managed block is untouched.
+
+## T-0946: Rename the marketplace and repo to nonoun-work (2026-12-04)
+
+- note: this build has no builder report (solo lane), so I took no claims from one and checked the diff and criteria directly.
+- note: the diff has one added line containing an em dash (the mermaid paragraph in a README or doc, old and new line identical apart from the rename). It is a pre-existing em dash, so the rename did not introduce it.

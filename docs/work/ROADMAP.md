@@ -6,9 +6,8 @@ New ticket: `/ticket new <feature|bug|chore|spike|idea> <slug> "title"`. Build p
 | ID | Ticket | Title | Type | Size | Pri | Depends on | Status |
 |---|---|---|---|---|---|---|---|
 | T-0611 | [0611-pi-host-rehearsal](0611-pi-host-rehearsal/handoff.md) | Rehearse a Pi host working tickets beside Claude and Codex | chore | L2 | P2 | none | 🔴 blocked |
-| T-0946 | [0946-rename-nonoun-work](0946-rename-nonoun-work/handoff.md) | Rename the marketplace and repo to nonoun-work | chore | L2 | P2 | none | 🟡 claimed (branch lane/T-0946-t0946) |
 
-Closed: 907 done, 30 dropped (git log or .NNNN-* folders)
+Closed: 908 done, 30 dropped (git log or .NNNN-* folders)
 
 ## Open follow-ups
 
